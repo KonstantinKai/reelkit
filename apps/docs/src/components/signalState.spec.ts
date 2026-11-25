@@ -7,10 +7,10 @@ const read = (path: string) => readFileSync(join(srcDir, path), 'utf8');
 
 const signalComponents = [
   'components/WhatsNewDialog.tsx',
-  'components/demos/BasicSliderDemo.tsx',
   'components/layout/Header.tsx',
   'components/layout/Sidebar.tsx',
   'components/ui/CodeBlock.tsx',
+  'pages/docs/Changelog.tsx',
 ];
 
 // These components keep their state in core signals and re-render only the
