@@ -1,0 +1,13 @@
+# Questions and ideas belong in Discussions, so Issues stay a list of bugs.
+# Blank issues stay allowed: there are no issue forms yet to replace them.
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/KonstantinKai/reelkit/discussions/categories/q-a
+    about: How to do something with ReelKit — answered in Discussions, where the answer stays findable.
+  - name: Suggest an idea
+    url: https://github.com/KonstantinKai/reelkit/discussions/categories/ideas
+    about: Features and API changes. Describe the problem first; the use case matters more than the API.
+  - name: Read the docs
+    url: https://reelkit.dev/docs/getting-started
+    about: Guides, API reference and recipes for React, Vue and Angular.
