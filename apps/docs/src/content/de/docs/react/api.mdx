@@ -6,6 +6,7 @@ description: Vollständige Referenz für die Komponenten, Props, Methoden und Ca
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ Abonniert Signals mit animierten Werten und interpoliert sie weich per `requestA
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` erstellt einen `SoundController`, anfangs stumm, und reicht ihn über `useSoundState` an seine Kinder weiter. Die Overlays rendern selbst einen; füge deinen eigenen nur um einen eigenen Player hinzu, dessen Bedienelemente sich eine Stummschaltung teilen.
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` portalt ein eigenes Overlay so, wie Lightbox und Player ihres portalen: in `document.body` oder in einen Theme-Wrapper, damit das Overlay dessen Schrift und Theme-Variablen erbt. Anders als ein bloßes `createPortal` nimmt es eine Funktion, die einen Ref liest, und mountet die Kinder erst, wenn der Container feststeht, sodass ihre Mount-Effekte (Fokus, Messen) das Overlay schon an seinem endgültigen Platz sehen. `OverlayPortalProps` typisiert die Props; `PortalContainer` ist der Typ von `container`.
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Eine Funktion wie `() => ref.current` wird gelesen, sobald der Ref gesetzt ist. Ein Element, das nicht im Dokument ist, fällt mit einer Konsolenwarnung auf `document.body` zurück |
+| `children` | `ReactNode` | erforderlich | Das Overlay |
 
 ## Hooks [#hooks]
 

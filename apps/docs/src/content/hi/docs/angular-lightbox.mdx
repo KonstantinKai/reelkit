@@ -378,6 +378,7 @@ URL में id को base64url में encode करने के लिए
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | फ़ुलस्क्रीन backdrop का रंग |
 | `--rk-lightbox-overlay-z` | `9999` | Overlay का z-index |
+| `--rk-lightbox-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | ऊपर के gradient की ऊँचाई |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | ऊपर के gradient का रंग |
 | `--rk-lightbox-edge-padding` | `16px` | बंद / नेविगेशन / ऊपर-बाएँ कंट्रोल की किनारे से दूरी |
@@ -411,6 +412,12 @@ URL में id को base64url में encode करने के लिए
 नीचे का snippet `@reelkit/angular-lightbox/styles.css` के बाद लोड होने वाली stylesheet में डालें।
 
 <CodeBlock code={theming} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay वहीं रेंडर होता है जहाँ आप उसे टेम्पलेट में रखते हैं, इसलिए वह अपने पैरेंट का फ़ॉन्ट और थीम वेरिएबल इनहेरिट करता है। जो ऐप इन्हें किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay को उस रैपर के अंदर रखें। ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-lightbox-overlay-z` चाहे जो कहे।
+
+अगर overlay को रैपर के बाहर रहना है, तो इसकी बजाय `--rk-lightbox-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

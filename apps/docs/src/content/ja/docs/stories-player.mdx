@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 `@reelkit/react-stories-player` を使った、React 用の Instagram 風のストーリーのオーバーレイです。
 
@@ -239,6 +240,7 @@ import theming from '../../snippets/stories-player/theming.css?raw';
 | `groups` | `StoriesGroup<T>[]` | 必須 | 表示するストーリーのグループの配列 |
 | `onClose` | `() => void` | 必須 | オーバーレイを閉じるコールバック |
 | `ariaLabel` | `string` | 'Stories player' | ダイアログ領域のアクセシブルなラベル。オーバーレイが開くとスクリーンリーダーが読み上げます |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | オーバーレイの描画先の要素。`() => ref.current` のような関数はオーバーレイが開くときに読まれます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `initialGroupIndex` | `number` | 0 | 最初に表示するグループの 0 始まりのインデックス |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex)、なければ 0 | グループ内で最初に表示するストーリーの 0 始まりのインデックス。指定すると覚えている位置より優先されます。省略すると、開いたグループもほかのグループと同じように続きから始まります。 |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | グループに初めて到達したときに開くストーリー。閲覧者が前回の続きから見られます。今回開いてからまだ訪れていないグループでだけ参照されます。 |
@@ -568,6 +570,7 @@ CSS クラスはすべて通常のクラス（CSS Modules ではありません�
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | フルスクリーンの背景色 |
 | `--rk-stories-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-stories-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-stories-swipe-gap` | `16px` | ナビゲーションボタンとストーリーの表示領域の間隔 |
 | `--rk-stories-container-radius` | `12px` | ストーリーの表示領域の角丸（デスクトップ） |
 | `--rk-stories-container-radius-mobile` | `0` | 幅 768px までのストーリーの表示領域の角 |
@@ -633,6 +636,16 @@ CSS クラスはすべて通常のクラス（CSS Modules ではありません�
 下のスニペットを、`@reelkit/react-stories-player/styles.css` のあとに読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイはポータルで `document.body` に描画されるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。そのラッパーを `portalContainer` に渡すと、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。ref に保持したラッパーは、開くときに読まれる関数として渡します:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-stories-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-stories-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

@@ -13,6 +13,7 @@ import type {
   ReelContextValue,
   SwipeToCloseDirection,
   SwipeToCloseProps,
+  TeleportTarget,
   UseFullscreenOptions,
   UseFullscreenReturn,
 } from '@reelkit/vue';
@@ -26,6 +27,7 @@ import {
   useFullscreen,
   useSoundState,
   toVueRef,
+  useTeleportTarget,
 } from '@reelkit/vue';
 
 // Generic components

@@ -7,7 +7,6 @@ import {
   useState,
   useEffect,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   createSignal,
   createContentLoadingController,
@@ -34,6 +33,8 @@ import {
   type SwipeToCloseDirection,
   type TransitionTransformFn,
   type UrlStateController,
+  OverlayPortal,
+  type PortalContainer,
 } from '@reelkit/react';
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import LightboxControls from './LightboxControls';
@@ -101,6 +102,18 @@ export interface LightboxOverlayBaseProps extends ReelProxyProps {
    * @default 'Image gallery'
    */
   ariaLabel?: string;
+
+  /**
+   * Element the lightbox renders into. Put it inside your themed root and the
+   * lightbox inherits that root's font and theme variables. Pass a function,
+   * such as `() => wrapperRef.current`, to read a ref when the lightbox opens;
+   * a ref read during render is still `null` on the first render. An element
+   * that is not in the document falls back to `document.body` with a console
+   * warning.
+   *
+   * @default document.body
+   */
+  portalContainer?: PortalContainer;
 
   /** Array of images to display as horizontal slides. */
   images: LightboxItem[];
@@ -582,7 +595,7 @@ const LightboxContent: FC<LightboxContentProps> = (props) => {
     slideshow.value?.setInterval(autoAdvanceInterval);
   }, [autoAdvanceInterval]);
 
-  return createPortal(
+  return (
     <div
       ref={containerRef}
       className="rk-lightbox-overlay"
@@ -777,8 +790,7 @@ const LightboxContent: FC<LightboxContentProps> = (props) => {
           ) : null
         }
       </Observe>
-    </div>,
-    document.body,
+    </div>
   );
 };
 
@@ -787,8 +799,9 @@ const LightboxContent: FC<LightboxContentProps> = (props) => {
  * navigation. Controlled: the caller owns `isOpen`. For URL-driven open state,
  * use {@link LightboxUrlOverlay} instead.
  *
- * Renders into a portal on `document.body`. When `isOpen` is `false` the
- * component returns `null` — no DOM nodes are created.
+ * Renders into a portal on `document.body`, or on `portalContainer` when
+ * given. When `isOpen` is `false` the component returns `null` — no DOM
+ * nodes are created.
  *
  * Customise controls, navigation, info overlay, and individual slides
  * via the `renderControls`, `renderNavigation`, `renderInfo`, and
@@ -799,7 +812,11 @@ const LightboxContent: FC<LightboxContentProps> = (props) => {
 export const LightboxOverlay = (props: LightboxOverlayProps): ReactNode => {
   if (!props.isOpen) return null;
 
-  return <LightboxContent {...props} />;
+  return (
+    <OverlayPortal container={props.portalContainer}>
+      <LightboxContent {...props} />
+    </OverlayPortal>
+  );
 };
 
 /**
@@ -834,18 +851,20 @@ export const LightboxUrlOverlay = (
         if (controller.position.value === null) return null;
 
         return (
-          <LightboxContent
-            {...base}
-            initialIndex={controller.position.value}
-            onClose={() => {
-              controller.set(null);
-              latest.current.onClose?.();
-            }}
-            onSlideChange={(index) => {
-              controller.set(index);
-              latest.current.base.onSlideChange?.(index);
-            }}
-          />
+          <OverlayPortal container={base.portalContainer}>
+            <LightboxContent
+              {...base}
+              initialIndex={controller.position.value}
+              onClose={() => {
+                controller.set(null);
+                latest.current.onClose?.();
+              }}
+              onSlideChange={(index) => {
+                controller.set(index);
+                latest.current.base.onSlideChange?.(index);
+              }}
+            />
+          </OverlayPortal>
         );
       }}
     </Observe>

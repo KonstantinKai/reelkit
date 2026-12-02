@@ -100,26 +100,27 @@ function App() {
 
 ### StoriesOverlay Props
 
-| Prop                      | Type                                   | Default            | Description                                                                                            |
-| ------------------------- | -------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `isOpen`                  | `boolean`                              | required           | Controls overlay visibility                                                                            |
-| `onClose`                 | `() => void`                           | required           | Called when overlay closes                                                                             |
-| `groups`                  | `StoriesGroup<T>[]`                    | required           | Story groups to display                                                                                |
-| `initialGroupIndex`       | `number`                               | `0`                | Starting group index                                                                                   |
-| `initialStoryIndex`       | `number`                               | resumed            | Starting story index; left out, the group opens on `resumeStoryIndex(initialGroupIndex)`, else `0`     |
-| `groupTransition`         | `TransitionTransformFn`                | cube               | Transition between groups                                                                              |
-| `defaultImageDuration`    | `number`                               | `5000`             | Image auto-advance duration (ms)                                                                       |
-| `tapZoneSplit`            | `number`                               | `0.3`              | Left zone ratio (0-1)                                                                                  |
-| `hideUIOnPause`           | `boolean`                              | `true`             | Hide the progress bar and header while paused by a long press                                          |
-| `enableKeyboard`          | `boolean`                              | `true`             | Enable keyboard navigation                                                                             |
-| `innerTransitionDuration` | `number`                               | `200`              | Story crossfade duration (ms)                                                                          |
-| `minSegmentWidth`         | `number`                               | `8`                | Min progress segment width (px)                                                                        |
-| `desktopLayout`           | `'single' \| 'carousel'`               | `'single'`         | `'carousel'`: neighbouring groups as preview cards beside the story on desktop                         |
-| `chromePlacement`         | `'overlay' \| 'group'`                 | `'overlay'`        | `'group'`: each group carries its own progress bar and header, turning with it like Instagram          |
-| `viewed`                  | `StoriesViewedStateController`         | —                  | From `createStoriesViewedStateController()`: resume, recording and muted card rings for watched groups |
-| `resumeStoryIndex`        | `(groupIndex) => number`               | —                  | Where a group opens when nothing was watched this session                                              |
-| `ariaLabel`               | `string`                               | `'Stories player'` | Accessible label announced when the overlay opens                                                      |
-| `apiRef`                  | `MutableRefObject<StoriesApi \| null>` | —                  | Imperative access to navigation and the timer                                                          |
+| Prop                      | Type                                         | Default            | Description                                                                                            |
+| ------------------------- | -------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `isOpen`                  | `boolean`                                    | required           | Controls overlay visibility                                                                            |
+| `onClose`                 | `() => void`                                 | required           | Called when overlay closes                                                                             |
+| `groups`                  | `StoriesGroup<T>[]`                          | required           | Story groups to display                                                                                |
+| `initialGroupIndex`       | `number`                                     | `0`                | Starting group index                                                                                   |
+| `initialStoryIndex`       | `number`                                     | resumed            | Starting story index; left out, the group opens on `resumeStoryIndex(initialGroupIndex)`, else `0`     |
+| `groupTransition`         | `TransitionTransformFn`                      | cube               | Transition between groups                                                                              |
+| `defaultImageDuration`    | `number`                                     | `5000`             | Image auto-advance duration (ms)                                                                       |
+| `tapZoneSplit`            | `number`                                     | `0.3`              | Left zone ratio (0-1)                                                                                  |
+| `hideUIOnPause`           | `boolean`                                    | `true`             | Hide the progress bar and header while paused by a long press                                          |
+| `enableKeyboard`          | `boolean`                                    | `true`             | Enable keyboard navigation                                                                             |
+| `innerTransitionDuration` | `number`                                     | `200`              | Story crossfade duration (ms)                                                                          |
+| `minSegmentWidth`         | `number`                                     | `8`                | Min progress segment width (px)                                                                        |
+| `desktopLayout`           | `'single' \| 'carousel'`                     | `'single'`         | `'carousel'`: neighbouring groups as preview cards beside the story on desktop                         |
+| `chromePlacement`         | `'overlay' \| 'group'`                       | `'overlay'`        | `'group'`: each group carries its own progress bar and header, turning with it like Instagram          |
+| `viewed`                  | `StoriesViewedStateController`               | —                  | From `createStoriesViewedStateController()`: resume, recording and muted card rings for watched groups |
+| `resumeStoryIndex`        | `(groupIndex) => number`                     | —                  | Where a group opens when nothing was watched this session                                              |
+| `ariaLabel`               | `string`                                     | `'Stories player'` | Accessible label announced when the overlay opens                                                      |
+| `portalContainer`         | `Element \| (() => Element \| null) \| null` | `document.body`    | Element the player renders into; a function such as `() => ref.current` is read on open                |
+| `apiRef`                  | `MutableRefObject<StoriesApi \| null>`       | —                  | Imperative access to navigation and the timer                                                          |
 
 ### Callbacks
 
@@ -480,6 +481,8 @@ Exported for composing your own layout: `StoriesRing`, `CanvasProgressBar`,
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-stories-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-stories-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/stories-player#theming) for the full token table.
+
+The player renders into `document.body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Pass that wrapper as `portalContainer={() => ref.current}` to render inside it, or set `--rk-stories-font-family` to a font stack. That token has no `:root` default: until you set it, the player inherits the font of wherever it renders.
 
 Story rings take their colours from `--rk-stories-ring-active-gradient` (stories left to watch) and `--rk-stories-ring-viewed-color` (everything seen). The defaults suit a dark page; on a light one, set them on `.rk-stories-ring-list` rather than `:root`, so the rings of the player's own carousel keep theirs.
 

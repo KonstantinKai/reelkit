@@ -456,6 +456,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Колір повноекранного тла |
 | `--rk-stories-overlay-z` | `9999` | z-index оверлея |
+| `--rk-stories-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | Відступ між кнопками навігації та полотном сторіс |
 | `--rk-stories-container-radius` | `12px` | Заокруглення полотна сторіс (десктоп) |
 | `--rk-stories-container-radius-mobile` | `0` | Заокруглення полотна сторіс на телефоні |
@@ -521,6 +522,12 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 Вставте фрагмент нижче в таблицю стилів, завантажену після `@reelkit/angular-stories-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей рендериться там, де ви розміщуєте його в шаблоні, тож успадковує шрифт і змінні теми батьківського елемента. У застосунку, який задає їх на обгортці, як Radix Themes на `.radix-themes`, розмістіть оверлей усередині цієї обгортки. Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-stories-overlay-z`.
+
+Якщо оверлей має бути поза обгорткою, задайте натомість `--rk-stories-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

@@ -378,6 +378,7 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Full-screen backdrop color |
 | `--rk-lightbox-overlay-z` | `9999` | Overlay z-index |
+| `--rk-lightbox-font-family` | `inherit` | Font of the lightbox text. Unset, it inherits from where the lightbox renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Top gradient scrim height |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Top gradient scrim color |
 | `--rk-lightbox-edge-padding` | `16px` | Edge inset for close / nav / top-left controls |
@@ -411,6 +412,12 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 Drop the snippet below into a stylesheet loaded after `@reelkit/angular-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The lightbox renders where you place it in the template, so it inherits the font and theme variables of its parent. In an app that sets them on a wrapper, as Radix Themes does on `.radix-themes`, place the lightbox inside that wrapper. Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the lightbox's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the lightbox below that context's siblings, whatever `--rk-lightbox-overlay-z` says.
+
+Where the lightbox has to sit outside the themed wrapper, set `--rk-lightbox-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

@@ -10,6 +10,10 @@ import pullToRefreshRubber2 from '../../snippets/troubleshooting/pull-to-refresh
 import pinchToZoomInterferes from '../../snippets/troubleshooting/pinch-to-zoom-interferes.html?raw';
 import layoutBrokenAfterKeyboard from '../../snippets/troubleshooting/layout-broken-after-keyboard.tsx?raw';
 import slidesRenderAt0 from '../../snippets/troubleshooting/slides-render-at-0.css?raw';
+import overlayFontReact from '../../snippets/troubleshooting/overlay-font-react.tsx?raw';
+import overlayFontVue from '../../snippets/troubleshooting/overlay-font-vue.vue?raw';
+import overlayFontToken from '../../snippets/troubleshooting/overlay-font-token.css?raw';
+import overlayPortalContainerRef from '../../snippets/troubleshooting/overlay-portal-container-ref.tsx?raw';
 import videoThumbnailFrameCapture from '../../snippets/troubleshooting/video-thumbnail-frame-capture.txt?raw';
 import arrowKeysDontNavigate from '../../snippets/troubleshooting/arrow-keys-dont-navigate.tsx?raw';
 
@@ -60,6 +64,38 @@ Desative o zoom para que a pinça e o toque duplo não disparem durante os desli
 Sem a prop `size`, o slider lê as dimensões do contêiner pelo `ResizeObserver`. Um contêiner sem altura definida no CSS mede 0×0, e aí nada aparece. Passe `size` ou dê dimensões ao contêiner:
 
 <CodeBlock code={slidesRenderAt0} language="css" />
+
+## Overlays [#overlays]
+
+### O texto do overlay usa a fonte padrão do navegador [#overlay-text-uses-the-browser-default-font]
+
+Os overlays de React e Vue são renderizados em `document.body`, então herdam só o que `<body>` carrega. Um app que define a fonte em um contêiner, como o Radix Themes faz em `.radix-themes`, deixa o overlay com a serifada padrão do navegador. Renderize o overlay dentro desse contêiner. No React, passe-o como `portalContainer`:
+
+<CodeBlock code={overlayFontReact} language="tsx" />
+
+No Vue, aponte `teleportTo` para ele:
+
+<CodeBlock code={overlayFontVue} language="vue" />
+
+Os overlays de Angular são renderizados onde o template os coloca, então mova o overlay para dentro do contêiner. Em qualquer binding você pode, em vez disso, definir o token de fonte do overlay. Use uma lista de fontes: uma variável definida pelo seu contêiner, como `var(--default-font-family)`, não resolve para nada em `:root`.
+
+<CodeBlock code={overlayFontToken} language="css" />
+
+### O overlay abre em `body` apesar de `portalContainer` [#overlay-opens-on-body-despite-portalcontainer]
+
+No React, `portalContainer={ref.current}` lê o ref durante o render, quando ele ainda é `null` na primeira passada, então o overlay cai em `document.body`. Passe uma função; o overlay a chama assim que o ref é preenchido:
+
+<CodeBlock code={overlayPortalContainerRef} language="tsx" />
+
+No Vue, `teleportTo` aceita um seletor ou um elemento. Um seletor é buscado quando o overlay abre, então o elemento precisa estar no documento até lá. Angular não tem destino de portal: o overlay fica onde o template o coloca.
+
+### O overlay fica cortado, mal posicionado ou sob um cabeçalho fixo depois de movê-lo [#overlay-is-clipped-mispositioned-or-under-a-sticky-header-after-moving-it]
+
+O overlay usa `position: fixed` para cobrir o viewport. Um ancestral com `transform`, `filter` ou `contain` o fixa nesse ancestral, então ele fica cortado na caixa dele. Um ancestral que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, como um cabeçalho fixo, não importa o que diga o token de `z-index` do overlay. Escolha um contêiner sem essas propriedades como `portalContainer` no React, `teleportTo` no Vue ou pai do overlay no Angular. Se nenhum servir, mantenha o overlay em `body` e defina o token de fonte.
+
+### O console avisa que o destino do portal não foi encontrado [#console-warns-the-portal-target-was-not-found]
+
+O elemento `portalContainer` do React, ou o seletor ou elemento `teleportTo` do Vue, não está no documento quando o overlay abre. O overlay é renderizado em `document.body` e avisa uma vez. Confira se o seletor encontra um elemento e se o elemento está montado antes da abertura e não é removido enquanto o overlay está aberto. Os overlays de Angular não têm destino de portal e nunca mostram esse aviso.
 
 ## Vídeo [#video]
 

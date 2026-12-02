@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Full-screen Instagram/TikTok-style vertical media player for Vue 3, built on `@reelkit/vue-reel-player`.
 
@@ -218,6 +219,7 @@ Key by a different field (a `slug`), or page an infinite feed with `locateAsync`
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `'Video player'` | Accessible label for the dialog region; announced by screen readers when the overlay opens |
+| `teleportTo` | `string \| HTMLElement` | `'body'` | Selector or element the player teleports to, looked up when the player opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | `9 / 16` | Width/height ratio for the desktop container. At 768px wide and narrower the player uses the full viewport. A zero, negative or non-finite value falls back to 9/16. |
 | `content` | `T[] (extends BaseContentItem)` | `required` | Array of content items to display in the player |
 | `enableNavKeys` | `boolean` | `true` | Enable keyboard arrow-key navigation |
@@ -443,6 +445,7 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Full-screen backdrop color |
 | `--rk-reel-overlay-z` | `1000` | Overlay z-index |
+| `--rk-reel-font-family` | `inherit` | Font of the player text. Unset, it inherits from where the player renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Default circular button background |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Nav arrow background (and base hover state) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Nav arrow hover background |
@@ -477,6 +480,16 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 Drop the snippet below into a stylesheet loaded after `@reelkit/vue-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The player teleports to `body`, so it inherits only what `<body>` carries. In an app that sets its font and theme variables on a wrapper, as Radix Themes does on `.radix-themes`, the player text falls back to the browser's default font. Point `teleportTo` at that wrapper, with a selector or an element, and the player renders inside it, with its font and theme variables. A selector is looked up when the player opens, so the wrapper only has to exist by then:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the player's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the player below that context's siblings, whatever `--rk-reel-overlay-z` says.
+
+To keep the player on `<body>`, set `--rk-reel-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

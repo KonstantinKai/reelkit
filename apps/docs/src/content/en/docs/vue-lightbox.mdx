@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ A custom `#controls` slot receives `isDownloading` and, only when `show-download
 | `autoAdvanceInterval` | `number` | 5000 | How long each image stays during a slideshow, in ms, counted once it has loaded |
 | `showDownload` | `boolean` | false | Add a download button for the active item. See [Download](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Accessible label for the dialog region |
+| `teleportTo` | `string \| HTMLElement` | 'body' | Selector or element the lightbox teleports to, looked up when the lightbox opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 
 ### LightboxUrlOverlay Props [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ Override any `--rk-lightbox-*` CSS custom property on `:root` (or any ancestor o
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Backdrop color |
 | `--rk-lightbox-overlay-z` | `9999` | Overlay z-index |
+| `--rk-lightbox-font-family` | `inherit` | Font of the lightbox text. Unset, it inherits from where the lightbox renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Top scrim height |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Top scrim gradient |
 | `--rk-lightbox-edge-padding` | `16px` | Edge inset for close / nav / controls |
@@ -430,6 +433,16 @@ Override any `--rk-lightbox-*` CSS custom property on `:root` (or any ancestor o
 | `--rk-lightbox-video-bg` | `#000` | Letterbox background behind \<video> |
 
 <CodeBlock code={themingCode} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The lightbox teleports to `body`, so it inherits only what `<body>` carries. In an app that sets its font and theme variables on a wrapper, as Radix Themes does on `.radix-themes`, the lightbox text falls back to the browser's default font. Point `teleportTo` at that wrapper, with a selector or an element, and the lightbox renders inside it, with its font and theme variables. A selector is looked up when the lightbox opens, so the wrapper only has to exist by then:
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the lightbox's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the lightbox below that context's siblings, whatever `--rk-lightbox-overlay-z` says.
+
+To keep the lightbox on `<body>`, set `--rk-lightbox-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

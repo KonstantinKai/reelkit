@@ -58,7 +58,7 @@ export const de: HomeMessages = {
         unit: 'Abhängigkeiten',
         title: 'Keine Abhängigkeiten',
         description:
-          'Keine Abhängigkeiten zur Laufzeit. Der Core ist mit gzip ~11.2 kB groß.',
+          'Keine Abhängigkeiten zur Laufzeit. Der Core ist mit gzip ~12.0 kB groß.',
       },
       {
         stat: '60',

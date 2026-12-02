@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/vue-lightbox?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-4.9%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.0%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-93%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://vue-demo.reelkit.dev/image-preview?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/lightbox.gif" width="240" alt="An image lightbox on a phone: tapping a gallery thumbnail opens it full screen, two sideways swipes page to the third photo, and a swipe up closes it back to the gallery." /></a>
 </p>
 
-Full-screen image and video gallery lightbox for Vue 3. Horizontal swipe navigation, fullscreen toggle, opt-in video support, and four built-in transitions. ~4.9 kB gzip.
+Full-screen image and video gallery lightbox for Vue 3. Horizontal swipe navigation, fullscreen toggle, opt-in video support, and four built-in transitions. ~5.0 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/image-preview?utm_source=npm)**
 
@@ -78,26 +78,27 @@ they do something.
 
 ## Props
 
-| Prop                    | Type                    | Default           | Description                               |
-| ----------------------- | ----------------------- | ----------------- | ----------------------------------------- |
-| `isOpen`                | `boolean`               | required          | Controls overlay visibility               |
-| `items`                 | `LightboxItem[]`        | required          | Images/videos to display                  |
-| `initialIndex`          | `number`                | `0`               | Starting slide index                      |
-| `ariaLabel`             | `string`                | `'Image gallery'` | Dialog `aria-label`                       |
-| `transitionFn`          | `TransitionTransformFn` | `slideTransition` | Slide transition fn (built-in or custom)  |
-| `swipeToCloseDirection` | `SwipeToCloseDirection` | `'up'`            | Which way a swipe dismisses the lightbox  |
-| `loop`                  | `boolean`               | `false`           | Enable infinite loop                      |
-| `enableNavKeys`         | `boolean`               | `true`            | Arrow-key navigation                      |
-| `enableWheel`           | `boolean`               | `true`            | Wheel navigation                          |
-| `wheelDebounceMs`       | `number`                | `200`             | Wheel debounce duration (ms)              |
-| `transitionDuration`    | `number`                | `300`             | Animation duration (ms)                   |
-| `swipeDistanceFactor`   | `number`                | `0.12`            | Swipe threshold (0-1)                     |
-| `showInfo`              | `boolean`               | `true`            | Show title/description overlay            |
-| `showControls`          | `boolean`               | `true`            | Show controls bar                         |
-| `showNavigation`        | `boolean`               | `true`            | Show prev/next arrows on desktop          |
-| `autoAdvance`           | `boolean`               | `false`           | Play the gallery as a slideshow           |
-| `autoAdvanceInterval`   | `number`                | `5000`            | Image time in a slideshow (ms), from load |
-| `showDownload`          | `boolean`               | `false`           | Add a download button                     |
+| Prop                    | Type                    | Default           | Description                                                      |
+| ----------------------- | ----------------------- | ----------------- | ---------------------------------------------------------------- |
+| `isOpen`                | `boolean`               | required          | Controls overlay visibility                                      |
+| `items`                 | `LightboxItem[]`        | required          | Images/videos to display                                         |
+| `initialIndex`          | `number`                | `0`               | Starting slide index                                             |
+| `ariaLabel`             | `string`                | `'Image gallery'` | Dialog `aria-label`                                              |
+| `teleportTo`            | `string \| HTMLElement` | `'body'`          | Selector or element the lightbox teleports to, looked up on open |
+| `transitionFn`          | `TransitionTransformFn` | `slideTransition` | Slide transition fn (built-in or custom)                         |
+| `swipeToCloseDirection` | `SwipeToCloseDirection` | `'up'`            | Which way a swipe dismisses the lightbox                         |
+| `loop`                  | `boolean`               | `false`           | Enable infinite loop                                             |
+| `enableNavKeys`         | `boolean`               | `true`            | Arrow-key navigation                                             |
+| `enableWheel`           | `boolean`               | `true`            | Wheel navigation                                                 |
+| `wheelDebounceMs`       | `number`                | `200`             | Wheel debounce duration (ms)                                     |
+| `transitionDuration`    | `number`                | `300`             | Animation duration (ms)                                          |
+| `swipeDistanceFactor`   | `number`                | `0.12`            | Swipe threshold (0-1)                                            |
+| `showInfo`              | `boolean`               | `true`            | Show title/description overlay                                   |
+| `showControls`          | `boolean`               | `true`            | Show controls bar                                                |
+| `showNavigation`        | `boolean`               | `true`            | Show prev/next arrows on desktop                                 |
+| `autoAdvance`           | `boolean`               | `false`           | Play the gallery as a slideshow                                  |
+| `autoAdvanceInterval`   | `number`                | `5000`            | Image time in a slideshow (ms), from load                        |
+| `showDownload`          | `boolean`               | `false`           | Add a download button                                            |
 
 ## Events
 
@@ -314,6 +315,8 @@ Classes are plain, not scoped, so a stylesheet loaded after
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-lightbox-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-lightbox-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/vue-lightbox?framework=vue#theming) for the full token table.
+
+The lightbox teleports to `body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Point `teleport-to` at that wrapper, with a selector or an element, to render inside it, or set `--rk-lightbox-font-family` to a font stack. That token has no `:root` default: until you set it, the lightbox inherits the font of wherever it renders.
 
 ## Documentation
 

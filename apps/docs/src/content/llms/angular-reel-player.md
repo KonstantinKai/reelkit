@@ -370,6 +370,10 @@ Standalone components to compose inside an `rkPlayerControls` template. Import e
 
 Tokens + classes shared with `@reelkit/react-reel-player`. See [Reel Player](/docs/reel-player) for full token + class list. Token prefix `--rk-reel-*`, class prefix `.rk-reel-*`.
 
+### Fonts and themed roots
+
+Player inherits font + theme vars from where it is placed. App sets them on a wrapper (Radix Themes `.radix-themes`) → place the player inside it (same `transform` / stacking caveats as Placement above). Must sit outside → set `--rk-reel-font-family` (default `inherit`, no `:root` default) to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
+
 ## Custom Slot Examples
 
 ### `rkPlayerControls`

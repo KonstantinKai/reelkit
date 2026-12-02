@@ -7,7 +7,6 @@ import {
   useRef,
   useEffect,
 } from 'react';
-import { createPortal } from 'react-dom';
 import {
   createSignal,
   createDisposableList,
@@ -36,6 +35,8 @@ import {
   type UrlStateController,
   type TwoAxisPosition,
   type TransitionTransformFn,
+  OverlayPortal,
+  type PortalContainer,
 } from '@reelkit/react';
 import {
   createStoriesController,
@@ -95,6 +96,18 @@ export interface StoriesOverlayProps<T extends StoryItem = StoryItem> {
    * @default 'Stories player'
    */
   ariaLabel?: string;
+
+  /**
+   * Element the player renders into. Put it inside your themed root and the
+   * player inherits that root's font and theme variables. Pass a function,
+   * such as `() => wrapperRef.current`, to read a ref when the player opens;
+   * a ref read during render is still `null` on the first render. An element
+   * that is not in the document falls back to `document.body` with a console
+   * warning.
+   *
+   * @default document.body
+   */
+  portalContainer?: PortalContainer;
 
   /** Array of story groups to display. */
   groups: StoriesGroup<T>[];
@@ -1518,7 +1531,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
     </div>
   );
 
-  return createPortal(overlay, document.body);
+  return overlay;
 }
 
 /**
@@ -1538,7 +1551,9 @@ export function StoriesOverlay<T extends StoryItem = StoryItem>(
 
   return (
     <SoundProvider>
-      <StoriesContent {...props} />
+      <OverlayPortal container={props.portalContainer}>
+        <StoriesContent {...props} />
+      </OverlayPortal>
     </SoundProvider>
   );
 }
@@ -1598,22 +1613,24 @@ export function StoriesUrlOverlay<T extends StoryItem = StoryItem>(
 
         return (
           <SoundProvider>
-            <StoriesContent<T>
-              {...(latest.current.base as StoriesOverlayProps<T>)}
-              initialGroupIndex={position.outer}
-              initialStoryIndex={position.inner}
-              onClose={() => {
-                controller.set(null);
-                latest.current.onClose?.();
-              }}
-              onStoryChange={(groupIndex, storyIndex) => {
-                controller.set({ outer: groupIndex, inner: storyIndex });
-                latest.current.onStoryChange?.(groupIndex, storyIndex);
-              }}
-              onGroupChange={(groupIndex) => {
-                latest.current.onGroupChange?.(groupIndex);
-              }}
-            />
+            <OverlayPortal container={latest.current.base.portalContainer}>
+              <StoriesContent<T>
+                {...(latest.current.base as StoriesOverlayProps<T>)}
+                initialGroupIndex={position.outer}
+                initialStoryIndex={position.inner}
+                onClose={() => {
+                  controller.set(null);
+                  latest.current.onClose?.();
+                }}
+                onStoryChange={(groupIndex, storyIndex) => {
+                  controller.set({ outer: groupIndex, inner: storyIndex });
+                  latest.current.onStoryChange?.(groupIndex, storyIndex);
+                }}
+                onGroupChange={(groupIndex) => {
+                  latest.current.onGroupChange?.(groupIndex);
+                }}
+              />
+            </OverlayPortal>
           </SoundProvider>
         );
       }}

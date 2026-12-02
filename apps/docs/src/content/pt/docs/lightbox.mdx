@@ -35,6 +35,7 @@ import usefullscreen from '../../snippets/lightbox/usefullscreen.tsx?raw';
 import transitions from '../../snippets/lightbox/transitions.tsx?raw';
 import customTransitionFunction from '../../snippets/lightbox/custom-transition-function.tsx?raw';
 import theming from '../../snippets/lightbox/theming.css?raw';
+import portalContainer from '../../snippets/lightbox/portal-container.tsx?raw';
 import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
@@ -304,6 +305,7 @@ Um `renderControls` próprio recebe `isDownloading` e, só quando `showDownload`
 | `isOpen` | `boolean` | obrigatório | Controla a visibilidade da galeria. Para um estado aberto guiado pela URL, use o componente à parte LightboxUrlOverlay — veja Estado na URL, abaixo. |
 | `images` | `LightboxItem[]` | obrigatório | Array de imagens a exibir |
 | `ariaLabel` | `string` | 'Image gallery' | Rótulo acessível da região do diálogo; anunciado pelos leitores de tela quando a galeria abre |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Elemento em que o overlay é renderizado. Uma função, como `() => ref.current`, é lida quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 | `initialIndex` | `number` | 0 | Índice da imagem inicial |
 | `transitionFn` | `TransitionTransformFn` | slideTransition | Função da transição entre slides. Importe uma das prontas (slideTransition, flipTransition, lightboxFadeTransition, lightboxZoomTransition) ou passe a sua. Sem esta prop, vale slideTransition. |
 | `autoAdvance` | `boolean` | false | Toca a galeria como uma apresentação. Veja [Avanço automático](#auto-advance). |
@@ -482,6 +484,7 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-lightbox-overlay-z` | `9999` | z-index do overlay |
+| `--rk-lightbox-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Altura do gradiente do topo |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Cor do gradiente do topo |
 | `--rk-lightbox-edge-padding` | `16px` | Recuo da borda para fechar, navegação e controles do canto superior esquerdo |
@@ -520,6 +523,16 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 Cole o trecho abaixo em uma folha de estilo carregada depois de `@reelkit/react-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é renderizado por um portal em `document.body`, então herda só o que `<body>` carrega. Em um app que define a fonte e as variáveis de tema em um contêiner, como o Radix Themes faz em `.radix-themes`, o texto do overlay cai na fonte padrão do navegador. Passe esse contêiner como `portalContainer` e o overlay é renderizado dentro dele, com a fonte e as variáveis de tema. Um contêiner guardado em um ref entra como função, lida na abertura:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-lightbox-overlay-z`.
+
+Para manter o overlay em `<body>`, defina `--rk-lightbox-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

@@ -2,8 +2,8 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-stories-player"><img src="https://img.shields.io/npm/v/@reelkit/vue-stories-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-7.9%20kB-6366f1" alt="Bundle size" />
-  <img src="https://img.shields.io/badge/coverage-91%25-brightgreen" alt="Statement coverage" />
+  <img src="https://img.shields.io/badge/gzip-8.0%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
 
@@ -11,7 +11,7 @@
   <a href="https://vue-demo.reelkit.dev/stories-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/stories.gif" width="240" alt="An Instagram-style stories player on a phone: tapping a user's ring opens their stories, a tap moves to the next story, a swipe turns a cube to the next user, a double-tap likes the story with a heart, and closing returns to the rings." /></a>
 </p>
 
-Instagram-style stories player for Vue 3. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~7.9 kB gzip.
+Instagram-style stories player for Vue 3. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~8.0 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/stories-player?utm_source=npm)**
 
@@ -99,6 +99,7 @@ const openGroup = (index: number) => {
 | `isOpen`                  | `boolean`                      | required         | Controls overlay visibility; bind with `v-model:is-open`                                               |
 | `groups`                  | `StoriesGroup[]`               | required         | Story groups to display                                                                                |
 | `ariaLabel`               | `string`                       | `Stories player` | Accessible label of the dialog                                                                         |
+| `teleportTo`              | `string \| HTMLElement`        | `'body'`         | Selector or element the player teleports to, looked up on open                                         |
 | `initialGroupIndex`       | `number`                       | `0`              | Starting group index                                                                                   |
 | `initialStoryIndex`       | `number`                       | resumed or `0`   | Starting story index; wins over any resume                                                             |
 | `groupTransition`         | `TransitionTransformFn`        | cube             | Transition between groups                                                                              |
@@ -238,6 +239,8 @@ exported: `StoriesApi`, `StoriesOverlayProps<T>` and `StoriesUrlOverlayProps<T>`
 ## Styling
 
 Class names (`.rk-stories-*`) and theme tokens (`--rk-stories-*`) are the same as in `@reelkit/react-stories-player`, so one theme fits both. Override the tokens at `:root` (or any ancestor of `.rk-stories-overlay`) — see the [Theming docs](https://reelkit.dev/docs/vue-stories-player?framework=vue#theming) for the full token table.
+
+The player teleports to `body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Point `teleport-to` at that wrapper, with a selector or an element, to render inside it, or set `--rk-stories-font-family` to a font stack. That token has no `:root` default: until you set it, the player inherits the font of wherever it renders.
 
 Story rings take their colours from `--rk-stories-ring-active-gradient` (stories left to watch) and `--rk-stories-ring-viewed-color` (everything seen). The defaults suit a dark page; on a light one, set them on `.rk-stories-ring-list` rather than `:root`, so the rings of the player's own carousel keep theirs.
 

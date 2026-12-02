@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 `@reelkit/react-stories-player` से बना, React के लिए Instagram जैसा stories प्लेयर overlay।
 
@@ -239,6 +240,7 @@ styles import करना न भूलें:
 | `groups` | `StoriesGroup<T>[]` | ज़रूरी | दिखाए जाने वाले story ग्रुप का array |
 | `onClose` | `() => void` | ज़रूरी | overlay बंद करने का callback |
 | `ariaLabel` | `string` | 'Stories player' | dialog क्षेत्र का सुलभ लेबल; overlay खुलने पर स्क्रीन रीडर इसे बोलते हैं |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | वह एलिमेंट जिसमें overlay रेंडर होता है। `() => ref.current` जैसा फ़ंक्शन overlay खुलने पर पढ़ा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 | `initialGroupIndex` | `number` | 0 | शुरू में दिखने वाले ग्रुप का शून्य से शुरू होने वाला index |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex), नहीं तो 0 | ग्रुप के अंदर शुरू में दिखने वाली story का शून्य से शुरू होने वाला index। इसे देने पर यह याद रखी गई किसी भी स्थिति से ऊपर रहता है; न देने पर खुलने वाला ग्रुप भी बाकी ग्रुप की तरह वहीं से शुरू होता है। |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | पहली बार पहुँचने पर ग्रुप किस story पर खुले, ताकि दर्शक वहीं से आगे देखे जहाँ छोड़ा था। सिर्फ़ उस ग्रुप के लिए पूछा जाता है जो इस बार खुलने के दौरान अब तक नहीं देखा गया। |
@@ -568,6 +570,7 @@ Instagram जैसी gradient ring वाला गोल avatar। दो स
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | फ़ुलस्क्रीन backdrop का रंग |
 | `--rk-stories-overlay-z` | `9999` | Overlay का z-index |
+| `--rk-stories-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | नेविगेशन बटन और story canvas के बीच की दूरी |
 | `--rk-stories-container-radius` | `12px` | story canvas के गोल कोने (डेस्कटॉप) |
 | `--rk-stories-container-radius-mobile` | `0` | 768px चौड़ाई तक story canvas के कोने |
@@ -633,6 +636,16 @@ Instagram जैसी gradient ring वाला गोल avatar। दो स
 नीचे का snippet `@reelkit/react-stories-player/styles.css` के बाद लोड होने वाली stylesheet में डालें।
 
 <CodeBlock code={theming} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay पोर्टल के ज़रिए `document.body` में रेंडर होता है, इसलिए वह सिर्फ़ वही इनहेरिट करता है जो `<body>` पर है। जो ऐप अपना फ़ॉन्ट और थीम वेरिएबल किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay का टेक्स्ट ब्राउज़र के डिफ़ॉल्ट फ़ॉन्ट पर आ जाता है। उस रैपर को `portalContainer` के रूप में पास करें, तब overlay उसके अंदर, उसके फ़ॉन्ट और थीम वेरिएबल के साथ रेंडर होता है। ref में रखा रैपर फ़ंक्शन के रूप में दें, जो खुलने पर पढ़ा जाता है:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-stories-overlay-z` चाहे जो कहे।
+
+overlay को `<body>` पर ही रखने के लिए इसकी बजाय `--rk-stories-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

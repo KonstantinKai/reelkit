@@ -279,6 +279,7 @@ Type: `ReelPlayerOverlayProps<T>`
 | `isOpen`                     | `boolean`                       | required         | Controls overlay visibility; false = overlay removed from DOM                                                                                                            |
 | `content`                    | `T[] (extends BaseContentItem)` | required         | Array of content items to display                                                                                                                                        |
 | `ariaLabel`                  | `string`                        | `'Video player'` | Accessible label for dialog region                                                                                                                                       |
+| `teleportTo`                 | `string \| HTMLElement`         | `'body'`         | Selector or element the player teleports to, looked up on open; unusable target → `body` + one console warning                                                           |
 | `aspectRatio`                | `number`                        | `9 / 16`         | Width/height ratio for desktop container. ≤768px wide = full viewport. Zero/negative/non-finite → 9/16.                                                                  |
 | `enableNavKeys`              | `boolean`                       | `true`           | Enable keyboard arrow-key navigation                                                                                                                                     |
 | `enableWheel`                | `boolean`                       | `true`           | Enable mouse-wheel navigation                                                                                                                                            |
@@ -376,6 +377,10 @@ CSS custom properties + classes shared with `@reelkit/react-reel-player`. See [R
 
 - Tokens — `--rk-reel-overlay-bg`, `--rk-reel-button-bg`, `--rk-reel-timeline-fill`, etc.
 - Classes — `.rk-reel-overlay`, `.rk-reel-button`, `.rk-reel-slide-overlay`, `.rk-reel-timeline`, etc.
+
+### Fonts and themed roots
+
+Player teleports to `body` → inherits only what `<body>` carries. App font/theme vars on a wrapper (Radix Themes `.radix-themes`) → player text falls back to browser default. Fix: `teleport-to="#app-theme"` (selector or element) renders inside the wrapper. Wrapper must not have `transform` / `filter` / `contain` (fixed positioning becomes relative to it); wrapper stacking context (`z-index`, `isolation`, `opacity` < 1) caps `--rk-reel-overlay-z`. Alternative: keep on body, set `--rk-reel-font-family` (default `inherit`, no `:root` default) to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## Custom Slot Examples
 

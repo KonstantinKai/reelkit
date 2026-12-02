@@ -6,6 +6,7 @@ description: 'Повний API @reelkit/react: властивості Reel, ме
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` створює один `SoundController`, спершу без звуку, і передає його дітям через `useSoundState`. Оверлеї рендерять його самі; додавайте власний лише навколо власного плеєра, елементи керування якого ділять один стан звуку.
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` порталить власний оверлей так само, як Lightbox і плеєри порталять свої: у `document.body` або в обгортку з темою, щоб оверлей успадкував її шрифт і змінні теми. На відміну від простого `createPortal`, приймає функцію, що читає ref, і монтує дочірні елементи лише тоді, коли контейнер відомий, тож їхні ефекти монтування (фокус, вимірювання) вже бачать оверлей на остаточному місці. `OverlayPortalProps` типізує пропси; `PortalContainer` — тип `container`.
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Проп | Тип | За замовчуванням | Опис |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Функцію, як-от `() => ref.current`, читають, щойно ref заповнено. Елемент поза документом падає в `document.body` з попередженням у консолі |
+| `children` | `ReactNode` | обовʼязковий | Оверлей |
 
 ## Hooks [#hooks]
 

@@ -322,9 +322,9 @@ Plain classes, identical to the React and Vue players. Override after `@reelkit/
 
 ## Theming
 
-All 61 tokens on `:root`, shared with React + Vue. Defaults:
+Shared with React + Vue; all but `--rk-stories-font-family` have `:root` defaults. Defaults:
 
-- Overlay: `--rk-stories-overlay-bg` `#000`, `--rk-stories-overlay-z` `9999`, `--rk-stories-swipe-gap` `16px`, `--rk-stories-container-radius` `12px`, `--rk-stories-container-radius-mobile` `0`
+- Overlay: `--rk-stories-overlay-bg` `#000`, `--rk-stories-overlay-z` `9999`, `--rk-stories-font-family` `inherit` (inside `var()`, not on `:root`), `--rk-stories-swipe-gap` `16px`, `--rk-stories-container-radius` `12px`, `--rk-stories-container-radius-mobile` `0`
 - Chrome: `--rk-stories-ui-z` `15`, `--rk-stories-ui-transition` `200ms`, `--rk-stories-top-shade-height` `120px`, `--rk-stories-top-shade-bg` `linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 100%)`, `--rk-stories-progress-bar-z` `10`, `--rk-stories-progress-bar-padding` `8px 8px 0`
 - Error: `--rk-stories-error-z` `5`, `--rk-stories-error-bg` `linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)`, `--rk-stories-error-fg` `rgba(255, 255, 255, 0.5)`, `--rk-stories-error-gap` `12px`, `--rk-stories-error-text-size` `13px`
 - Nav: `--rk-stories-nav-z` `20`, `--rk-stories-nav-size` `44px`, `--rk-stories-nav-bg` `rgba(255, 255, 255, 0.1)`, `--rk-stories-nav-bg-hover` `rgba(255, 255, 255, 0.2)`, `--rk-stories-nav-fg` `rgba(255, 255, 255, 0.7)`, `--rk-stories-nav-fg-hover` `#fff`, `--rk-stories-nav-transition` `150ms`
@@ -334,6 +334,10 @@ All 61 tokens on `:root`, shared with React + Vue. Defaults:
 - Ring list: `--rk-stories-ring-list-gap` `12px`, `--rk-stories-ring-list-padding` `12px`, `--rk-stories-ring-list-item-gap` `4px`, `--rk-stories-ring-list-name-size` `12px`
 - Header: `--rk-stories-header-z` `5`, `--rk-stories-header-top` `18px`, `--rk-stories-header-padding` `12px 16px`, `--rk-stories-header-gap` `8px`, `--rk-stories-header-transition` `200ms`, `--rk-stories-header-avatar-size` `32px`, `--rk-stories-header-name-fg` `#fff`, `--rk-stories-header-name-size` `14px`, `--rk-stories-header-name-weight` `600`, `--rk-stories-header-time-fg` `rgba(255, 255, 255, 0.6)`, `--rk-stories-header-time-size` `12px`, `--rk-stories-header-actions-gap` `8px`, `--rk-stories-header-btn-fg` `#fff`, `--rk-stories-header-btn-padding` `4px`, `--rk-stories-header-spinner-size` `20px`, `--rk-stories-header-spinner-track` `rgba(255, 255, 255, 0.3)`, `--rk-stories-header-spinner-fg` `#fff`, `--rk-stories-header-spinner-duration` `0.8s`
 - Heart: `--rk-stories-heart-z` `20`, `--rk-stories-heart-duration` `800ms`
+
+### Fonts and themed roots
+
+Player inherits font + theme vars from where it is placed. App sets them on a wrapper (Radix Themes `.radix-themes`) → place the player inside it (same `transform` / stacking caveats as Placement above). Must sit outside → set `--rk-stories-font-family` to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## Accessibility
 

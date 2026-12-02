@@ -49,6 +49,7 @@ import customLoadingErrorUi from '../../snippets/reel-player/custom-loading-erro
 import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
+import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
 
 A full-screen Instagram-Reel/TikTok-style video player component using `@reelkit/react-reel-player`.
 
@@ -263,6 +264,7 @@ Key by a different field (a `slug`), or page an infinite feed with `locateAsync`
 | --- | --- | --- | --- |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Ref to access Reel API |
 | `ariaLabel` | `string` | 'Video player' | Accessible label for the dialog region; announced by screen readers when the overlay opens |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Element the player renders into. A function, such as `() => ref.current`, is read when the player opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Width/height ratio for the player container on desktop. At 768px wide and narrower the player always uses the full viewport. A zero, negative or non-finite value falls back to 9/16. |
 | `content` | `T[]` | required | Array of content items (generic, defaults to ContentItem) |
 | `initialIndex` | `number` | 0 | Starting slide index |
@@ -508,6 +510,7 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Full-screen backdrop color |
 | `--rk-reel-overlay-z` | `1000` | Overlay z-index |
+| `--rk-reel-font-family` | `inherit` | Font of the player text. Unset, it inherits from where the player renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Default circular button background |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Nav arrow background (and base hover state) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Nav arrow hover background |
@@ -549,6 +552,16 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 Drop the snippet below into a stylesheet loaded after `@reelkit/react-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The player portals to `document.body`, so it inherits only what `<body>` carries. In an app that sets its font and theme variables on a wrapper, as Radix Themes does on `.radix-themes`, the player text falls back to the browser's default font. Pass that wrapper as `portalContainer` and the player renders inside it, with its font and theme variables. A wrapper held in a ref goes in as a function, read when the player opens:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the player's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the player below that context's siblings, whatever `--rk-reel-overlay-z` says.
+
+To keep the player on `<body>`, set `--rk-reel-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

@@ -35,6 +35,7 @@ import usefullscreen from '../../snippets/lightbox/usefullscreen.tsx?raw';
 import transitions from '../../snippets/lightbox/transitions.tsx?raw';
 import customTransitionFunction from '../../snippets/lightbox/custom-transition-function.tsx?raw';
 import theming from '../../snippets/lightbox/theming.css?raw';
+import portalContainer from '../../snippets/lightbox/portal-container.tsx?raw';
 import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
@@ -304,6 +305,7 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 | `isOpen` | `boolean` | 必須 | ギャラリーの表示を制御します。URL で開閉を決めたい場合は、別のコンポーネントの LightboxUrlOverlay を使ってください（下の URL の状態を参照）。 |
 | `images` | `LightboxItem[]` | 必須 | 表示する画像の配列 |
 | `ariaLabel` | `string` | 'Image gallery' | ダイアログ領域のアクセシブルなラベル。ギャラリーが開くとスクリーンリーダーが読み上げます |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | オーバーレイの描画先の要素。`() => ref.current` のような関数はオーバーレイが開くときに読まれます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `initialIndex` | `number` | 0 | 開始時の画像のインデックス |
 | `transitionFn` | `TransitionTransformFn` | slideTransition | スライドのトランジション関数。組み込みのもの（slideTransition、flipTransition、lightboxFadeTransition、lightboxZoomTransition）をインポートするか、独自のものを渡します。省略すると slideTransition になります。 |
 | `autoAdvance` | `boolean` | false | ギャラリーをスライドショーとして再生します。[自動送り](#auto-advance)を参照してください。 |
@@ -482,6 +484,7 @@ UI 要素はすべて通常の CSS クラス（CSS Modules ではありません
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | フルスクリーンの背景色 |
 | `--rk-lightbox-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-lightbox-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-lightbox-top-shade-height` | `80px` | 上部のグラデーションの高さ |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | 上部のグラデーションの色 |
 | `--rk-lightbox-edge-padding` | `16px` | 閉じる、ナビゲーション、左上のコントロールの端からの距離 |
@@ -520,6 +523,16 @@ UI 要素はすべて通常の CSS クラス（CSS Modules ではありません
 下のスニペットを、`@reelkit/react-lightbox/styles.css` のあとに読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイはポータルで `document.body` に描画されるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。そのラッパーを `portalContainer` に渡すと、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。ref に保持したラッパーは、開くときに読まれる関数として渡します:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-lightbox-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-lightbox-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

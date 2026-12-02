@@ -256,6 +256,7 @@ Type: `ReelPlayerOverlayProps<T>` = `ReelPlayerOverlayBaseProps<T>` (visual/beha
 | `initialInnerIndex`          | `number`                                                 | `0`              | Inner media index to open at, for the initially visible post only — lets a two-axis URL deep-link into a specific image of a multi-media post. Ignored once the user navigates.                                          |
 | `apiRef`                     | `MutableRefObject<ReelApi>`                              | -                | Ref to Reel API                                                                                                                                                                                                          |
 | `ariaLabel`                  | `string`                                                 | `'Video player'` | Dialog region label; screen reader announce on overlay open                                                                                                                                                              |
+| `portalContainer`            | `Element \| (() => Element \| null) \| null`             | `document.body`  | Element the player renders into. Function form (`() => ref.current`) read on open; unusable target → `document.body` + one console warning                                                                               |
 | `aspectRatio`                | `number`                                                 | `9/16 (0.5625)`  | Width/height ratio, desktop player container. ≤768px wide = full viewport. Zero/negative/non-finite → 9/16.                                                                                                              |
 | `timeline`                   | `'auto' \| 'always' \| 'never'`                          | `'auto'`         | Built-in timeline bar gating. `'auto'` = render only videos longer than `timelineMinDurationSeconds`. `'always'` = whenever active slide video. `'never'` = disable built-in (use `renderTimeline` for custom).          |
 | `timelineMinDurationSeconds` | `number`                                                 | `30`             | Min video duration (s) for `timeline='auto'` render. Short loops below threshold suppressed.                                                                                                                             |
@@ -348,10 +349,11 @@ All CSS custom properties on `:root` — app-level overrides stick. Set on highe
 
 ### Overlay
 
-| Token                  | Default | Controls        |
-| ---------------------- | ------- | --------------- |
-| `--rk-reel-overlay-bg` | `#000`  | Backdrop color  |
-| `--rk-reel-overlay-z`  | `1000`  | Overlay z-index |
+| Token                   | Default   | Controls                        |
+| ----------------------- | --------- | ------------------------------- |
+| `--rk-reel-overlay-bg`  | `#000`    | Backdrop color                  |
+| `--rk-reel-overlay-z`   | `1000`    | Overlay z-index                 |
+| `--rk-reel-font-family` | `inherit` | Player font; no `:root` default |
 
 ### Buttons (close, sound, nav arrows)
 
@@ -419,6 +421,10 @@ All CSS custom properties on `:root` — app-level overrides stick. Set on highe
 | `--rk-reel-timeline-hitbox`               | `16px`                      | Extra pointer hit-area above track        |
 | `--rk-reel-timeline-transition`           | `0.15s ease-out`            | Track + pill grow/shrink animation        |
 | `--rk-reel-timeline-z`                    | `11`                        | Timeline z-index (above default UI layer) |
+
+### Fonts and themed roots
+
+Player portals to `document.body` → inherits only what `<body>` carries. App font/theme vars on a wrapper (Radix Themes `.radix-themes`) → player text falls back to browser default. Fix: `portalContainer={() => themeRef.current}` renders inside the wrapper. Wrapper must not have `transform` / `filter` / `contain` (fixed positioning becomes relative to it); wrapper stacking context (`z-index`, `isolation`, `opacity` < 1) caps `--rk-reel-overlay-z`. Alternative: keep on body, set `--rk-reel-font-family` to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## CSS Classes
 

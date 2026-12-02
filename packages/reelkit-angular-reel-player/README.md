@@ -310,6 +310,8 @@ the History API is the default.
 
 Every visual value is exposed as a `--rk-reel-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-reel-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/angular-reel-player?framework=angular#theming) for the full token table.
 
+The player renders where the template places it and inherits that parent's font. To use another font, place it inside the wrapper that sets yours, or set `--rk-reel-font-family` to a font stack. That token has no `:root` default: until you set it, the player inherits.
+
 ## Documentation
 
 Docs, runnable StackBlitz examples, and customization guides at **[reelkit.dev/docs/angular-reel-player](https://reelkit.dev/docs/angular-reel-player?framework=angular)**.

@@ -3,7 +3,7 @@
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/react-lightbox?color=6366f1&label=npm" alt="npm" /></a>
   <img src="https://img.shields.io/badge/gzip-4.1%20kB-6366f1" alt="Bundle size" />
-  <img src="https://img.shields.io/badge/coverage-93%25-brightgreen" alt="Statement coverage" />
+  <img src="https://img.shields.io/badge/coverage-94%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
 
@@ -79,18 +79,19 @@ function App() {
 
 ### LightboxOverlay Props
 
-| Prop                    | Type                                | Default           | Description                                      |
-| ----------------------- | ----------------------------------- | ----------------- | ------------------------------------------------ |
-| `isOpen`                | `boolean`                           | required          | Controls lightbox visibility                     |
-| `images`                | `LightboxItem[]`                    | required          | Array of images to display                       |
-| `initialIndex`          | `number`                            | `0`               | Starting image index                             |
-| `transitionFn`          | `TransitionTransformFn`             | `slideTransition` | Slide transition fn (built-in or custom)         |
-| `swipeToCloseDirection` | `SwipeToCloseDirection`             | `'up'`            | Which way a swipe dismisses the lightbox         |
-| `ariaLabel`             | `string`                            | `'Image gallery'` | Accessible label announced when the dialog opens |
-| `autoAdvance`           | `boolean`                           | `false`           | Play the gallery as a slideshow                  |
-| `autoAdvanceInterval`   | `number`                            | `5000`            | Image time in a slideshow (ms), from load        |
-| `showDownload`          | `boolean`                           | `false`           | Add a download button for the active item        |
-| `apiRef`                | `MutableRefObject<ReelApi \| null>` | -                 | Ref to access Reel API                           |
+| Prop                    | Type                                         | Default           | Description                                                                               |
+| ----------------------- | -------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+| `isOpen`                | `boolean`                                    | required          | Controls lightbox visibility                                                              |
+| `images`                | `LightboxItem[]`                             | required          | Array of images to display                                                                |
+| `initialIndex`          | `number`                                     | `0`               | Starting image index                                                                      |
+| `transitionFn`          | `TransitionTransformFn`                      | `slideTransition` | Slide transition fn (built-in or custom)                                                  |
+| `swipeToCloseDirection` | `SwipeToCloseDirection`                      | `'up'`            | Which way a swipe dismisses the lightbox                                                  |
+| `ariaLabel`             | `string`                                     | `'Image gallery'` | Accessible label announced when the dialog opens                                          |
+| `portalContainer`       | `Element \| (() => Element \| null) \| null` | `document.body`   | Element the lightbox renders into; a function such as `() => ref.current` is read on open |
+| `autoAdvance`           | `boolean`                                    | `false`           | Play the gallery as a slideshow                                                           |
+| `autoAdvanceInterval`   | `number`                                     | `5000`            | Image time in a slideshow (ms), from load                                                 |
+| `showDownload`          | `boolean`                                    | `false`           | Add a download button for the active item                                                 |
+| `apiRef`                | `MutableRefObject<ReelApi \| null>`          | -                 | Ref to access Reel API                                                                    |
 
 ### Render Props
 
@@ -426,6 +427,8 @@ All UI elements use CSS classes prefixed with `rk-lightbox-` that can be overrid
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-lightbox-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-lightbox-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/lightbox#theming) for the full token table.
+
+The lightbox renders into `document.body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Pass that wrapper as `portalContainer={() => ref.current}` to render inside it, or set `--rk-lightbox-font-family` to a font stack. That token has no `:root` default: until you set it, the lightbox inherits the font of wherever it renders.
 
 ## Documentation
 

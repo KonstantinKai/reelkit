@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 Повноекранний оверлей плеєра історій у стилі Instagram для Vue 3 на основі `@reelkit/vue-stories-player`. Він використовує той самий рушій `@reelkit/stories-core`, що й версія для React, тож поведінка, класи CSS і токени темізації збігаються.
 
@@ -210,6 +211,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | Prop | Тип | Типове значення | Опис |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | Доступна назва області діалогу; екранні читачі оголошують її, коли оверлей відкривається |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | Селектор або елемент, куди телепортується оверлей; шукається, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | Де живуть смуга прогресу й заголовок. `'overlay'` малює одну копію над плеєром; `'group'` малює по одній у кожному слайді групи, тож обидва повертаються разом із групою. Тип експортується як `ChromePlacement`. |
 | `default-image-duration` | `number` | `5000` | Тривалість автопереходу для історії-зображення, у мілісекундах |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | Розклад на десктопі. `'carousel'` показує сусідніх авторів картками поруч з активною історією і з’їжджає між групами. На телефонах історія завжди сама. Тип експортовано як `DesktopLayout`. |
@@ -459,6 +461,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Колір повноекранного тла |
 | `--rk-stories-overlay-z` | `9999` | z-index оверлея |
+| `--rk-stories-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-stories-container-radius` | `12px` | Заокруглення полотна історії (десктоп) |
 | `--rk-stories-container-radius-mobile` | `0` | Заокруглення полотна історії на телефоні, до 768px завширшки |
 | `--rk-stories-swipe-gap` | `16px` | Відступ між кнопками навігації та полотном історії |
@@ -522,6 +525,16 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | `--rk-stories-card-transition` | `300ms` | Тривалість з’їзду каруселі |
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей телепортується в `body`, тож успадковує лише те, що несе `<body>`. У застосунку, який задає шрифт і змінні теми на обгортці, як Radix Themes на `.radix-themes`, текст оверлея падає на стандартний шрифт браузера. Спрямуйте `teleport-to` на цю обгортку, селектором або елементом, і оверлей рендериться всередині неї, з її шрифтом і змінними теми. Селектор шукається під час відкриття, тож обгортка має існувати лише на той момент:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-stories-overlay-z`.
+
+Щоб лишити оверлей у `<body>`, задайте натомість `--rk-stories-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Доступність [#accessibility]
 

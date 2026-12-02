@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Component } from 'vue';
@@ -1493,5 +1495,209 @@ describe('LightboxUrlOverlay slide changes', () => {
     expect(goBack).toHaveBeenCalledTimes(1);
     expect(state.query()).not.toContain('photo');
     expect(document.querySelector('.rk-lightbox-overlay')).toBeNull();
+  });
+});
+
+describe('LightboxOverlay teleport target', () => {
+  const overlay = () => document.querySelector('.rk-lightbox-overlay');
+
+  const addHost = (id: string) => {
+    const element = document.createElement('div');
+    element.id = id;
+    document.body.appendChild(element);
+    return element;
+  };
+
+  const mountOpen = (props: Record<string, unknown> = {}) =>
+    mount(
+      defineComponent({
+        setup: () => () =>
+          h(LightboxOverlay, { isOpen: true, items: sampleItems, ...props }),
+      }),
+      { attachTo: document.body },
+    );
+
+  // Fullscreen tests above leave an element behind, and Escape then leaves
+  // fullscreen instead of closing.
+  beforeEach(() => {
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: null,
+    });
+    document.dispatchEvent(new Event('fullscreenchange'));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('teleports to body when no target is given', async () => {
+    const wrapper = mountOpen();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    wrapper.unmount();
+  });
+
+  it('teleports into the element a selector names', async () => {
+    const host = addHost('themed');
+    const wrapper = mountOpen({ teleportTo: '#themed' });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(host);
+    wrapper.unmount();
+  });
+
+  it('teleports into a given element', async () => {
+    const host = addHost('themed');
+    const wrapper = mountOpen({ teleportTo: host });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(host);
+    wrapper.unmount();
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', async () => {
+    const host = addHost('themed');
+    const onClose = vi.fn();
+    const wrapper = mountOpen({ teleportTo: host, onClose });
+    await nextTick();
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('moves to a new target as a single overlay that keeps focus', async () => {
+    addHost('first');
+    const second = addHost('second');
+    const to = ref('#first');
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(LightboxOverlay, {
+            isOpen: true,
+            items: sampleItems,
+            teleportTo: to.value,
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    to.value = '#second';
+    await nextTick();
+    await nextTick();
+
+    expect(document.querySelectorAll('.rk-lightbox-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(second);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    wrapper.unmount();
+  });
+
+  // An overlay teleported nowhere would be invisible while the page stays
+  // scroll-locked and focus stays trapped in it.
+  it('falls back to body with one warning when the selector matches nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mountOpen({ teleportTo: '#missing' });
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+    wrapper.unmount();
+  });
+
+  it('falls back to body with one warning when the element is not in the document', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mountOpen({ teleportTo: document.createElement('div') });
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('teleports into a wrapper rendered around it in the same patch', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h('div', { id: 'themed' }, [
+            h(LightboxOverlay, {
+              isOpen: true,
+              items: sampleItems,
+              teleportTo: '#themed',
+            }),
+          ]),
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.getElementById('themed'));
+    expect(warn).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('url overlay teleports into the given target', async () => {
+    const host = addHost('themed');
+    const { adapter } = fakeAdapter('?photo=1');
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const controller = useOverlayUrlState({
+            param: 'photo',
+            adapter,
+            ...urlIndexKey(() => sampleItems.length),
+          });
+          return () =>
+            h(LightboxUrlOverlay, {
+              items: sampleItems,
+              controller,
+              teleportTo: host,
+            });
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(host);
+    wrapper.unmount();
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(join(import.meta.dirname, 'styles.css'), 'utf8');
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-lightbox-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-lightbox-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-lightbox-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

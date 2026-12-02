@@ -6,6 +6,7 @@ description: Complete reference for @reelkit/react components, props, methods, c
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ Subscribes to animated value signals and smoothly interpolates using `requestAni
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` creates one `SoundController`, muted at first, and hands it to its children through `useSoundState`. The overlays render one for you; add your own only around a custom player whose controls share a mute state.
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` portals a custom overlay the way the lightbox and the players portal theirs: into `document.body`, or into a themed wrapper so the overlay inherits its font and theme variables. Unlike a bare `createPortal`, it takes a function that reads a ref, and it mounts the children only once the container is known, so their mount effects (focus, measuring) already see the overlay in its final place. `OverlayPortalProps` types its props; `PortalContainer` is the type of `container`.
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. A function, such as `() => ref.current`, is read once the ref is attached. An element that is not in the document falls back to `document.body` with a console warning |
+| `children` | `ReactNode` | required | The overlay |
 
 ## Hooks [#hooks]
 

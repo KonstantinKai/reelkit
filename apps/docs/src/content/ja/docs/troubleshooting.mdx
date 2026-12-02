@@ -10,6 +10,10 @@ import pullToRefreshRubber2 from '../../snippets/troubleshooting/pull-to-refresh
 import pinchToZoomInterferes from '../../snippets/troubleshooting/pinch-to-zoom-interferes.html?raw';
 import layoutBrokenAfterKeyboard from '../../snippets/troubleshooting/layout-broken-after-keyboard.tsx?raw';
 import slidesRenderAt0 from '../../snippets/troubleshooting/slides-render-at-0.css?raw';
+import overlayFontReact from '../../snippets/troubleshooting/overlay-font-react.tsx?raw';
+import overlayFontVue from '../../snippets/troubleshooting/overlay-font-vue.vue?raw';
+import overlayFontToken from '../../snippets/troubleshooting/overlay-font-token.css?raw';
+import overlayPortalContainerRef from '../../snippets/troubleshooting/overlay-portal-container-ref.tsx?raw';
 import videoThumbnailFrameCapture from '../../snippets/troubleshooting/video-thumbnail-frame-capture.txt?raw';
 import arrowKeysDontNavigate from '../../snippets/troubleshooting/arrow-keys-dont-navigate.tsx?raw';
 
@@ -60,6 +64,38 @@ Safari では、キーボードを閉じたあともビューポートが縮ん�
 `size` プロップがない場合、スライダーは `ResizeObserver` でコンテナーの寸法を読み取ります。CSS で高さが決まっていないコンテナーは 0×0 と計測され、何も描画されません。`size` を渡すか、コンテナーに寸法を与えてください：
 
 <CodeBlock code={slidesRenderAt0} language="css" />
+
+## オーバーレイ [#overlays]
+
+### オーバーレイのテキストがブラウザーのデフォルトフォントになる [#overlay-text-uses-the-browser-default-font]
+
+React と Vue のオーバーレイは `document.body` に描画されるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントをラッパーに設定するアプリでは、オーバーレイがブラウザーのデフォルトの serif のままになります。オーバーレイをそのラッパーの中に描画してください。React では `portalContainer` に渡します:
+
+<CodeBlock code={overlayFontReact} language="tsx" />
+
+Vue では `teleportTo` をそこに向けます:
+
+<CodeBlock code={overlayFontVue} language="vue" />
+
+Angular のオーバーレイはテンプレートで置いた場所に描画されるので、オーバーレイをラッパーの中に移します。どのバインディングでも、代わりにオーバーレイのフォントトークンを設定できます。フォントスタックを指定してください。`var(--default-font-family)` のようなラッパーが定義する変数は、`:root` では何にも解決されません。
+
+<CodeBlock code={overlayFontToken} language="css" />
+
+### `portalContainer` を渡してもオーバーレイが `body` に開く [#overlay-opens-on-body-despite-portalcontainer]
+
+React では、`portalContainer={ref.current}` はレンダー中に ref を読みますが、最初のパスではまだ `null` なので、オーバーレイは `document.body` にフォールバックします。代わりに関数を渡してください。ref が設定されるとオーバーレイがそれを呼びます:
+
+<CodeBlock code={overlayPortalContainerRef} language="tsx" />
+
+Vue の `teleportTo` はセレクターか要素を受け取ります。セレクターはオーバーレイが開くときに解決されるので、その時点で要素がドキュメントにある必要があります。Angular にはポータル先がなく、オーバーレイはテンプレートで置いた場所に留まります。
+
+### 移動したオーバーレイが切れる、ずれる、または固定ヘッダーの下に隠れる [#overlay-is-clipped-mispositioned-or-under-a-sticky-header-after-moving-it]
+
+オーバーレイはビューポートを覆うために `position: fixed` を使います。`transform`、`filter`、`contain` を持つ祖先があると、その祖先基準で固定され、祖先のボックスで切り取られます。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作る祖先は、オーバーレイの `z-index` トークンの値にかかわらず、固定ヘッダーのようなそのコンテキストの兄弟要素より下にオーバーレイを置きます。React の `portalContainer`、Vue の `teleportTo`、Angular のオーバーレイの親には、これらのプロパティを持たないラッパーを選んでください。合うものがなければ、オーバーレイを `body` に置いたままフォントトークンを設定します。
+
+### ポータル先が見つからないとコンソールに警告が出る [#console-warns-the-portal-target-was-not-found]
+
+オーバーレイが開くとき、React の `portalContainer` 要素、または Vue の `teleportTo` のセレクターや要素がドキュメントにありません。オーバーレイは代わりに `document.body` に描画され、一度だけ警告します。セレクターが要素に一致すること、要素がオーバーレイを開く前にマウントされ、開いている間に削除されないことを確認してください。Angular のオーバーレイにはポータル先がなく、この警告は出ません。
 
 ## 動画 [#video]
 

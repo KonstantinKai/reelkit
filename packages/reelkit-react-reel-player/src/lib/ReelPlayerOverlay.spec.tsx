@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { useRef } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
+  useBodyLock,
   useOverlayUrlState,
   urlIndexKey,
   urlIndexTwoAxisKey,
@@ -1504,5 +1508,197 @@ describe('ReelPlayerOverlay', () => {
       expect(isOpen()).toBe(false);
       expect(fake.adapter.read()).toBe('');
     });
+  });
+});
+
+describe('ReelPlayerOverlay portal container', () => {
+  const overlay = () => document.querySelector('.rk-reel-overlay');
+  let host: HTMLElement;
+
+  beforeEach(() => {
+    vi.mocked(useBodyLock).mockClear();
+    host = document.createElement('div');
+    document.body.appendChild(host);
+  });
+
+  afterEach(() => {
+    host.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('renders straight into document.body when no container is given', () => {
+    render(
+      <ReelPlayerOverlay isOpen onClose={vi.fn()} content={mockContent} />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+  });
+
+  it('renders inside the given element', () => {
+    render(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={vi.fn()}
+        content={mockContent}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', () => {
+    const onClose = vi.fn();
+
+    render(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={onClose}
+        content={mockContent}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(useBodyLock).toHaveBeenCalledWith(true);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('moves to a new element as a single overlay that keeps focus', () => {
+    const next = document.createElement('div');
+    document.body.appendChild(next);
+
+    const { rerender } = render(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={vi.fn()}
+        content={mockContent}
+        portalContainer={host}
+      />,
+    );
+    rerender(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={vi.fn()}
+        content={mockContent}
+        portalContainer={next}
+      />,
+    );
+
+    expect(document.querySelectorAll('.rk-reel-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(next);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+
+    next.remove();
+  });
+
+  // An overlay inside a detached element would be invisible while the page
+  // stays scroll-locked and focus stays trapped in it.
+  it('falls back to document.body with one warning when the element is not in the document', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={vi.fn()}
+        content={mockContent}
+        portalContainer={document.createElement('div')}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+  });
+
+  it('renders inside an element whose ref attaches in the same commit', () => {
+    const Themed = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref} data-testid="themed">
+          <ReelPlayerOverlay
+            isOpen
+            onClose={vi.fn()}
+            content={mockContent}
+            portalContainer={() => ref.current}
+          />
+        </div>
+      );
+    };
+
+    render(<Themed />);
+
+    expect(overlay()?.parentElement).toBe(screen.getByTestId('themed'));
+  });
+
+  it('renders into document.body without a warning when the function returns null', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <ReelPlayerOverlay
+        isOpen
+        onClose={vi.fn()}
+        content={mockContent}
+        portalContainer={() => null}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('url overlay renders inside the given element', () => {
+    const fake = createFakeUrlAdapter('?reel=1');
+    const Harness = () => {
+      const controller = useOverlayUrlState({
+        param: 'reel',
+        adapter: fake.adapter,
+        ...urlIndexKey(() => mockContent.length),
+      });
+      return (
+        <ReelPlayerUrlOverlay
+          controller={controller}
+          content={mockContent}
+          portalContainer={host}
+        />
+      );
+    };
+
+    render(<Harness />);
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'ReelPlayerOverlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-reel-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-reel-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-reel-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

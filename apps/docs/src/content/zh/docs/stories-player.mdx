@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 一个面向 React 的 Instagram 风格 Stories 播放浮层，基于 `@reelkit/react-stories-player`.
 
@@ -239,6 +240,7 @@ import theming from '../../snippets/stories-player/theming.css?raw';
 | `groups` | `StoriesGroup<T>[]` | 必填 | 要展示的 story 分组数组 |
 | `onClose` | `() => void` | 必填 | 关闭浮层的回调 |
 | `ariaLabel` | `string` | 'Stories player' | 对话框区域的无障碍标签；浮层打开时由屏幕阅读器播报 |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | 浮层渲染进的元素。函数形式（如 `() => ref.current`）在浮层打开时读取。参见 [字体与主题根元素](#fonts-and-themed-roots)。 |
 | `initialGroupIndex` | `number` | 0 | 初始可见分组的索引（从 0 开始） |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex)，否则为 0 | 分组内初始可见 story 的索引（从 0 开始）。显式指定时优先于任何记忆；省略则初始分组像其他分组一样恢复。 |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | 分组第一次被打开时所在的 story，让观看者从上次离开处继续。仅对本次打开中尚未访问的分组生效。 |
@@ -568,6 +570,7 @@ Use the `apiRef` 属性做命令式控制：
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | 全屏背景颜色 |
 | `--rk-stories-overlay-z` | `9999` | 浮层 z-index |
+| `--rk-stories-font-family` | `inherit` | 浮层文本的字体。未设置时从浮层渲染的位置继承；参见 [字体与主题根元素](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | 导航按钮与 story 画布之间的间距 |
 | `--rk-stories-container-radius` | `12px` | story 画布的圆角（桌面端） |
 | `--rk-stories-container-radius-mobile` | `0` | 宽度不超过 768px 时 story 画布的圆角 |
@@ -633,6 +636,16 @@ Use the `apiRef` 属性做命令式控制：
 把下面这段放进一个在 `@reelkit/react-stories-player/styles.css` 之后加载的样式表。
 
 <CodeBlock code={theming} language="css" />
+
+### 字体与主题根元素 [#fonts-and-themed-roots]
+
+浮层通过 portal 渲染到 `document.body`，所以只继承 `<body>` 上的样式。如果应用把字体和主题变量设在某个包裹元素上（比如 Radix Themes 设在 `.radix-themes` 上），浮层文本会退回浏览器默认字体。把这个包裹元素传给 `portalContainer`，浮层就会渲染在它里面，带上它的字体和主题变量。存在 ref 里的包裹元素以函数形式传入，打开时读取：
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+选择没有 `transform`、`filter` 或 `contain` 的包裹元素：任何一个都会让浮层的 `position: fixed` 相对于包裹元素而不是视口。通过 `z-index`、`isolation` 或小于 1 的 `opacity` 创建层叠上下文的包裹元素，会让浮层始终位于该上下文的兄弟元素之下，无论 `--rk-stories-overlay-z` 设成多少。
+
+如果想让浮层留在 `<body>` 上，改为设置 `--rk-stories-font-family`。给它一个字体栈，而不是包裹元素定义的变量：设在 `:root` 上时，`var(--default-font-family)` 这样的变量解析为空。[故障排查](/docs/troubleshooting#overlays)列出了相关症状。
 
 ## 无障碍 [#accessibility]
 

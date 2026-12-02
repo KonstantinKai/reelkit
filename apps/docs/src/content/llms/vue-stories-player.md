@@ -182,24 +182,25 @@ Config type `StoriesViewedStateControllerConfig`; controller type `StoriesViewed
 
 ### StoriesOverlay Props
 
-| Prop                        | Type                                       | Default                                               |
-| --------------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `is-open`                   | `boolean`                                  | required, `v-model:is-open`                           |
-| `groups`                    | `StoriesGroup<T>[]`                        | required                                              |
-| `aria-label`                | `string`                                   | `'Stories player'`                                    |
-| `initial-group-index`       | `number`                                   | `0`                                                   |
-| `initial-story-index`       | `number`                                   | resume, else `0` — explicit wins over remembered      |
-| `resume-story-index`        | `(groupIndex) => number`                   | — wins over `viewed`                                  |
-| `viewed`                    | `StoriesViewedStateController`             | —                                                     |
-| `desktop-layout`            | `DesktopLayout` (`'single' \| 'carousel'`) | `'single'`                                            |
-| `chrome-placement`          | `ChromePlacement` (`'overlay' \| 'group'`) | `'overlay'` — `'group'`: bar + header per group slide |
-| `group-transition`          | `TransitionTransformFn`                    | `cubeTransition`                                      |
-| `inner-transition-duration` | `number`                                   | `200`                                                 |
-| `default-image-duration`    | `number`                                   | `5000`                                                |
-| `tap-zone-split`            | `number`                                   | `0.3`                                                 |
-| `hide-ui-on-pause`          | `boolean`                                  | `true`                                                |
-| `enable-keyboard`           | `boolean`                                  | `true`                                                |
-| `min-segment-width`         | `number`                                   | `8`                                                   |
+| Prop                        | Type                                       | Default                                                                                  |
+| --------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `is-open`                   | `boolean`                                  | required, `v-model:is-open`                                                              |
+| `groups`                    | `StoriesGroup<T>[]`                        | required                                                                                 |
+| `aria-label`                | `string`                                   | `'Stories player'`                                                                       |
+| `teleport-to`               | `string \| HTMLElement`                    | `'body'`, selector or element looked up on open; unusable → `body` + one console warning |
+| `initial-group-index`       | `number`                                   | `0`                                                                                      |
+| `initial-story-index`       | `number`                                   | resume, else `0` — explicit wins over remembered                                         |
+| `resume-story-index`        | `(groupIndex) => number`                   | — wins over `viewed`                                                                     |
+| `viewed`                    | `StoriesViewedStateController`             | —                                                                                        |
+| `desktop-layout`            | `DesktopLayout` (`'single' \| 'carousel'`) | `'single'`                                                                               |
+| `chrome-placement`          | `ChromePlacement` (`'overlay' \| 'group'`) | `'overlay'` — `'group'`: bar + header per group slide                                    |
+| `group-transition`          | `TransitionTransformFn`                    | `cubeTransition`                                                                         |
+| `inner-transition-duration` | `number`                                   | `200`                                                                                    |
+| `default-image-duration`    | `number`                                   | `5000`                                                                                   |
+| `tap-zone-split`            | `number`                                   | `0.3`                                                                                    |
+| `hide-ui-on-pause`          | `boolean`                                  | `true`                                                                                   |
+| `enable-keyboard`           | `boolean`                                  | `true`                                                                                   |
+| `min-segment-width`         | `number`                                   | `8`                                                                                      |
 
 Props type exported `StoriesOverlayProps<T>`.
 
@@ -375,12 +376,13 @@ Extend `StoryItem`, type groups as `StoriesGroup<PromoStory>[]`. `StoriesOverlay
 
 ## Theming
 
-Defaults on `:root`, override at `:root` or any ancestor of overlay. All 61 tokens:
+Defaults on `:root`, override at `:root` or any ancestor of overlay. Every token (`--rk-stories-font-family` alone has no `:root` default; its `inherit` sits inside `var()`):
 
 | Token                                  | Default                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------- |
 | `--rk-stories-overlay-bg`              | `#000`                                                                              |
 | `--rk-stories-overlay-z`               | `9999`                                                                              |
+| `--rk-stories-font-family`             | `inherit`                                                                           |
 | `--rk-stories-container-radius`        | `12px`                                                                              |
 | `--rk-stories-container-radius-mobile` | `0`                                                                                 |
 | `--rk-stories-swipe-gap`               | `16px`                                                                              |
@@ -444,6 +446,10 @@ Defaults on `:root`, override at `:root` or any ancestor of overlay. All 61 toke
 | `--rk-stories-card-transition`         | `300ms`                                                                             |
 
 `--rk-stories-ring-gradient` is internal: ring writes it every render, pointing at `--rk-stories-ring-active-gradient` / `--rk-stories-ring-viewed-color` unless `gradientColors` / `viewedColor` given. Light page → set the two colour tokens on `.rk-stories-ring-list`, not `:root`, so the player's carousel (dark backdrop) keeps its own.
+
+### Fonts and themed roots
+
+Player teleports to `body` → inherits only what `<body>` carries. App font/theme vars on a wrapper (Radix Themes `.radix-themes`) → player text falls back to browser default. Fix: `teleport-to="#app-theme"` (selector or element) renders inside the wrapper. Wrapper must not have `transform` / `filter` / `contain` (fixed positioning becomes relative to it); wrapper stacking context (`z-index`, `isolation`, `opacity` < 1) caps `--rk-stories-overlay-z`. Alternative: keep on body, set `--rk-stories-font-family` to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## Accessibility
 

@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue"><img src="https://img.shields.io/npm/v/@reelkit/vue?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.2%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.5%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-92%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://vue-demo.reelkit.dev/?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/slider.gif" width="240" alt="A bare vertical slider of 10,000 items on a phone: two swipes up move the counter from 1 to 3, a swipe sideways pages the slider nested in item 3, typing 5000 and tapping Go jumps straight to item 5,000, and a jump back returns to item 1." /></a>
 </p>
 
-Vue 3 bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and an item slot — it handles virtualization, gestures, and keyboard/wheel input. ~5.2 kB gzip.
+Vue 3 bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and an item slot — it handles virtualization, gestures, and keyboard/wheel input. ~5.5 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/?utm_source=npm)** · **[Open in StackBlitz](https://stackblitz.com/github/KonstantinKai/reelkit-vue-starter)**
 
@@ -50,7 +50,7 @@ import { Reel, ReelIndicator } from '@reelkit/vue';
 - Swipe with momentum and snap, keyboard arrows, mouse wheel
 - Loop mode for infinite circular scrolling
 - Tree-shakeable transitions (slide, cube, fade, flip, zoom)
-- Overlay building blocks — `SwipeToClose`, `SoundProvider`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`
+- Overlay building blocks — `SwipeToClose`, `SoundProvider`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`, `useTeleportTarget`
 - Full WAI-ARIA carousel accessibility
 - Typed with TypeScript, no `@types` package needed
 
@@ -143,13 +143,14 @@ Emits `close` when a swipe passes the threshold; wraps its `default` slot.
 
 ### Composables
 
-| Composable           | Description                                                                 |
-| -------------------- | --------------------------------------------------------------------------- |
-| `useBodyLock`        | Lock body scroll for overlays                                               |
-| `useFullscreen`      | Fullscreen API with cross-browser support                                   |
-| `useSoundState`      | Access sound controller from `SoundProvider`                                |
-| `useReelContext`     | Access parent Reel's index, count, and goTo                                 |
-| `useOverlayUrlState` | Keeps the open overlay and its slide in the URL, so a link reopens the view |
+| Composable           | Description                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `useBodyLock`        | Lock body scroll for overlays                                                                                      |
+| `useFullscreen`      | Fullscreen API with cross-browser support                                                                          |
+| `useSoundState`      | Access sound controller from `SoundProvider`                                                                       |
+| `useReelContext`     | Access parent Reel's index, count, and goTo                                                                        |
+| `useOverlayUrlState` | Keeps the open overlay and its slide in the URL, so a link reopens the view                                        |
+| `useTeleportTarget`  | Resolves a custom overlay's `<Teleport to>` target (`TeleportTarget`: selector or element), falling back to `body` |
 
 `toVueRef` wraps a core `Signal` as a Vue ref — reading `signal.value` straight
 in a template compiles to a static snapshot that never updates.

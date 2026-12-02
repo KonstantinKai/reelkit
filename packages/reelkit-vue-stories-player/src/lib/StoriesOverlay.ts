@@ -7,6 +7,7 @@ import {
   onUnmounted,
   shallowRef,
   watch,
+  type ComponentPublicInstance,
   type ExtractPublicPropTypes,
   type PropType,
   type SetupContext,
@@ -48,6 +49,8 @@ import {
   type TransitionTransformFn,
   type TwoAxisPosition,
   type UrlStateController,
+  useTeleportTarget,
+  type TeleportTarget,
 } from '@reelkit/vue';
 import {
   createStoriesController,
@@ -110,6 +113,20 @@ const storiesSharedProps = {
    * @default 'Stories player'
    */
   ariaLabel: { type: String, default: 'Stories player' },
+
+  /**
+   * Where the player teleports to: a CSS selector or an element. Point it
+   * inside your themed root and the player inherits that root's font and
+   * theme variables. A selector is looked up when the player opens; one that
+   * matches nothing, or an element that is not in the document, falls back
+   * to `body` with a console warning.
+   *
+   * @default 'body'
+   */
+  teleportTo: {
+    type: [String, Object] as PropType<TeleportTarget>,
+    default: 'body',
+  },
 
   /**
    * What the viewer has seen, from `createStoriesViewedStateController`. Given
@@ -1401,13 +1418,11 @@ const StoriesContent = defineComponent({
 
 /**
  * Wraps the player content in the shell both overlays share: a `Teleport` to
- * the body, then the sound provider the content reads from. Written once so
- * the controlled and URL-driven overlays cannot drift.
+ * the resolved target, then the sound provider the content reads from.
+ * Written once so the controlled and URL-driven overlays cannot drift.
  */
-const renderPlayerShell = (content: VNode): VNode =>
-  h(Teleport, { to: 'body' }, [
-    h(SoundProvider, null, { default: () => [content] }),
-  ]);
+const renderPlayerShell = (content: VNode, to: TeleportTarget): VNode =>
+  h(Teleport, { to }, [h(SoundProvider, null, { default: () => [content] })]);
 
 /**
  * Forwards the open content's API through the overlay's own template ref, so
@@ -1472,9 +1487,10 @@ const storiesOverlayEmits = {
 /**
  * Full-screen, Instagram-style stories player overlay for Vue 3.
  *
- * Renders a `<Teleport to="body">` holding two nested `Reel` sliders: an
- * outer horizontal slider with a cube transition for group navigation, and
- * inner sliders with a fade for story-to-story navigation within each group.
+ * Renders a `<Teleport>` to `teleportTo` (`body` by default) holding two
+ * nested `Reel` sliders: an outer horizontal slider with a cube transition
+ * for group navigation, and inner sliders with a fade for story-to-story
+ * navigation within each group.
  * Tap the left or right side to move between stories, swipe to change group,
  * hold to pause, double-tap for a heart, swipe down or press Escape to close.
  *
@@ -1497,6 +1513,12 @@ export const StoriesOverlay = defineComponent(
       emit('apiReady', api),
     );
 
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo ?? 'body',
+      () => content.value?.$el,
+    );
+
     const requestClose = () => {
       emit('close');
       emit('update:isOpen', false);
@@ -1507,6 +1529,8 @@ export const StoriesOverlay = defineComponent(
         forwardedApi.clear();
         return null;
       }
+      const to = resolveTarget();
+      if (to === null) return null;
 
       const { isOpen: _isOpen, ...contentProps } = props;
 
@@ -1515,6 +1539,7 @@ export const StoriesOverlay = defineComponent(
           StoriesContent,
           {
             ...contentProps,
+            ref: content,
             onClose: requestClose,
             onStoryChange: (groupIndex: number, storyIndex: number) =>
               emit('storyChange', groupIndex, storyIndex),
@@ -1532,6 +1557,7 @@ export const StoriesOverlay = defineComponent(
           },
           slots,
         ),
+        to,
       );
     };
   },
@@ -1599,6 +1625,11 @@ export const StoriesUrlOverlay = defineComponent(
     // Only opening and closing re-render the overlay. The position moves with
     // every story, and each of those moves would otherwise redraw the player.
     const isOpen = computed(() => position.value !== null);
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo ?? 'body',
+      () => content.value?.$el,
+    );
 
     const requestClose = () => {
       props.controller.set(null);
@@ -1614,6 +1645,8 @@ export const StoriesUrlOverlay = defineComponent(
       // Read without tracking: the player takes its opening position once.
       const opening = props.controller.position.value ?? position.value;
       if (!opening) return null;
+      const to = resolveTarget();
+      if (to === null) return null;
 
       const { controller, ...sharedProps } = props;
 
@@ -1622,6 +1655,7 @@ export const StoriesUrlOverlay = defineComponent(
           StoriesContent,
           {
             ...sharedProps,
+            ref: content,
             initialGroupIndex: opening.outer,
             initialStoryIndex: opening.inner,
             onClose: requestClose,
@@ -1643,6 +1677,7 @@ export const StoriesUrlOverlay = defineComponent(
           },
           slots,
         ),
+        to,
       );
     };
   },

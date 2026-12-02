@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Vue 3 के लिए फ़ुलस्क्रीन, Instagram/TikTok जैसा वर्टिकल मीडिया प्लेयर, जो `@reelkit/vue-reel-player` पर बना है।
 
@@ -218,6 +219,7 @@ URL में id को base64url में encode करने के लिए
 | Prop | टाइप | डिफ़ॉल्ट | विवरण |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `'Video player'` | dialog क्षेत्र का सुलभ लेबल; overlay खुलने पर स्क्रीन रीडर इसे बोलते हैं |
+| `teleportTo` | `string \| HTMLElement` | `'body'` | वह सिलेक्टर या एलिमेंट जहाँ overlay टेलीपोर्ट होता है; overlay खुलने पर खोजा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 | `aspectRatio` | `number` | `9 / 16` | डेस्कटॉप कंटेनर का चौड़ाई/ऊँचाई अनुपात। 768px या उससे कम चौड़ाई पर प्लेयर पूरा viewport लेता है। शून्य, ऋणात्मक या non-finite मान होने पर 9/16 इस्तेमाल होता है। |
 | `content` | `T[] (extends BaseContentItem)` | `required` | प्लेयर में दिखाए जाने वाले कंटेंट आइटम का array |
 | `enableNavKeys` | `boolean` | `true` | कीबोर्ड की तीर वाली कुंजियों से नेविगेशन चालू करता है |
@@ -443,6 +445,7 @@ CSS क्लास साधारण हैं (scoped नहीं)। `@reel
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | फ़ुलस्क्रीन backdrop का रंग |
 | `--rk-reel-overlay-z` | `1000` | Overlay का z-index |
+| `--rk-reel-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | डिफ़ॉल्ट गोल बटन का background |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | नेविगेशन तीर का background (और hover की मूल स्टेट) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | नेविगेशन तीर का hover background |
@@ -477,6 +480,16 @@ CSS क्लास साधारण हैं (scoped नहीं)। `@reel
 नीचे का snippet `@reelkit/vue-reel-player/styles.css` के बाद लोड होने वाली stylesheet में डालें।
 
 <CodeBlock code={theming} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay `body` में टेलीपोर्ट होता है, इसलिए वह सिर्फ़ वही इनहेरिट करता है जो `<body>` पर है। जो ऐप अपना फ़ॉन्ट और थीम वेरिएबल किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay का टेक्स्ट ब्राउज़र के डिफ़ॉल्ट फ़ॉन्ट पर आ जाता है। `teleportTo` को सिलेक्टर या एलिमेंट से उस रैपर पर इंगित करें, तब overlay उसके अंदर, उसके फ़ॉन्ट और थीम वेरिएबल के साथ रेंडर होता है। सिलेक्टर खुलने पर खोजा जाता है, इसलिए रैपर का तब तक मौजूद होना काफ़ी है:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-reel-overlay-z` चाहे जो कहे।
+
+overlay को `<body>` पर ही रखने के लिए इसकी बजाय `--rk-reel-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

@@ -378,6 +378,7 @@ Use the `rkLightboxError` 指令替换默认的错误图标。
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | 全屏背景颜色 |
 | `--rk-lightbox-overlay-z` | `9999` | 浮层 z-index |
+| `--rk-lightbox-font-family` | `inherit` | 浮层文本的字体。未设置时从浮层渲染的位置继承；参见 [字体与主题根元素](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | 顶部渐变遮罩高度 |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | 顶部渐变遮罩颜色 |
 | `--rk-lightbox-edge-padding` | `16px` | 关闭、导航和左上角控件距边缘的内缩 |
@@ -411,6 +412,12 @@ Use the `rkLightboxError` 指令替换默认的错误图标。
 把下面这段放进在 `@reelkit/angular-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### 字体与主题根元素 [#fonts-and-themed-roots]
+
+浮层渲染在你在模板中放置它的位置，所以继承父元素的字体和主题变量。如果应用把它们设在某个包裹元素上（比如 Radix Themes 设在 `.radix-themes` 上），就把浮层放进这个包裹元素里。 选择没有 `transform`、`filter` 或 `contain` 的包裹元素：任何一个都会让浮层的 `position: fixed` 相对于包裹元素而不是视口。通过 `z-index`、`isolation` 或小于 1 的 `opacity` 创建层叠上下文的包裹元素，会让浮层始终位于该上下文的兄弟元素之下，无论 `--rk-lightbox-overlay-z` 设成多少。
+
+如果浮层必须放在包裹元素之外，改为设置 `--rk-lightbox-font-family`。给它一个字体栈，而不是包裹元素定义的变量：设在 `:root` 上时，`var(--default-font-family)` 这样的变量解析为空。[故障排查](/docs/troubleshooting#overlays)列出了相关症状。
 
 ## 无障碍 [#accessibility]
 

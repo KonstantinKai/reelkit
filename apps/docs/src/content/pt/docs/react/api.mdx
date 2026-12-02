@@ -6,6 +6,7 @@ description: Referência completa de @reelkit/react — componentes, props, mét
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ Assina sinais de valor animado e interpola suavemente usando `requestAnimationFr
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` cria um `SoundController`, mudo no início, e o entrega aos filhos por meio de `useSoundState`. Os overlays já renderizam um para você; adicione o seu apenas em volta de um player próprio cujos controles compartilham o estado do som.
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` faz o portal de um overlay próprio do jeito que o lightbox e os players fazem com o deles: para `document.body`, ou para um contêiner com tema, para que o overlay herde a fonte e as variáveis de tema dele. Diferente de um `createPortal` simples, aceita uma função que lê um ref e monta os filhos só quando o contêiner é conhecido, então os efeitos de montagem (foco, medição) já veem o overlay no lugar final. `OverlayPortalProps` tipa as props; `PortalContainer` é o tipo de `container`.
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Uma função, como `() => ref.current`, é lida assim que o ref é preenchido. Um elemento fora do documento cai em `document.body` com um aviso no console |
+| `children` | `ReactNode` | obrigatório | O overlay |
 
 ## Hooks [#hooks]
 

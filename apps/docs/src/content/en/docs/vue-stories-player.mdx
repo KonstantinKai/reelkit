@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 An Instagram-style stories player overlay for Vue 3 using `@reelkit/vue-stories-player`. It shares the `@reelkit/stories-core` engine with the React player, so the behaviour, the CSS classes and the theming tokens are the same.
 
@@ -210,6 +211,7 @@ By default one progress bar and one header sit above the player and switch to th
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | Accessible label for the dialog region; announced by screen readers when the overlay opens |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | Selector or element the player teleports to, looked up when the player opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | Where the progress bar and header live. `'overlay'` draws one copy above the player; `'group'` draws one inside every group slide, so both turn with the group. The type is exported as `ChromePlacement`. |
 | `default-image-duration` | `number` | `5000` | Auto-advance duration for an image story, in milliseconds |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | Desktop layout. `'carousel'` shows neighbouring groups as preview cards beside the active story and slides between groups. Phones always show the story alone. The type is exported as `DesktopLayout`. |
@@ -459,6 +461,7 @@ Every colour, size, z-index and transition lives in a CSS custom property, with 
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Full-screen backdrop color |
 | `--rk-stories-overlay-z` | `9999` | Overlay z-index |
+| `--rk-stories-font-family` | `inherit` | Font of the player text. Unset, it inherits from where the player renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-stories-container-radius` | `12px` | Rounded corners on the story canvas (desktop) |
 | `--rk-stories-container-radius-mobile` | `0` | Story canvas corners on a phone, up to 768px wide |
 | `--rk-stories-swipe-gap` | `16px` | Gap between nav buttons and the story canvas |
@@ -522,6 +525,16 @@ Every colour, size, z-index and transition lives in a CSS custom property, with 
 | `--rk-stories-card-transition` | `300ms` | Carousel slide duration |
 
 <CodeBlock code={theming} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The player teleports to `body`, so it inherits only what `<body>` carries. In an app that sets its font and theme variables on a wrapper, as Radix Themes does on `.radix-themes`, the player text falls back to the browser's default font. Point `teleport-to` at that wrapper, with a selector or an element, and the player renders inside it, with its font and theme variables. A selector is looked up when the player opens, so the wrapper only has to exist by then:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the player's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the player below that context's siblings, whatever `--rk-stories-overlay-z` says.
+
+To keep the player on `<body>`, set `--rk-stories-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

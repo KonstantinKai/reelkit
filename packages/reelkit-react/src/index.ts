@@ -202,6 +202,11 @@ export { SoundProvider, useSoundState } from './lib/SoundState';
 
 export { useBodyLock } from './lib/useBodyLock';
 export {
+  OverlayPortal,
+  type OverlayPortalProps,
+  type PortalContainer,
+} from './lib/OverlayPortal';
+export {
   useFullscreen,
   type UseFullscreenProps,
   type UseFullscreenResult,

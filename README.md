@@ -26,7 +26,7 @@
   <a href="https://www.npmjs.com/package/@reelkit/core"><img src="https://img.shields.io/npm/v/@reelkit/core?color=6366f1&label=npm" alt="npm" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" />
   <img src="https://img.shields.io/badge/types-TypeScript-blue?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/core%20gzip-11.2%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/core%20gzip-12.0%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-94%25-brightgreen" alt="Statement coverage across all packages" />
   <br/>
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
@@ -39,7 +39,7 @@
 
 - **Virtualized** — only 3 slides in DOM, handles 10,000+ items
 - **Touch first** — native swipe with momentum and snap
-- **Zero dependencies** — ~11.2 kB gzip core
+- **Zero dependencies** — ~12.0 kB gzip core
 - **Keyboard & wheel** — arrow keys, scroll, and swipe navigation built in
 - **Both axes** — vertical or horizontal, plus two-axis nesting for stories
 - **Loop mode** — infinite circular scrolling
@@ -56,20 +56,20 @@
 
 | Package                                                                    | Description                       | JS (gzip) | CSS (gzip) |
 | -------------------------------------------------------------------------- | --------------------------------- | --------- | ---------- |
-| [@reelkit/core](packages/reelkit-core)                                     | Framework-agnostic slider engine  | 11.2 kB   | —          |
-| [@reelkit/react](packages/reelkit-react)                                   | React components and hooks        | 4.9 kB    | —          |
-| [@reelkit/react-reel-player](packages/reelkit-react-reel-player)           | Full-screen video reel player     | 5.4 kB    | 2.1 kB     |
+| [@reelkit/core](packages/reelkit-core)                                     | Framework-agnostic slider engine  | 12.0 kB   | —          |
+| [@reelkit/react](packages/reelkit-react)                                   | React components and hooks        | 5.3 kB    | —          |
+| [@reelkit/react-reel-player](packages/reelkit-react-reel-player)           | Full-screen video reel player     | 5.5 kB    | 2.1 kB     |
 | [@reelkit/react-lightbox](packages/reelkit-react-lightbox)                 | Image & video gallery lightbox    | 4.1 kB    | 1.6 kB     |
 | [@reelkit/stories-core](packages/reelkit-stories-core)                     | Framework-agnostic stories engine | 3.0 kB    | —          |
 | [@reelkit/react-stories-player](packages/reelkit-react-stories-player)     | Instagram-style stories player    | 7.5 kB    | 2.1 kB     |
-| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 15.8 kB   | —          |
-| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 24.4 kB   | 3.5 kB     |
-| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.1 kB   | 2.2 kB     |
-| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.0 kB   | 3.3 kB     |
-| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.2 kB    | —          |
-| [@reelkit/vue-reel-player](packages/reelkit-vue-reel-player)               | Full-screen video reel player     | 6.2 kB    | 2.1 kB     |
-| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 4.9 kB    | 1.4 kB     |
-| [@reelkit/vue-stories-player](packages/reelkit-vue-stories-player)         | Instagram-style stories player    | 7.9 kB    | 2.1 kB     |
+| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 15.9 kB   | —          |
+| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 24.4 kB   | 3.6 kB     |
+| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.1 kB   | 2.4 kB     |
+| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.0 kB   | 3.4 kB     |
+| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.5 kB    | —          |
+| [@reelkit/vue-reel-player](packages/reelkit-vue-reel-player)               | Full-screen video reel player     | 6.3 kB    | 2.1 kB     |
+| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 5.0 kB    | 1.4 kB     |
+| [@reelkit/vue-stories-player](packages/reelkit-vue-stories-player)         | Instagram-style stories player    | 8.0 kB    | 2.1 kB     |
 
 Every overlay ships its stylesheet separately from the JavaScript — import the
 package CSS once, then theme it with `--rk-*` custom properties. Budget both

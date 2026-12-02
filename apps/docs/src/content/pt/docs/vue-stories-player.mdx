@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 Overlay de stories no estilo Instagram para Vue 3, com `@reelkit/vue-stories-player`. Ele usa o mesmo motor `@reelkit/stories-core` do player React, então o comportamento, as classes CSS e os tokens de tema são os mesmos.
 
@@ -210,6 +211,7 @@ Por padrão, uma barra de progresso e um cabeçalho ficam acima do player e pass
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | Nome acessível da região de diálogo; anunciado por leitores de tela quando o overlay abre |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | Seletor ou elemento para onde o overlay é teletransportado; buscado quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | Onde ficam a barra de progresso e o cabeçalho. `'overlay'` desenha uma cópia acima do player; `'group'` desenha uma em cada slide de grupo, e os dois giram junto com o grupo. O tipo é exportado como `ChromePlacement`. |
 | `default-image-duration` | `number` | `5000` | Duração do avanço automático de um story em imagem, em milissegundos |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | Layout no desktop. `'carousel'` mostra grupos vizinhos como cartões ao lado do story ativo e desliza entre grupos. No celular o story aparece sempre sozinho. O tipo é exportado como `DesktopLayout`. |
@@ -459,6 +461,7 @@ Cada cor, tamanho, z-index e transição vive numa propriedade customizada de CS
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-stories-overlay-z` | `9999` | z-index do overlay |
+| `--rk-stories-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-stories-container-radius` | `12px` | Cantos arredondados da tela do story (desktop) |
 | `--rk-stories-container-radius-mobile` | `0` | Cantos da tela do story no celular, até 768px de largura |
 | `--rk-stories-swipe-gap` | `16px` | Espaço entre os botões de navegação e a tela do story |
@@ -522,6 +525,16 @@ Cada cor, tamanho, z-index e transição vive numa propriedade customizada de CS
 | `--rk-stories-card-transition` | `300ms` | Duração do deslize do carrossel |
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é teletransportado para `body`, então herda só o que `<body>` carrega. Em um app que define a fonte e as variáveis de tema em um contêiner, como o Radix Themes faz em `.radix-themes`, o texto do overlay cai na fonte padrão do navegador. Aponte `teleport-to` para esse contêiner, com um seletor ou um elemento, e o overlay é renderizado dentro dele, com a fonte e as variáveis de tema. Um seletor é buscado na abertura, então o contêiner só precisa existir até lá:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-stories-overlay-z`.
+
+Para manter o overlay em `<body>`, defina `--rk-stories-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

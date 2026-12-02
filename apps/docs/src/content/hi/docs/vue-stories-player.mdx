@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 `@reelkit/vue-stories-player` पर बना, Vue 3 के लिए Instagram जैसा Stories Player ओवरले। यह React वाले प्लेयर का ही `@reelkit/stories-core` इंजन इस्तेमाल करता है, इसलिए व्यवहार, CSS क्लास और थीमिंग टोकन एक जैसे हैं।
 
@@ -210,6 +211,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | Prop | टाइप | डिफ़ॉल्ट | विवरण |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | डायलॉग क्षेत्र का सुलभ नाम; ओवरले खुलने पर स्क्रीन रीडर इसे पढ़ता है |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | वह सिलेक्टर या एलिमेंट जहाँ overlay टेलीपोर्ट होता है; overlay खुलने पर खोजा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | प्रोग्रेस बार और हेडर कहाँ रहते हैं। `'overlay'` प्लेयर के ऊपर एक कॉपी बनाता है; `'group'` हर समूह की slide में एक बनाता है, जिससे दोनों समूह के साथ घूमते हैं। यह टाइप `ChromePlacement` नाम से export होता है। |
 | `default-image-duration` | `number` | `5000` | इमेज स्टोरी के ऑटो-एडवांस की अवधि, मिलीसेकंड में |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | डेस्कटॉप लेआउट। `'carousel'` पड़ोसी समूहों को चल रही स्टोरी के बग़ल में कार्ड की तरह दिखाता है और समूहों के बीच सरकता है। फ़ोन पर स्टोरी हमेशा अकेली दिखती है। यह टाइप `DesktopLayout` के रूप में एक्सपोर्ट होता है। |
@@ -459,6 +461,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | पूरी स्क्रीन की पृष्ठभूमि का रंग |
 | `--rk-stories-overlay-z` | `9999` | ओवरले का z-index |
+| `--rk-stories-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-stories-container-radius` | `12px` | स्टोरी कैनवास के गोल कोने (डेस्कटॉप) |
 | `--rk-stories-container-radius-mobile` | `0` | फ़ोन पर, 768px चौड़ाई तक, स्टोरी कैनवास के कोने |
 | `--rk-stories-swipe-gap` | `16px` | नेविगेशन बटन और स्टोरी कैनवास के बीच की दूरी |
@@ -522,6 +525,16 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | `--rk-stories-card-transition` | `300ms` | कैरोसेल के सरकने की अवधि |
 
 <CodeBlock code={theming} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay `body` में टेलीपोर्ट होता है, इसलिए वह सिर्फ़ वही इनहेरिट करता है जो `<body>` पर है। जो ऐप अपना फ़ॉन्ट और थीम वेरिएबल किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay का टेक्स्ट ब्राउज़र के डिफ़ॉल्ट फ़ॉन्ट पर आ जाता है। `teleport-to` को सिलेक्टर या एलिमेंट से उस रैपर पर इंगित करें, तब overlay उसके अंदर, उसके फ़ॉन्ट और थीम वेरिएबल के साथ रेंडर होता है। सिलेक्टर खुलने पर खोजा जाता है, इसलिए रैपर का तब तक मौजूद होना काफ़ी है:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-stories-overlay-z` चाहे जो कहे।
+
+overlay को `<body>` पर ही रखने के लिए इसकी बजाय `--rk-stories-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

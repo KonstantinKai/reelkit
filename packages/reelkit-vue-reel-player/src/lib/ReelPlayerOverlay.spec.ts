@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { mount } from '@vue/test-utils';
 import {
   describe,
@@ -1391,5 +1393,179 @@ describe('ReelPlayerOverlay item type', () => {
     );
     await nextTick();
     expect(document.querySelector('.rk-reel-overlay')).not.toBeNull();
+  });
+});
+
+describe('ReelPlayerOverlay teleport target', () => {
+  const overlay = () => document.querySelector('.rk-reel-overlay');
+
+  const addHost = (id: string) => {
+    const element = document.createElement('div');
+    element.id = id;
+    document.body.appendChild(element);
+    return element;
+  };
+
+  const mountOpen = (props: Record<string, unknown> = {}) =>
+    mount(
+      defineComponent({
+        setup: () => () =>
+          h(ReelPlayerOverlay, {
+            isOpen: true,
+            content: sampleContent,
+            ...props,
+          }),
+      }),
+      { attachTo: document.body },
+    );
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('teleports to body when no target is given', async () => {
+    const wrapper = mountOpen();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    wrapper.unmount();
+  });
+
+  it('teleports into the element a selector names', async () => {
+    const host = addHost('themed');
+    const wrapper = mountOpen({ teleportTo: '#themed' });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(host);
+    wrapper.unmount();
+  });
+
+  it('teleports into a given element', async () => {
+    const host = addHost('themed');
+    const wrapper = mountOpen({ teleportTo: host });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(host);
+    wrapper.unmount();
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', async () => {
+    const host = addHost('themed');
+    const onClose = vi.fn();
+    const wrapper = mountOpen({ teleportTo: host, onClose });
+    await nextTick();
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('moves to a new target as a single overlay that keeps focus', async () => {
+    addHost('first');
+    const second = addHost('second');
+    const to = ref('#first');
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(ReelPlayerOverlay, {
+            isOpen: true,
+            content: sampleContent,
+            teleportTo: to.value,
+          }),
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    to.value = '#second';
+    await nextTick();
+    await nextTick();
+
+    expect(document.querySelectorAll('.rk-reel-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(second);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    wrapper.unmount();
+  });
+
+  // An overlay teleported nowhere would be invisible while the page stays
+  // scroll-locked and focus stays trapped in it.
+  it('falls back to body with one warning when the selector matches nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mountOpen({ teleportTo: '#missing' });
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+    wrapper.unmount();
+  });
+
+  it('falls back to body with one warning when the element is not in the document', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mountOpen({ teleportTo: document.createElement('div') });
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    wrapper.unmount();
+  });
+
+  it('teleports into a wrapper rendered around it in the same patch', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h('div', { id: 'themed' }, [
+            h(ReelPlayerOverlay, {
+              isOpen: true,
+              content: sampleContent,
+              teleportTo: '#themed',
+            }),
+          ]),
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.getElementById('themed'));
+    expect(warn).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'ReelPlayerOverlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-reel-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-reel-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-reel-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

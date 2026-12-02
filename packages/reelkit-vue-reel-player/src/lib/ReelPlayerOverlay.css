@@ -40,6 +40,12 @@
   inset: 0;
   background: var(--rk-reel-overlay-bg);
   z-index: var(--rk-reel-overlay-z);
+  /*
+   * Unlike the other tokens, this one has no `:root` default: any font named
+   * there would replace the one the overlay inherits from where it renders,
+   * so the fallback sits inside `var()` and leaves inheritance alone.
+   */
+  font-family: var(--rk-reel-font-family, inherit);
   display: flex;
   justify-content: center;
   align-items: center;

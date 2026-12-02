@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react-reel-player"><img src="https://img.shields.io/npm/v/@reelkit/react-reel-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.4%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.5%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-95%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://react-demo.reelkit.dev/reel-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/reel.gif" width="240" alt="A full-screen reel player on a phone: a swipe up moves to a three-photo post, a swipe sideways shows its next photo, and a swipe down returns to the first post." /></a>
 </p>
 
-Drop-in Instagram Reels / TikTok-style video player for React. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~5.4 kB gzip.
+Drop-in Instagram Reels / TikTok-style video player for React. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~5.5 kB gzip.
 
 **[Live Demo](https://react-demo.reelkit.dev/reel-player?utm_source=npm)**
 
@@ -84,24 +84,25 @@ function App() {
 
 ### ReelPlayerOverlay
 
-| Prop                         | Type                                | Default          | Description                                               |
-| ---------------------------- | ----------------------------------- | ---------------- | --------------------------------------------------------- |
-| `isOpen`                     | `boolean`                           | required         | Controls overlay visibility                               |
-| `onClose`                    | `() => void`                        | required         | Called when the player closes                             |
-| `content`                    | `T[]`                               | required         | Content items to display; `T` defaults to `ContentItem`   |
-| `initialIndex`               | `number`                            | `0`              | Starting slide index                                      |
-| `initialInnerIndex`          | `number`                            | `0`              | Inner media index for the first slide only                |
-| `aspectRatio`                | `number`                            | `0.5625`         | Desktop container ratio; mobile always fills the viewport |
-| `ariaLabel`                  | `string`                            | `'Video player'` | Accessible label announced when the dialog opens          |
-| `timeline`                   | `'auto' \| 'always' \| 'never'`     | `'auto'`         | When the built-in timeline bar renders                    |
-| `timelineMinDurationSeconds` | `number`                            | `30`             | Under `'auto'`, videos shorter than this get no bar       |
-| `apiRef`                     | `MutableRefObject<ReelApi \| null>` | -                | Ref to access the Reel API                                |
-| `loop`                       | `boolean`                           | `false`          | Enable infinite loop                                      |
-| `enableNavKeys`              | `boolean`                           | `true`           | Enable keyboard navigation                                |
-| `enableWheel`                | `boolean`                           | `true`           | Enable mouse wheel navigation                             |
-| `wheelDebounceMs`            | `number`                            | `200`            | Wheel debounce duration (ms)                              |
-| `transitionDuration`         | `number`                            | `300`            | Transition duration (ms)                                  |
-| `swipeDistanceFactor`        | `number`                            | `0.12`           | Swipe threshold (0-1)                                     |
+| Prop                         | Type                                         | Default          | Description                                                                             |
+| ---------------------------- | -------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| `isOpen`                     | `boolean`                                    | required         | Controls overlay visibility                                                             |
+| `onClose`                    | `() => void`                                 | required         | Called when the player closes                                                           |
+| `content`                    | `T[]`                                        | required         | Content items to display; `T` defaults to `ContentItem`                                 |
+| `initialIndex`               | `number`                                     | `0`              | Starting slide index                                                                    |
+| `initialInnerIndex`          | `number`                                     | `0`              | Inner media index for the first slide only                                              |
+| `aspectRatio`                | `number`                                     | `0.5625`         | Desktop container ratio; mobile always fills the viewport                               |
+| `ariaLabel`                  | `string`                                     | `'Video player'` | Accessible label announced when the dialog opens                                        |
+| `portalContainer`            | `Element \| (() => Element \| null) \| null` | `document.body`  | Element the player renders into; a function such as `() => ref.current` is read on open |
+| `timeline`                   | `'auto' \| 'always' \| 'never'`              | `'auto'`         | When the built-in timeline bar renders                                                  |
+| `timelineMinDurationSeconds` | `number`                                     | `30`             | Under `'auto'`, videos shorter than this get no bar                                     |
+| `apiRef`                     | `MutableRefObject<ReelApi \| null>`          | -                | Ref to access the Reel API                                                              |
+| `loop`                       | `boolean`                                    | `false`          | Enable infinite loop                                                                    |
+| `enableNavKeys`              | `boolean`                                    | `true`           | Enable keyboard navigation                                                              |
+| `enableWheel`                | `boolean`                                    | `true`           | Enable mouse wheel navigation                                                           |
+| `wheelDebounceMs`            | `number`                                     | `200`            | Wheel debounce duration (ms)                                                            |
+| `transitionDuration`         | `number`                                     | `300`            | Transition duration (ms)                                                                |
+| `swipeDistanceFactor`        | `number`                                     | `0.12`           | Swipe threshold (0-1)                                                                   |
 
 ### Callbacks
 
@@ -447,6 +448,8 @@ function Gallery() {
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-reel-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-reel-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/reel-player#theming) for the full token table.
+
+The player renders into `document.body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Pass that wrapper as `portalContainer={() => ref.current}` to render inside it, or set `--rk-reel-font-family` to a font stack. That token has no `:root` default: until you set it, the player inherits the font of wherever it renders.
 
 ```css
 :root {

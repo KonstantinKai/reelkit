@@ -38,22 +38,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/uk/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/uk/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/uk/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/uk/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -63,22 +63,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/uk/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/uk/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/uk/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/uk/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -93,17 +93,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/uk/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/uk/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/uk/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -133,7 +133,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/uk/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -148,7 +148,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/uk.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "zh": {
@@ -190,22 +190,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/zh/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/zh/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/zh/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/zh/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -215,22 +215,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/zh/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/zh/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/zh/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/zh/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -245,17 +245,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/zh/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/zh/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/zh/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -285,7 +285,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/zh/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -300,7 +300,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/zh.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "pt": {
@@ -342,22 +342,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/pt/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/pt/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/pt/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/pt/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -367,22 +367,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/pt/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/pt/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/pt/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/pt/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -397,17 +397,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/pt/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/pt/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/pt/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -437,7 +437,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/pt/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -452,7 +452,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/pt.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "ja": {
@@ -494,22 +494,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/ja/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/ja/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/ja/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/ja/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -519,22 +519,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/ja/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/ja/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/ja/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/ja/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -549,17 +549,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/ja/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/ja/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/ja/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -589,7 +589,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/ja/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -604,7 +604,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/ja.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "hi": {
@@ -646,22 +646,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/hi/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/hi/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/hi/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/hi/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -671,22 +671,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/hi/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/hi/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/hi/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/hi/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -701,17 +701,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/hi/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/hi/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/hi/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -741,7 +741,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/hi/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -756,7 +756,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/hi.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "es": {
@@ -798,22 +798,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/es/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/es/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/es/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/es/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -823,22 +823,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/es/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/es/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/es/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/es/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -853,17 +853,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/es/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/es/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/es/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -893,7 +893,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/es/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -908,7 +908,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/es.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   },
   "de": {
@@ -950,22 +950,22 @@
     "/docs/react/api": {
       "source": "content/en/docs/react/api.mdx",
       "translation": "content/de/docs/react/api.mdx",
-      "sha": "7e9725aad9fa48e5738905554728804e315a4220"
+      "sha": "57d2b5198ba7943f175c020f9c8620e0c692217d"
     },
     "/docs/reel-player": {
       "source": "content/en/docs/reel-player.mdx",
       "translation": "content/de/docs/reel-player.mdx",
-      "sha": "c338c5b76413befea09ef1d17b0b15acf07eaaa1"
+      "sha": "548854cf2020ba537b6a636fb2d61fd29be20d5b"
     },
     "/docs/lightbox": {
       "source": "content/en/docs/lightbox.mdx",
       "translation": "content/de/docs/lightbox.mdx",
-      "sha": "9a07039b5a77167cebaff2f18ef70df734c78908"
+      "sha": "eab66b201b9b76c2ecaf3aa87fad31b3ec3d0621"
     },
     "/docs/stories-player": {
       "source": "content/en/docs/stories-player.mdx",
       "translation": "content/de/docs/stories-player.mdx",
-      "sha": "6e517803f49644ba9db847e38f35db996cc7ff6b"
+      "sha": "154b02b0707049392661a27a4b6a880237e8dee9"
     },
     "/docs/vue/guide": {
       "source": "content/en/docs/vue/guide.mdx",
@@ -975,22 +975,22 @@
     "/docs/vue/api": {
       "source": "content/en/docs/vue/api.mdx",
       "translation": "content/de/docs/vue/api.mdx",
-      "sha": "7ffbc95ec738682a3f303feaccb6487cd3e444bb"
+      "sha": "f485b7590a641dbf5d0f0342004ed1b502e7cb9e"
     },
     "/docs/vue-reel-player": {
       "source": "content/en/docs/vue-reel-player.mdx",
       "translation": "content/de/docs/vue-reel-player.mdx",
-      "sha": "0de38bfffe352103a51d398df98fba6af0c85e88"
+      "sha": "9379a272f9f6d61c6b1de59a519ded58435e209e"
     },
     "/docs/vue-lightbox": {
       "source": "content/en/docs/vue-lightbox.mdx",
       "translation": "content/de/docs/vue-lightbox.mdx",
-      "sha": "55458bef41b63672622655c3aeaa9783a0988f62"
+      "sha": "2c2f92fd188cb4dd689e580f0189b8a9be8b245c"
     },
     "/docs/vue-stories-player": {
       "source": "content/en/docs/vue-stories-player.mdx",
       "translation": "content/de/docs/vue-stories-player.mdx",
-      "sha": "f3f1676fa97ede7c79bd5c808ca743f97017dc71"
+      "sha": "b0670dd06c84b04e630fa5293be78356e96cdfa7"
     },
     "/docs/angular/guide": {
       "source": "content/en/docs/angular/guide.mdx",
@@ -1005,17 +1005,17 @@
     "/docs/angular-reel-player": {
       "source": "content/en/docs/angular-reel-player.mdx",
       "translation": "content/de/docs/angular-reel-player.mdx",
-      "sha": "50f94057b4a8564f5f6e96434e2367ffe3a3b36a"
+      "sha": "f67460c07c6a13e0dde36faf5ee164f757974462"
     },
     "/docs/angular-lightbox": {
       "source": "content/en/docs/angular-lightbox.mdx",
       "translation": "content/de/docs/angular-lightbox.mdx",
-      "sha": "a7f9c9d468aefeba2d761439b8f4d63673d3c34f"
+      "sha": "33e86bfeb9ca06fdca73b0b70fafe2802f366a0a"
     },
     "/docs/angular-stories-player": {
       "source": "content/en/docs/angular-stories-player.mdx",
       "translation": "content/de/docs/angular-stories-player.mdx",
-      "sha": "023c3c7e3ded019d9602c5c116d7e0b97c9762e2"
+      "sha": "30eb4060c8e822d4ce2b3e27088b7036e6ef76b6"
     },
     "/docs/recipes": {
       "source": "content/en/docs/recipes.mdx",
@@ -1045,7 +1045,7 @@
     "/docs/troubleshooting": {
       "source": "content/en/docs/troubleshooting.mdx",
       "translation": "content/de/docs/troubleshooting.mdx",
-      "sha": "3cc24b5da3ae6f856c549f6d2943fea2eba1e1d4"
+      "sha": "a3f80413aad65d67b9694c4a4205e894416c5886"
     },
     "/docs/llms": {
       "source": "content/en/docs/llms.mdx",
@@ -1060,7 +1060,7 @@
     "@home": {
       "source": "i18n/home/en.ts",
       "translation": "i18n/home/de.ts",
-      "sha": "08b272078718bbdc5b5756bf2c871196b0d56b3c"
+      "sha": "d98213b510366f6eeecf86a06c2a7423dc4cde9f"
     }
   }
 }

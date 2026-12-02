@@ -49,6 +49,7 @@ import customLoadingErrorUi from '../../snippets/reel-player/custom-loading-erro
 import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
+import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
 
 Повноекранний компонент відеоплеєра у стилі Instagram Reels чи TikTok на основі `@reelkit/react-reel-player`.
 
@@ -271,6 +272,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- | --- |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Ref для доступу до API Reel |
 | `ariaLabel` | `string` | 'Video player' | Доступна назва області діалогу; екранні читачі оголошують її, коли оверлей відкривається |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Елемент, у який рендериться оверлей. Функцію, як-от `() => ref.current`, читають, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Співвідношення ширини до висоти контейнера плеєра на десктопі. На ширині 768px і вужче плеєр завжди займає всю область перегляду. Нульове, від’ємне чи нескінченне значення замінюється на 9/16. |
 | `content` | `T[]` | required | Масив елементів вмісту (узагальнений тип, типово ContentItem) |
 | `initialIndex` | `number` | 0 | Початковий індекс слайда |
@@ -516,6 +518,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Колір повноекранного фону |
 | `--rk-reel-overlay-z` | `1000` | z-index оверлею |
+| `--rk-reel-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Типовий фон круглої кнопки |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Фон стрілки навігації (і базовий стан наведення) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Фон стрілки навігації під час наведення |
@@ -557,6 +560,16 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 Вставте фрагмент нижче в таблицю стилів, підключену після `@reelkit/react-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей рендериться через портал у `document.body`, тож успадковує лише те, що несе `<body>`. У застосунку, який задає шрифт і змінні теми на обгортці, як Radix Themes на `.radix-themes`, текст оверлея падає на стандартний шрифт браузера. Передайте цю обгортку як `portalContainer`, і оверлей рендериться всередині неї, з її шрифтом і змінними теми. Обгортку з ref передавайте функцією, яку читають під час відкриття:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-reel-overlay-z`.
+
+Щоб лишити оверлей у `<body>`, задайте натомість `--rk-reel-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

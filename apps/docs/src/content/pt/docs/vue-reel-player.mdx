@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Player vertical de mídia em tela cheia no estilo Instagram/TikTok para Vue 3, construído sobre `@reelkit/vue-reel-player`.
 
@@ -218,6 +219,7 @@ Quer endereçar por outro campo (um `slug`), ou paginar um feed infinito com `lo
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `'Video player'` | Rótulo acessível da região do diálogo; anunciado pelos leitores de tela quando o overlay abre |
+| `teleportTo` | `string \| HTMLElement` | `'body'` | Seletor ou elemento para onde o overlay é teletransportado; buscado quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | `9 / 16` | Proporção entre largura e altura do contêiner no desktop. Com 768px de largura ou menos o player ocupa a tela inteira. Um valor zero, negativo ou não finito volta para 9/16. |
 | `content` | `T[] (extends BaseContentItem)` | `obrigatório` | Array de itens de conteúdo a exibir no player |
 | `enableNavKeys` | `boolean` | `true` | Liga a navegação pelas setas do teclado |
@@ -443,6 +445,7 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-reel-overlay-z` | `1000` | z-index do overlay |
+| `--rk-reel-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Fundo padrão dos botões circulares |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Fundo das setas de navegação (e estado básico ao passar o mouse) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Fundo das setas ao passar o mouse |
@@ -477,6 +480,16 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 Cole o trecho abaixo em uma folha de estilo carregada depois de `@reelkit/vue-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é teletransportado para `body`, então herda só o que `<body>` carrega. Em um app que define a fonte e as variáveis de tema em um contêiner, como o Radix Themes faz em `.radix-themes`, o texto do overlay cai na fonte padrão do navegador. Aponte `teleportTo` para esse contêiner, com um seletor ou um elemento, e o overlay é renderizado dentro dele, com a fonte e as variáveis de tema. Um seletor é buscado na abertura, então o contêiner só precisa existir até lá:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-reel-overlay-z`.
+
+Para manter o overlay em `<body>`, defina `--rk-reel-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

@@ -373,6 +373,7 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Full-screen backdrop color |
 | `--rk-reel-overlay-z` | `1000` | Overlay z-index |
+| `--rk-reel-font-family` | `inherit` | Font of the player text. Unset, it inherits from where the player renders; see [Fonts and themed roots](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Default circular button background |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Nav arrow background (and base hover state) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Nav arrow hover background |
@@ -409,6 +410,12 @@ Every color, size, z-index, and transition lives in a CSS custom property. Overr
 Drop the snippet below into a stylesheet loaded after `@reelkit/angular-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fonts and themed roots [#fonts-and-themed-roots]
+
+The player renders where you place it in the template, so it inherits the font and theme variables of its parent. In an app that sets them on a wrapper, as Radix Themes does on `.radix-themes`, place the player inside that wrapper. Pick a wrapper without `transform`, `filter` or `contain`: any of them makes the player's `position: fixed` relative to the wrapper instead of the viewport. A wrapper that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the player below that context's siblings, whatever `--rk-reel-overlay-z` says.
+
+Where the player has to sit outside the themed wrapper, set `--rk-reel-font-family` instead. Give it a font stack rather than a variable your wrapper defines: set on `:root`, a variable such as `var(--default-font-family)` resolves to nothing. [Troubleshooting](/docs/troubleshooting#overlays) covers the symptoms.
 
 ## Accessibility [#accessibility]
 

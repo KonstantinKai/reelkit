@@ -6,6 +6,7 @@ description: '@reelkit/react 完整 API：Reel 属性、ReelApi 方法、ReelInd
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` 创建一个初始为静音的 `SoundController`，并通过 `useSoundState` 交给子元素。浮层会替你渲染一个；只有在自定义播放器的控件需要共享静音状态时，才需要自己包一层。
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` 以 Lightbox 和播放器渲染自身的方式渲染你的自定义浮层：渲染到 `document.body`，或渲染到带主题的包裹元素中，让浮层继承它的字体和主题变量。与直接用 `createPortal` 不同，它接受读取 ref 的函数，并且在容器确定后才挂载子元素，因此子元素的挂载副作用（聚焦、测量）看到的已是浮层的最终位置。`OverlayPortalProps` 是它的 props 类型；`PortalContainer` 是 `container` 的类型。
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`。`() => ref.current` 这样的函数会在 ref 挂上后读取。不在文档中的元素会退回 `document.body`，并在控制台警告 |
+| `children` | `ReactNode` | 必填 | 浮层 |
 
 ## Hooks [#hooks]
 

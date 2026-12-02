@@ -456,6 +456,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | 全画面背景の色 |
 | `--rk-stories-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-stories-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-stories-swipe-gap` | `16px` | ナビゲーションボタンとストーリーキャンバスの間隔 |
 | `--rk-stories-container-radius` | `12px` | ストーリーキャンバスの角の丸み（デスクトップ） |
 | `--rk-stories-container-radius-mobile` | `0` | スマートフォンでのストーリーキャンバスの角 |
@@ -521,6 +522,12 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 下のスニペットを、`@reelkit/angular-stories-player/styles.css` の後に読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイはテンプレートで置いた場所に描画されるため、親のフォントとテーマ変数を継承します。Radix Themes が `.radix-themes` に設定するように、それらをラッパーに設定するアプリでは、オーバーレイをそのラッパーの中に置いてください。 `transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-stories-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイをラッパーの外に置く必要があるなら、代わりに `--rk-stories-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

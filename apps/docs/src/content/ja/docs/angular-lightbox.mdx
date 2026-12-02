@@ -378,6 +378,7 @@ CSS クラスはすべて通常のクラス（スコープなし）なので、`
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | フルスクリーンの背景色 |
 | `--rk-lightbox-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-lightbox-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-lightbox-top-shade-height` | `80px` | 上部のグラデーションの高さ |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | 上部のグラデーションの色 |
 | `--rk-lightbox-edge-padding` | `16px` | 閉じる、ナビゲーション、左上のコントロールの端からの距離 |
@@ -411,6 +412,12 @@ CSS クラスはすべて通常のクラス（スコープなし）なので、`
 下のスニペットを、`@reelkit/angular-lightbox/styles.css` のあとに読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイはテンプレートで置いた場所に描画されるため、親のフォントとテーマ変数を継承します。Radix Themes が `.radix-themes` に設定するように、それらをラッパーに設定するアプリでは、オーバーレイをそのラッパーの中に置いてください。 `transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-lightbox-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイをラッパーの外に置く必要があるなら、代わりに `--rk-lightbox-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

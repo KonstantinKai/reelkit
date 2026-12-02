@@ -272,6 +272,7 @@ Type: `LightboxOverlayProps`.
 | `isOpen`              | `boolean`                                        | required          | Control lightbox visibility. For URL-driven open state, use the separate `LightboxUrlOverlay` — see URL State.                                                             |
 | `images`              | `LightboxItem[]`                                 | required          | Image array to display                                                                                                                                                     |
 | `ariaLabel`           | `string`                                         | `'Image gallery'` | Accessible label for dialog region; announced on open                                                                                                                      |
+| `portalContainer`     | `Element \| (() => Element \| null) \| null`     | `document.body`   | Element the lightbox renders into. Function form (`() => ref.current`) read on open; unusable target → `document.body` + one console warning                               |
 | `initialIndex`        | `number`                                         | `0`               | Starting image index                                                                                                                                                       |
 | `transitionFn`        | `TransitionTransformFn`                          | `slideTransition` | Slide transition fn. Import from `@reelkit/react-lightbox` (`slideTransition`, `flipTransition`, `lightboxFadeTransition`, `lightboxZoomTransition`) or pass a custom one. |
 | `autoAdvance`         | `boolean`                                        | `false`           | Play gallery as slideshow (see Auto-advance)                                                                                                                               |
@@ -374,12 +375,13 @@ Return type: `UseVideoSlideRendererResult`.
 
 ### Overlay
 
-| Token                            | Default                                         | Controls                  |
-| -------------------------------- | ----------------------------------------------- | ------------------------- |
-| `--rk-lightbox-overlay-bg`       | `#000`                                          | Backdrop color            |
-| `--rk-lightbox-overlay-z`        | `9999`                                          | Overlay z-index           |
-| `--rk-lightbox-top-shade-height` | `80px`                                          | Top gradient scrim height |
-| `--rk-lightbox-top-shade-bg`     | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Top gradient scrim color  |
+| Token                            | Default                                         | Controls                          |
+| -------------------------------- | ----------------------------------------------- | --------------------------------- |
+| `--rk-lightbox-overlay-bg`       | `#000`                                          | Backdrop color                    |
+| `--rk-lightbox-overlay-z`        | `9999`                                          | Overlay z-index                   |
+| `--rk-lightbox-font-family`      | `inherit`                                       | Lightbox font; no `:root` default |
+| `--rk-lightbox-top-shade-height` | `80px`                                          | Top gradient scrim height         |
+| `--rk-lightbox-top-shade-bg`     | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Top gradient scrim color          |
 
 ### Layout
 
@@ -442,6 +444,10 @@ Return type: `UseVideoSlideRendererResult`.
 | `--rk-lightbox-hint-bg`       | `rgba(0, 0, 0, 0.3)`       | Swipe hint chip bg                    |
 | `--rk-lightbox-hint-duration` | `3s`                       | Swipe hint fade in/out total duration |
 | `--rk-lightbox-video-bg`      | `#000`                     | Letterbox bg behind `<video>`         |
+
+### Fonts and themed roots
+
+Lightbox portals to `document.body` → inherits only what `<body>` carries. App font/theme vars on a wrapper (Radix Themes `.radix-themes`) → lightbox text falls back to browser default. Fix: `portalContainer={() => themeRef.current}` renders inside the wrapper. Wrapper must not have `transform` / `filter` / `contain` (fixed positioning becomes relative to it); wrapper stacking context (`z-index`, `isolation`, `opacity` < 1) caps `--rk-lightbox-overlay-z`. Alternative: keep on body, set `--rk-lightbox-font-family` to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## CSS Classes
 

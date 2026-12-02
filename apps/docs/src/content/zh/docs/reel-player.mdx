@@ -49,6 +49,7 @@ import customLoadingErrorUi from '../../snippets/reel-player/custom-loading-erro
 import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
+import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
 
 一个全屏的 Instagram Reels / TikTok 风格视频播放器组件，基于 `@reelkit/react-reel-player`.
 
@@ -263,6 +264,7 @@ import theming from '../../snippets/reel-player/theming.css?raw';
 | --- | --- | --- | --- |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | 用于访问 Reel API 的 ref |
 | `ariaLabel` | `string` | 'Video player' | 对话框区域的无障碍标签；浮层打开时由屏幕阅读器播报 |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | 浮层渲染进的元素。函数形式（如 `() => ref.current`）在浮层打开时读取。参见 [字体与主题根元素](#fonts-and-themed-roots)。 |
 | `aspectRatio` | `number` | 9/16 (0.5625) | 桌面端播放器容器的宽高比。宽度在 768px 及以下时，播放器始终占满整个视口。为零、为负或非有限的值会回退到 9/16。 |
 | `content` | `T[]` | 必填 | 内容条目数组（泛型，默认为 ContentItem） |
 | `initialIndex` | `number` | 0 | 起始幻灯片索引 |
@@ -508,6 +510,7 @@ import theming from '../../snippets/reel-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | 全屏背景颜色 |
 | `--rk-reel-overlay-z` | `1000` | 浮层 z-index |
+| `--rk-reel-font-family` | `inherit` | 浮层文本的字体。未设置时从浮层渲染的位置继承；参见 [字体与主题根元素](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | 圆形按钮的默认背景 |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | 导航箭头背景（以及基础悬停状态） |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | 导航箭头悬停背景 |
@@ -549,6 +552,16 @@ import theming from '../../snippets/reel-player/theming.css?raw';
 把下面这段放进在 `@reelkit/react-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### 字体与主题根元素 [#fonts-and-themed-roots]
+
+浮层通过 portal 渲染到 `document.body`，所以只继承 `<body>` 上的样式。如果应用把字体和主题变量设在某个包裹元素上（比如 Radix Themes 设在 `.radix-themes` 上），浮层文本会退回浏览器默认字体。把这个包裹元素传给 `portalContainer`，浮层就会渲染在它里面，带上它的字体和主题变量。存在 ref 里的包裹元素以函数形式传入，打开时读取：
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+选择没有 `transform`、`filter` 或 `contain` 的包裹元素：任何一个都会让浮层的 `position: fixed` 相对于包裹元素而不是视口。通过 `z-index`、`isolation` 或小于 1 的 `opacity` 创建层叠上下文的包裹元素，会让浮层始终位于该上下文的兄弟元素之下，无论 `--rk-reel-overlay-z` 设成多少。
+
+如果想让浮层留在 `<body>` 上，改为设置 `--rk-reel-font-family`。给它一个字体栈，而不是包裹元素定义的变量：设在 `:root` 上时，`var(--default-font-family)` 这样的变量解析为空。[故障排查](/docs/troubleshooting#overlays)列出了相关症状。
 
 ## 无障碍 [#accessibility]
 
