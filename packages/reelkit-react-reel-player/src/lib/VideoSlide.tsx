@@ -14,6 +14,7 @@ import {
   syncMutedToVideo,
   syncVideoObjectFit,
   captureFrame,
+  playVideo,
   noop,
   Observe,
   useSoundState,
@@ -169,7 +170,7 @@ const VideoSlide: React.FC<VideoSlideProps> = ({
       disposables.push(timelineController.detach);
     }
 
-    video.play().catch(noop);
+    playVideo(video).catch(noop);
 
     disposables.push(() => {
       shared.playbackPositions.set(slideKey, video.currentTime);

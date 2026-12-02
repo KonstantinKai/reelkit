@@ -32,6 +32,7 @@ jest.mock('@reelkit/angular', () => {
   return {
     SoundStateService,
     syncMutedToVideo: core.syncMutedToVideo,
+    playVideo: core.playVideo,
     createSharedVideo: jest.fn(() => shared),
     captureFrame: jest.fn(() => null),
     observeDomEvent: jest.fn(
@@ -136,6 +137,59 @@ describe('RkLightboxVideoSlideComponent', () => {
 
     expect(soundState.muted()).toBe(false);
     expect(sharedVideo().muted).toBe(false);
+  });
+
+  describe('starting playback', () => {
+    const settle = async (
+      fixture: ComponentFixture<RkLightboxVideoSlideComponent>,
+    ) => {
+      await Promise.resolve();
+      await Promise.resolve();
+      fixture.detectChanges();
+    };
+    const errorShown = (
+      fixture: ComponentFixture<RkLightboxVideoSlideComponent>,
+    ) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '.rk-lightbox-video-error',
+      ) !== null;
+    const play = () => sharedVideo().play as unknown as jest.Mock;
+
+    it('shows the video without an error when play() returns nothing', async () => {
+      // jsdom and older Safari return undefined instead of a promise
+      play().mockReturnValueOnce(undefined);
+      const onError = jest.fn();
+      const fixture = await createFixture([], { onError });
+      await settle(fixture);
+
+      expect(
+        (fixture.nativeElement as HTMLElement).contains(sharedVideo()),
+      ).toBe(true);
+      expect(errorShown(fixture)).toBe(false);
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('reports an error when the browser refuses to play', async () => {
+      play().mockRejectedValueOnce(new Error('NotAllowedError'));
+      const onError = jest.fn();
+      const fixture = await createFixture([], { onError });
+      await settle(fixture);
+
+      expect(errorShown(fixture)).toBe(true);
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports an error when play() throws synchronously', async () => {
+      play().mockImplementationOnce(() => {
+        throw new Error('NotSupportedError');
+      });
+      const onError = jest.fn();
+      const fixture = await createFixture([], { onError });
+      await settle(fixture);
+
+      expect(errorShown(fixture)).toBe(true);
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('loops by default', async () => {

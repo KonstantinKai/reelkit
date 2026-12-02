@@ -19,6 +19,7 @@ import {
   captureFrame,
   observeDomEvent,
   createDisposableList,
+  playVideo,
   syncVideoObjectFit,
   SoundStateService,
 } from '@reelkit/angular';
@@ -215,7 +216,7 @@ export class RkVideoSlideComponent {
 
       this._timelineState?.attach(video);
 
-      video.play().catch(() =>
+      playVideo(video).catch(() =>
         this._zone.run(() => {
           this.hasPlayError.set(true);
           errorFn?.();

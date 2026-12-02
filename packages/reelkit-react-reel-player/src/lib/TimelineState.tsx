@@ -9,6 +9,7 @@ import {
 import {
   createTimelineController,
   noop,
+  playVideo,
   type TimelineController,
   type TimelineControllerConfig,
 } from '@reelkit/react';
@@ -48,7 +49,7 @@ export const TimelineProvider: FC<TimelineProviderProps> = ({
       },
       onScrubEnd: () => {
         if (wasPlayingRef.current) {
-          sharedVideo.getVideo().play().catch(noop);
+          playVideo(sharedVideo.getVideo()).catch(noop);
         }
         wasPlayingRef.current = false;
       },

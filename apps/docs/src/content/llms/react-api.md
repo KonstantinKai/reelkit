@@ -243,3 +243,7 @@ import { createDefaultKeyExtractorForLoop } from '@reelkit/react';
 ### Autoplay and download
 
 `createTimerController`, `createSlideshowController`, `downloadFile` re-exported from `@reelkit/react`: timer behind stories players, slideshow behind lightbox `autoAdvance`, helper behind its download button. See core API Autoplay + Download.
+
+### Video playback
+
+`playVideo(video)` re-exported from `@reelkit/react` for custom video slides. `video.play().catch(...)` throws in older Safari + jsdom (`play()` returns nothing); `playVideo` always returns a promise, sync throw → rejection, so `.catch` is safe everywhere. See core API Video Utilities.

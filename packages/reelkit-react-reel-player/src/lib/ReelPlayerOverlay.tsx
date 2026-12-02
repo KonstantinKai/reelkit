@@ -16,6 +16,7 @@ import {
   captureFocusForReturn,
   createFocusTrap,
   captureFrame,
+  playVideo,
   useSoundState,
   useBodyLock,
   Reel,
@@ -403,7 +404,7 @@ function ReelPlayerContent<T extends BaseContentItem = ContentItem>(
       },
       handleSlideDragCanceled: () => {
         if (videoPausedOnDragRef.current && videoRef.current) {
-          videoRef.current.play().catch(noop);
+          playVideo(videoRef.current).catch(noop);
         }
         videoPausedOnDragRef.current = false;
       },

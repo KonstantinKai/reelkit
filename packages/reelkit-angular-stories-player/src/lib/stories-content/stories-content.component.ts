@@ -38,6 +38,7 @@ import {
   observeViewportSize,
   getViewportSize,
   isMobileWidth,
+  playVideo,
   reaction,
   slideTransition,
   toAngularSignal,
@@ -1176,7 +1177,7 @@ export class RkStoriesContentComponent<T extends StoryItem = StoryItem>
     if (this.storiesCtrl.state.isPaused.value) return;
     this.timerCtrl.resume();
     if (this._activeStory()?.mediaType === 'video') {
-      sharedStoryVideo().play().catch(noop);
+      playVideo(sharedStoryVideo()).catch(noop);
     }
   }
 
@@ -1283,7 +1284,7 @@ export class RkStoriesContentComponent<T extends StoryItem = StoryItem>
     }
 
     this._resumeTimer();
-    if (isVideo) sharedStoryVideo().play().catch(noop);
+    if (isVideo) playVideo(sharedStoryVideo()).catch(noop);
   }
 
   /** The next story, and the next group's first, so neither arrives blank. */

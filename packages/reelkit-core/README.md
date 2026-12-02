@@ -57,7 +57,7 @@ that for you. Until it settles, further navigation calls are ignored.
 - Transitions — `slideTransition`, `fadeTransition`, `flipTransition`, `cubeTransition`, `zoomTransition`; only the one you import ships
 - URL state — `createUrlStateController` with index, stable-id and two-axis keys, so a link reopens a slide
 - Viewed state — `createViewedStateController` over local, session or memory storage, with expiry and a cap
-- Media — content preloading, a shared `<video>` element for iOS sound continuity, sound and playback-timeline controllers
+- Media — content preloading, a shared `<video>` element for iOS sound continuity, sound and playback-timeline controllers, and `playVideo`, which starts playback with a promise you can always `.catch`, even where `play()` returns nothing (older Safari, jsdom)
 - Fullscreen, body-scroll lock, focus trap and focus return for overlays
 - Strict TypeScript throughout
 

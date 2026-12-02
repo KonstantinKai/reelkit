@@ -316,6 +316,32 @@ describe('LightboxVideoSlide through VideoSlideRenderer', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('shows the video without an error when play() returns nothing', async () => {
+    // jsdom and older Safari return undefined instead of a promise
+    vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(
+      undefined as unknown as Promise<void>,
+    );
+    const onError = vi.fn();
+    const { video } = mountVideo({ onError });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(video()).not.toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('reports an error when play() throws synchronously', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(() => {
+      throw new Error('NotSupportedError');
+    });
+    const onError = vi.fn();
+    mountVideo({ onError });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(onError).toHaveBeenCalledTimes(1);
+  });
+
   it('reports an error when playback is refused', async () => {
     vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(
       Promise.reject(new Error('NotAllowedError')),

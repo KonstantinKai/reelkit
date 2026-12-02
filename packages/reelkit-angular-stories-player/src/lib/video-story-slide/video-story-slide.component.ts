@@ -21,6 +21,7 @@ import {
   noop,
   observeDomEvent,
   observeMediaLoading,
+  playVideo,
   reaction,
   syncMutedToVideo,
   type CoreSignal,
@@ -190,7 +191,7 @@ export class RkVideoStorySlideComponent {
           );
         }
 
-        video.play().catch(noop);
+        playVideo(video).catch(noop);
       };
 
       const deactivate = (): void => {

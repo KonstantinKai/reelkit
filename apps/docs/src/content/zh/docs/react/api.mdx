@@ -203,3 +203,7 @@ A `UrlAdapter` ，底层用 React Router。在带路由的应用里把它作为 
 ### 自动播放与下载 [#autoplay-and-download]
 
 `createTimerController`、`createSlideshowController` 和 `downloadFile` 同样从 `@reelkit/react` 重新导出：分别是 stories 播放器背后的计时器、lightbox `autoAdvance` 背后的幻灯片控制器，以及其下载按钮背后的工具函数。参见核心 API 中的[自动播放](/docs/core/api#autoplay)和[下载](/docs/core/api#download)。
+
+### 视频播放 [#video-playback]
+
+`playVideo(video)` 从 `@reelkit/react` 重新导出，供自定义视频幻灯片使用。在旧版 Safari 和 jsdom 中 `play()` 什么都不返回，`video.play().catch(...)` 会因此抛出错误；`playVideo` 始终返回一个 Promise，并把同步抛出的错误转为 reject，因此在任何环境下接上 `.catch` 都是安全的。参见核心 API 中的[视频工具](/docs/core/api#video-utilities)。

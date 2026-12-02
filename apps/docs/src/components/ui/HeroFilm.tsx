@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { noop, playVideo } from '@reelkit/react';
 import { cdnUrl } from '@reelkit/example-data';
 
 // The files are immutable on the CDN, so a new cut gets a new version suffix
@@ -40,7 +41,7 @@ export const HeroFilm = ({ label }: HeroFilmProps) => {
       element.controls = true;
       return;
     }
-    element.play().catch(() => undefined);
+    playVideo(element).catch(noop);
   }, []);
 
   return (

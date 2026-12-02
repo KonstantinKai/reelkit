@@ -7,6 +7,7 @@ import {
   observeMediaLoading,
   syncMutedToVideo,
   captureFrame,
+  playVideo,
   Observe,
   useSoundState,
 } from '@reelkit/react';
@@ -128,7 +129,7 @@ const LightboxVideoSlide: React.FC<LightboxVideoSlideProps> = ({
     video.currentTime = savedPosition ?? 0;
 
     container.appendChild(video);
-    video.play().catch(() => {
+    playVideo(video).catch(() => {
       callbacksRef.current.onError?.();
     });
 

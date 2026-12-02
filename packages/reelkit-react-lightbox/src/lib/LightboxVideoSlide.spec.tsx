@@ -182,6 +182,64 @@ describe('LightboxVideoSlide', () => {
       expect(mockPlay).toHaveBeenCalled();
     });
 
+    it('shows the video without an error when play() returns nothing', async () => {
+      // jsdom and older Safari return undefined instead of a promise
+      mockPlay.mockReturnValueOnce(undefined);
+      const onError = vi.fn();
+
+      const { container } = renderWithSound(
+        <LightboxVideoSlide
+          src="video.mp4"
+          isActive={true}
+          size={[1024, 768]}
+          slideKey="test-play-undefined"
+          onError={onError}
+        />,
+      );
+      await act(() => Promise.resolve());
+
+      expect(container.querySelector('video')).toBeTruthy();
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('reports an error when the browser refuses to play', async () => {
+      mockPlay.mockRejectedValueOnce(new Error('NotAllowedError'));
+      const onError = vi.fn();
+
+      renderWithSound(
+        <LightboxVideoSlide
+          src="video.mp4"
+          isActive={true}
+          size={[1024, 768]}
+          slideKey="test-play-rejected"
+          onError={onError}
+        />,
+      );
+      await act(() => Promise.resolve());
+
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports an error when play() throws synchronously', async () => {
+      mockPlay.mockImplementationOnce(() => {
+        throw new Error('NotSupportedError');
+      });
+      const onError = vi.fn();
+
+      renderWithSound(
+        <LightboxVideoSlide
+          src="video.mp4"
+          isActive={true}
+          size={[1024, 768]}
+          slideKey="test-play-throws"
+          onError={onError}
+        />,
+      );
+      await act(() => Promise.resolve());
+
+      expect(onError).toHaveBeenCalledTimes(1);
+    });
+
     it('removes video element on unmount', () => {
       const { container, unmount } = renderWithSound(
         <LightboxVideoSlide

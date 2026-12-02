@@ -101,6 +101,13 @@ export default [
     },
   },
   {
+    files: ['**/*.ts', '**/*.tsx'],
+    ignores: ['**/*.spec.ts', '**/*.spec.tsx'],
+    rules: {
+      '@nx/workspace-no-chained-media-play': 'error',
+    },
+  },
+  {
     files: ['**/*.js', '**/*.jsx'],
     rules: {},
   },

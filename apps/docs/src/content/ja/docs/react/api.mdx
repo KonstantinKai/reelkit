@@ -203,3 +203,7 @@ React Router に連動した `UrlAdapter` です。ルーターを使うアプ�
 ### 自動再生とダウンロード [#autoplay-and-download]
 
 `createTimerController`、`createSlideshowController`、`downloadFile` も `@reelkit/react` から再エクスポートされています。それぞれ Stories Player を動かすタイマー、Lightbox の `autoAdvance` を動かすスライドショー、そのダウンロードボタンの裏にあるヘルパーです。コア API の[自動再生](/docs/core/api#autoplay)と[ダウンロード](/docs/core/api#download)を参照してください。
+
+### 動画の再生 [#video-playback]
+
+`playVideo(video)` は自前の動画スライド向けに `@reelkit/react` から再エクスポートされています。古い Safari や jsdom では `play()` が何も返さないため、`video.play().catch(...)` は例外を投げます。`playVideo` は常に Promise を返し、同期的な例外を拒否に変えるので、どの環境でも `.catch` を安全につなげられます。コア API の[動画ユーティリティ](/docs/core/api#video-utilities)を参照してください。

@@ -79,6 +79,21 @@ describe('VideoStorySlide', () => {
     wrapper.unmount();
   });
 
+  it('shows the video without an error when play() returns nothing', async () => {
+    // jsdom and older Safari return undefined instead of a promise
+    playSpy.mockReturnValueOnce(undefined as unknown as Promise<void>);
+    const onError = vi.fn();
+    const { wrapper } = renderSlide({ onError });
+    await nextTick();
+
+    expect(playSpy).toHaveBeenCalled();
+    expect(wrapper.find('.rk-stories-video').element.contains(mockVideo)).toBe(
+      true,
+    );
+    expect(onError).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('reports the duration in milliseconds when metadata loads', () => {
     const onDurationReady = vi.fn();
     const { wrapper } = renderSlide({ onDurationReady });
