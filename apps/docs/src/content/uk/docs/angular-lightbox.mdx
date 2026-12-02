@@ -378,6 +378,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Колір повноекранного фону |
 | `--rk-lightbox-overlay-z` | `9999` | z-index оверлею |
+| `--rk-lightbox-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Висота верхнього градієнтного затемнення |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Колір верхнього градієнтного затемнення |
 | `--rk-lightbox-edge-padding` | `16px` | Відступ від краю для кнопок закриття, навігації та елементів керування зліва вгорі |
@@ -411,6 +412,12 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 Вставте фрагмент нижче в таблицю стилів, підключену після `@reelkit/angular-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей рендериться там, де ви розміщуєте його в шаблоні, тож успадковує шрифт і змінні теми батьківського елемента. У застосунку, який задає їх на обгортці, як Radix Themes на `.radix-themes`, розмістіть оверлей усередині цієї обгортки. Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-lightbox-overlay-z`.
+
+Якщо оверлей має бути поза обгорткою, задайте натомість `--rk-lightbox-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

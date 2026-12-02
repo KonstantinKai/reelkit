@@ -3,7 +3,7 @@
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/angular-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/angular-lightbox?color=6366f1&label=npm" alt="npm" /></a>
   <img src="https://img.shields.io/badge/gzip-19.1%20kB-6366f1" alt="Bundle size" />
-  <img src="https://img.shields.io/badge/coverage-94%25-brightgreen" alt="Statement coverage" />
+  <img src="https://img.shields.io/badge/coverage-95%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
 
@@ -327,6 +327,8 @@ All UI elements use CSS classes prefixed with `rk-lightbox-`:
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-lightbox-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-lightbox-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/angular-lightbox?framework=angular#theming) for the full token table.
+
+The lightbox renders where the template places it and inherits that parent's font. To use another font, place it inside the wrapper that sets yours, or set `--rk-lightbox-font-family` to a font stack. That token has no `:root` default: until you set it, the lightbox inherits.
 
 ## Documentation
 

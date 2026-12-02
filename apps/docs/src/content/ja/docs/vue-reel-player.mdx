@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 `@reelkit/vue-reel-player` で作られた、Vue 3 用の Instagram／TikTok 風のフルスクリーン縦型メディアプレイヤーです。
 
@@ -218,6 +219,7 @@ import theming from '../../snippets/vue-reel-player/theming.css?raw';
 | Prop | 型 | デフォルト | 説明 |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `'Video player'` | ダイアログ領域のアクセシブルなラベル。オーバーレイが開くとスクリーンリーダーが読み上げます |
+| `teleportTo` | `string \| HTMLElement` | `'body'` | オーバーレイのテレポート先のセレクターまたは要素。オーバーレイが開くときに解決されます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `aspectRatio` | `number` | `9 / 16` | デスクトップのコンテナーの幅と高さの比。幅 768px 以下ではプレイヤーが全画面を使います。0、負の値、有限でない値は 9/16 になります。 |
 | `content` | `T[] (extends BaseContentItem)` | `必須` | プレイヤーに表示するコンテンツアイテムの配列 |
 | `enableNavKeys` | `boolean` | `true` | キーボードの矢印キーによる操作を有効にします |
@@ -443,6 +445,7 @@ CSS クラスは通常のクラス（スコープなし）です。`@reelkit/vue
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | フルスクリーンの背景色 |
 | `--rk-reel-overlay-z` | `1000` | オーバーレイの z-index |
+| `--rk-reel-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | 円形ボタンのデフォルトの背景 |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | ナビゲーション矢印の背景（とホバーの基本状態） |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | ナビゲーション矢印のホバー時の背景 |
@@ -477,6 +480,16 @@ CSS クラスは通常のクラス（スコープなし）です。`@reelkit/vue
 下のスニペットを、`@reelkit/vue-reel-player/styles.css` のあとに読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイは `body` にテレポートされるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。`teleportTo` をセレクターか要素でそのラッパーに向けると、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。セレクターは開くときに解決されるので、ラッパーはその時点で存在していれば十分です:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-reel-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-reel-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

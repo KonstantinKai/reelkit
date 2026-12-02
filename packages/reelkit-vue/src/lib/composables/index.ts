@@ -6,6 +6,7 @@ export {
 } from './useFullscreen';
 export { SoundProvider, RK_SOUND_KEY, useSoundState } from './useSoundState';
 export { toVueRef } from './toVueRef';
+export { useTeleportTarget, type TeleportTarget } from './useTeleportTarget';
 export {
   useOverlayUrlState,
   type OverlayUrlStateOptions,

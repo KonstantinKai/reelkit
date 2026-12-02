@@ -9,6 +9,7 @@ import {
   shallowRef,
   toRef,
   watch,
+  type ComponentPublicInstance,
   type ExtractPublicPropTypes,
   type PropType,
   type SetupContext,
@@ -38,6 +39,8 @@ import {
   type ReelExpose,
   type TwoAxisPosition,
   type UrlStateController,
+  useTeleportTarget,
+  type TeleportTarget,
 } from '@reelkit/vue';
 import type {
   BaseContentItem,
@@ -100,6 +103,20 @@ const reelPlayerSharedProps = {
    * @default 'Video player'
    */
   ariaLabel: { type: String, default: 'Video player' },
+
+  /**
+   * Where the player teleports to: a CSS selector or an element. Point it
+   * inside your themed root and the player inherits that root's font and
+   * theme variables. A selector is looked up when the player opens; one that
+   * matches nothing, or an element that is not in the document, falls back
+   * to `body` with a console warning.
+   *
+   * @default 'body'
+   */
+  teleportTo: {
+    type: [String, Object] as PropType<TeleportTarget>,
+    default: 'body',
+  },
 
   /**
    * Zero-based index of the initially visible slide.
@@ -786,11 +803,12 @@ const ReelPlayerContent = defineComponent({
 
 /**
  * Wraps the player content in the shell both overlays share: a `Teleport` to
- * the body, then the sound and timeline providers `ReelPlayerContent` reads
- * from. Written once so the controlled and url-driven overlays cannot drift.
+ * the resolved target, then the sound and timeline providers
+ * `ReelPlayerContent` reads from. Written once so the controlled and
+ * url-driven overlays cannot drift.
  */
-const renderPlayerWrapper = (content: VNode): VNode =>
-  h(Teleport, { to: 'body' }, [
+const renderPlayerWrapper = (content: VNode, to: TeleportTarget): VNode =>
+  h(Teleport, { to }, [
     h(SoundProvider, null, {
       default: () => [h(TimelineProvider, null, { default: () => [content] })],
     }),
@@ -840,6 +858,11 @@ export const ReelPlayerOverlay = defineComponent(
       innerApi.value = api;
       emit('apiReady', api);
     };
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo ?? 'body',
+      () => content.value?.$el,
+    );
 
     const requestClose = () => {
       emit('close');
@@ -862,12 +885,15 @@ export const ReelPlayerOverlay = defineComponent(
         innerApi.value = null;
         return null;
       }
+      const to = resolveTarget();
+      if (to === null) return null;
 
       return renderPlayerWrapper(
         h(
           ReelPlayerContent,
           {
             ...props,
+            ref: content,
             onClose: requestClose,
             onSlideChange: (i: number) => emit('slideChange', i),
             onInnerSlideChange: (outer: number, inner: number) =>
@@ -876,6 +902,7 @@ export const ReelPlayerOverlay = defineComponent(
           },
           slots,
         ),
+        to,
       );
     };
   },
@@ -961,6 +988,11 @@ export const ReelPlayerUrlOverlay = defineComponent(
       number | TwoAxisPosition
     >;
     const position = toVueRef(controller.position);
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo ?? 'body',
+      () => content.value?.$el,
+    );
 
     const requestClose = () => {
       controller.set(null);
@@ -995,11 +1027,14 @@ export const ReelPlayerUrlOverlay = defineComponent(
       const twoAxis = typeof pos !== 'number';
       const outerIndex = twoAxis ? pos.outer : pos;
       const initialInner = twoAxis ? pos.inner : undefined;
+      const to = resolveTarget();
+      if (to === null) return null;
 
       return renderPlayerWrapper(
         h(
           ReelPlayerContent,
           {
+            ref: content,
             content: props.content,
             ariaLabel: props.ariaLabel,
             initialIndex: outerIndex,
@@ -1030,6 +1065,7 @@ export const ReelPlayerUrlOverlay = defineComponent(
           },
           slots,
         ),
+        to,
       );
     };
   },

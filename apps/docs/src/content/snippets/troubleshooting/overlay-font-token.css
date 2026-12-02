@@ -1,0 +1,7 @@
+/* A literal font stack: a variable defined only on a wrapper
+   resolves to nothing at :root. */
+:root {
+  --rk-lightbox-font-family: 'Inter', system-ui, sans-serif;
+  --rk-reel-font-family: 'Inter', system-ui, sans-serif;
+  --rk-stories-font-family: 'Inter', system-ui, sans-serif;
+}

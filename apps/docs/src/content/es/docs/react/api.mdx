@@ -6,6 +6,7 @@ description: Referencia completa de los componentes de @reelkit/react con sus pr
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ Se suscribe a señales de valores animados e interpola con suavidad usando `requ
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` crea un `SoundController`, silenciado al principio, y se lo entrega a sus hijos a través de `useSoundState`. Los overlays renderizan uno por ti; añade el tuyo solo alrededor de un reproductor propio cuyos controles compartan el estado de silencio.
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` porta un overlay propio igual que el lightbox y los reproductores portan el suyo: a `document.body`, o a un contenedor con tema para que el overlay herede su fuente y sus variables de tema. A diferencia de un `createPortal` simple, acepta una función que lee un ref y monta los hijos solo cuando el contenedor se conoce, así que sus efectos de montaje (foco, medición) ya ven el overlay en su sitio final. `OverlayPortalProps` tipa sus props; `PortalContainer` es el tipo de `container`.
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | Tipo | Por defecto | Descripción |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Una función, como `() => ref.current`, se lee en cuanto el ref está asignado. Un elemento que no está en el documento cae en `document.body` con un aviso en consola |
+| `children` | `ReactNode` | obligatorio | El overlay |
 
 ## Hooks [#hooks]
 

@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 Un overlay de stories al estilo de Instagram para React, con `@reelkit/react-stories-player`.
 
@@ -239,6 +240,7 @@ Por defecto, una barra de progreso y una cabecera quedan encima del reproductor 
 | `groups` | `StoriesGroup<T>[]` | obligatorio | Array de grupos de stories que mostrar |
 | `onClose` | `() => void` | obligatorio | Callback para cerrar el overlay |
 | `ariaLabel` | `string` | 'Stories player' | Etiqueta accesible de la región del diálogo; los lectores de pantalla la anuncian al abrirse el overlay |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Elemento donde se renderiza el overlay. Una función, como `() => ref.current`, se lee cuando el overlay se abre. Consulta [Fuentes y raíces con tema](#fonts-and-themed-roots). |
 | `initialGroupIndex` | `number` | 0 | Índice, empezando en cero, del grupo visible al principio |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex), si no 0 | Índice, empezando en cero, de la story visible al principio dentro del grupo. Si lo indicas, se impone a lo que se haya recordado; si no, el grupo inicial se reanuda igual que los demás. |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | Con qué story se abre un grupo la primera vez que se llega a él, para que se siga donde se dejó. Solo se consulta para un grupo que aún no se ha visitado desde que se abrió. |
@@ -568,6 +570,7 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Color del fondo a pantalla completa |
 | `--rk-stories-overlay-z` | `9999` | z-index del overlay |
+| `--rk-stories-font-family` | `inherit` | Fuente del texto del overlay. Sin definir, hereda de donde se renderiza el overlay; consulta [Fuentes y raíces con tema](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | Espacio entre los botones de navegación y el lienzo de la story |
 | `--rk-stories-container-radius` | `12px` | Esquinas redondeadas del lienzo de la story (escritorio) |
 | `--rk-stories-container-radius-mobile` | `0` | Esquinas del lienzo de la story hasta 768px de ancho |
@@ -633,6 +636,16 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 Pega el fragmento de abajo en una hoja de estilos cargada después de `@reelkit/react-stories-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fuentes y raíces con tema [#fonts-and-themed-roots]
+
+El overlay se renderiza mediante un portal en `document.body`, así que solo hereda lo que lleva `<body>`. En una app que define su fuente y sus variables de tema en un contenedor, como hace Radix Themes en `.radix-themes`, el texto del overlay cae en la fuente por defecto del navegador. Pasa ese contenedor como `portalContainer` y el overlay se renderiza dentro, con su fuente y sus variables de tema. Un contenedor guardado en un ref se pasa como función, que se lee al abrir:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Elige un contenedor sin `transform`, `filter` ni `contain`: cualquiera de ellos hace que el `position: fixed` del overlay sea relativo al contenedor en lugar del viewport. Un contenedor que inicia un contexto de apilamiento, con `z-index`, `isolation` o una `opacity` menor que 1, deja el overlay por debajo de los hermanos de ese contexto, diga lo que diga `--rk-stories-overlay-z`.
+
+Para dejar el overlay en `<body>`, define `--rk-stories-font-family` en su lugar. Dale una lista de fuentes y no una variable que defina tu contenedor: en `:root`, una variable como `var(--default-font-family)` no se resuelve a nada. [Solución de problemas](/docs/troubleshooting#overlays) describe los síntomas.
 
 ## Accesibilidad [#accessibility]
 

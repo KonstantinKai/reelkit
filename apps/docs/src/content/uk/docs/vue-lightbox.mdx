@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `autoAdvanceInterval` | `number` | 5000 | Скільки кожне зображення лишається на екрані під час слайдшоу, у мілісекундах, з моменту його завантаження |
 | `showDownload` | `boolean` | false | Додає кнопку завантаження для активного елемента. Див. [Завантаження](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Доступна назва області діалогу |
+| `teleportTo` | `string \| HTMLElement` | 'body' | Селектор або елемент, куди телепортується оверлей; шукається, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 
 ### Пропси LightboxUrlOverlay [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Колір фону |
 | `--rk-lightbox-overlay-z` | `9999` | z-index оверлею |
+| `--rk-lightbox-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Висота верхнього затемнення |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Градієнт верхнього затемнення |
 | `--rk-lightbox-edge-padding` | `16px` | Відступ від краю для кнопок закриття, навігації та елементів керування |
@@ -430,6 +433,16 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `--rk-lightbox-video-bg` | `#000` | Фон смуг навколо \<video> |
 
 <CodeBlock code={themingCode} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей телепортується в `body`, тож успадковує лише те, що несе `<body>`. У застосунку, який задає шрифт і змінні теми на обгортці, як Radix Themes на `.radix-themes`, текст оверлея падає на стандартний шрифт браузера. Спрямуйте `teleportTo` на цю обгортку, селектором або елементом, і оверлей рендериться всередині неї, з її шрифтом і змінними теми. Селектор шукається під час відкриття, тож обгортка має існувати лише на той момент:
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-lightbox-overlay-z`.
+
+Щоб лишити оверлей у `<body>`, задайте натомість `--rk-lightbox-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 Overlay de stories al estilo Instagram para Vue 3, con `@reelkit/vue-stories-player`. Usa el mismo motor `@reelkit/stories-core` que el player de React, así que el comportamiento, las clases CSS y los tokens de tema son los mismos.
 
@@ -210,6 +211,7 @@ Por defecto, una barra de progreso y una cabecera quedan encima del reproductor 
 | Prop | Tipo | Valor por defecto | Descripción |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | Nombre accesible de la región de diálogo; los lectores de pantalla lo anuncian al abrirse el overlay |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | Selector o elemento al que se teletransporta el overlay; se busca cuando el overlay se abre. Consulta [Fuentes y raíces con tema](#fonts-and-themed-roots). |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | Dónde viven la barra de progreso y la cabecera. `'overlay'` dibuja una copia encima del reproductor; `'group'` dibuja una en cada diapositiva de grupo, y las dos giran con el grupo. El tipo se exporta como `ChromePlacement`. |
 | `default-image-duration` | `number` | `5000` | Duración del avance automático de una story de imagen, en milisegundos |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | Disposición en escritorio. `'carousel'` muestra los grupos vecinos como tarjetas junto a la story activa y se desplaza entre grupos. En el móvil la story aparece siempre sola. El tipo se exporta como `DesktopLayout`. |
@@ -459,6 +461,7 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Color del fondo a pantalla completa |
 | `--rk-stories-overlay-z` | `9999` | z-index del overlay |
+| `--rk-stories-font-family` | `inherit` | Fuente del texto del overlay. Sin definir, hereda de donde se renderiza el overlay; consulta [Fuentes y raíces con tema](#fonts-and-themed-roots) |
 | `--rk-stories-container-radius` | `12px` | Esquinas redondeadas del lienzo de la story (escritorio) |
 | `--rk-stories-container-radius-mobile` | `0` | Esquinas del lienzo de la story en un móvil, hasta 768px de ancho |
 | `--rk-stories-swipe-gap` | `16px` | Espacio entre los botones de navegación y el lienzo de la story |
@@ -522,6 +525,16 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 | `--rk-stories-card-transition` | `300ms` | Duración del desplazamiento del carrusel |
 
 <CodeBlock code={theming} language="css" />
+
+### Fuentes y raíces con tema [#fonts-and-themed-roots]
+
+El overlay se teletransporta a `body`, así que solo hereda lo que lleva `<body>`. En una app que define su fuente y sus variables de tema en un contenedor, como hace Radix Themes en `.radix-themes`, el texto del overlay cae en la fuente por defecto del navegador. Apunta `teleport-to` a ese contenedor, con un selector o un elemento, y el overlay se renderiza dentro, con su fuente y sus variables de tema. Un selector se busca al abrir, así que el contenedor solo tiene que existir para entonces:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+Elige un contenedor sin `transform`, `filter` ni `contain`: cualquiera de ellos hace que el `position: fixed` del overlay sea relativo al contenedor en lugar del viewport. Un contenedor que inicia un contexto de apilamiento, con `z-index`, `isolation` o una `opacity` menor que 1, deja el overlay por debajo de los hermanos de ese contexto, diga lo que diga `--rk-stories-overlay-z`.
+
+Para dejar el overlay en `<body>`, define `--rk-stories-font-family` en su lugar. Dale una lista de fuentes y no una variable que defina tu contenedor: en `:root`, una variable como `var(--default-font-family)` no se resuelve a nada. [Solución de problemas](/docs/troubleshooting#overlays) describe los síntomas.
 
 ## Accesibilidad [#accessibility]
 

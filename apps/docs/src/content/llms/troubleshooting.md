@@ -110,6 +110,48 @@ No `size` prop, slider read container dims via `ResizeObserver`. Container with 
 }
 ```
 
+## Overlays
+
+### Overlay text uses the browser default font
+
+React + Vue overlays render into `document.body` → inherit only what `<body>` carries. App font on a wrapper (Radix Themes `.radix-themes`) → overlay gets browser default serif. Render overlay inside the wrapper:
+
+```tsx
+// React
+<LightboxOverlay {...props} portalContainer={() => themeRef.current} />
+```
+
+```vue
+<!-- Vue -->
+<LightboxOverlay
+  v-model:is-open="open"
+  :items="images"
+  teleport-to="#app-theme"
+/>
+```
+
+Angular overlays render where the template puts them → move overlay inside wrapper. Any binding: set font token to a literal stack instead (a wrapper-scoped var like `var(--default-font-family)` resolves empty on `:root`):
+
+```css
+:root {
+  --rk-lightbox-font-family: 'Inter', system-ui, sans-serif;
+  --rk-reel-font-family: 'Inter', system-ui, sans-serif;
+  --rk-stories-font-family: 'Inter', system-ui, sans-serif;
+}
+```
+
+### Overlay opens on `body` despite `portalContainer`
+
+React: `portalContainer={ref.current}` reads ref during render, still `null` on first pass → falls back to `document.body`. Pass function `() => ref.current`; overlay calls it once ref attached. Vue: `teleportTo` selector looked up on open → element must be in document by then. Angular: no portal target, overlay stays where template puts it.
+
+### Overlay is clipped, mispositioned or under a sticky header after moving it
+
+Overlay uses `position: fixed`. Ancestor with `transform` / `filter` / `contain` → fixed to that ancestor, clipped to its box. Ancestor stacking context (`z-index`, `isolation`, `opacity` < 1) → overlay stays below that context's siblings (sticky header) whatever the z-index token says. Pick a wrapper without these as React `portalContainer`, Vue `teleportTo` or Angular overlay parent. None fits → keep overlay on `body`, set font token.
+
+### Console warns the portal target was not found
+
+React `portalContainer` element or Vue `teleportTo` selector/element not in document when overlay opens → renders into `document.body`, warns once. Check selector matches, element mounted before open and not removed while open. Angular never prints this warning.
+
 ## Video
 
 ### Video doesn't autoplay

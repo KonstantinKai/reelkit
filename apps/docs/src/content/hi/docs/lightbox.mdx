@@ -35,6 +35,7 @@ import usefullscreen from '../../snippets/lightbox/usefullscreen.tsx?raw';
 import transitions from '../../snippets/lightbox/transitions.tsx?raw';
 import customTransitionFunction from '../../snippets/lightbox/custom-transition-function.tsx?raw';
 import theming from '../../snippets/lightbox/theming.css?raw';
+import portalContainer from '../../snippets/lightbox/portal-container.tsx?raw';
 import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
@@ -304,6 +305,7 @@ URL में id को base64url में encode करने के लिए
 | `isOpen` | `boolean` | ज़रूरी | lightbox का दिखना नियंत्रित करता है। URL से चलने वाली खुली स्टेट के लिए इसकी जगह अलग LightboxUrlOverlay इस्तेमाल करें — नीचे URL स्टेट देखें। |
 | `images` | `LightboxItem[]` | ज़रूरी | दिखाई जाने वाली इमेज का array |
 | `ariaLabel` | `string` | 'Image gallery' | dialog क्षेत्र का सुलभ लेबल; lightbox खुलने पर स्क्रीन रीडर इसे बोलते हैं |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | वह एलिमेंट जिसमें overlay रेंडर होता है। `() => ref.current` जैसा फ़ंक्शन overlay खुलने पर पढ़ा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 | `initialIndex` | `number` | 0 | शुरुआती इमेज index |
 | `transitionFn` | `TransitionTransformFn` | slideTransition | स्लाइड ट्रांज़िशन फ़ंक्शन। कोई बिल्ट-इन (slideTransition, flipTransition, lightboxFadeTransition, lightboxZoomTransition) import करें या अपना पास करें। छोड़ने पर slideTransition लगता है। |
 | `autoAdvance` | `boolean` | false | गैलरी को स्लाइडशो की तरह चलाएँ। [अपने-आप आगे बढ़ना](#auto-advance) देखें। |
@@ -482,6 +484,7 @@ opt-in वीडियो सपोर्ट का hook। `renderSlide`, `rend
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | फ़ुलस्क्रीन backdrop का रंग |
 | `--rk-lightbox-overlay-z` | `9999` | Overlay का z-index |
+| `--rk-lightbox-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | ऊपर के gradient की ऊँचाई |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | ऊपर के gradient का रंग |
 | `--rk-lightbox-edge-padding` | `16px` | बंद / नेविगेशन / ऊपर-बाएँ कंट्रोल की किनारे से दूरी |
@@ -520,6 +523,16 @@ opt-in वीडियो सपोर्ट का hook। `renderSlide`, `rend
 नीचे का snippet `@reelkit/react-lightbox/styles.css` के बाद लोड होने वाली stylesheet में डालें।
 
 <CodeBlock code={theming} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay पोर्टल के ज़रिए `document.body` में रेंडर होता है, इसलिए वह सिर्फ़ वही इनहेरिट करता है जो `<body>` पर है। जो ऐप अपना फ़ॉन्ट और थीम वेरिएबल किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay का टेक्स्ट ब्राउज़र के डिफ़ॉल्ट फ़ॉन्ट पर आ जाता है। उस रैपर को `portalContainer` के रूप में पास करें, तब overlay उसके अंदर, उसके फ़ॉन्ट और थीम वेरिएबल के साथ रेंडर होता है। ref में रखा रैपर फ़ंक्शन के रूप में दें, जो खुलने पर पढ़ा जाता है:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-lightbox-overlay-z` चाहे जो कहे।
+
+overlay को `<body>` पर ही रखने के लिए इसकी बजाय `--rk-lightbox-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

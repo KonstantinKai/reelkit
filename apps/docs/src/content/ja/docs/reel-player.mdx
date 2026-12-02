@@ -49,6 +49,7 @@ import customLoadingErrorUi from '../../snippets/reel-player/custom-loading-erro
 import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
+import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
 
 `@reelkit/react-reel-player` を使った、Instagram Reels／TikTok 風のフルスクリーン動画プレイヤーのコンポーネントです。
 
@@ -263,6 +264,7 @@ import theming from '../../snippets/reel-player/theming.css?raw';
 | --- | --- | --- | --- |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Reel の API にアクセスするための ref |
 | `ariaLabel` | `string` | 'Video player' | ダイアログ領域のアクセシブルなラベル。オーバーレイが開くとスクリーンリーダーが読み上げます |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | オーバーレイの描画先の要素。`() => ref.current` のような関数はオーバーレイが開くときに読まれます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `aspectRatio` | `number` | 9/16 (0.5625) | デスクトップでのプレイヤーのコンテナーの幅と高さの比。幅 768px 以下ではプレイヤーは常に全画面を使います。0、負の値、有限でない値は 9/16 になります。 |
 | `content` | `T[]` | 必須 | コンテンツアイテムの配列（ジェネリックで、デフォルトは ContentItem） |
 | `initialIndex` | `number` | 0 | 開始時のスライドのインデックス |
@@ -508,6 +510,7 @@ CSS クラスはすべて通常のクラス（CSS Modules ではありません�
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | フルスクリーンの背景色 |
 | `--rk-reel-overlay-z` | `1000` | オーバーレイの z-index |
+| `--rk-reel-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | 円形ボタンのデフォルトの背景 |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | ナビゲーション矢印の背景（とホバーの基本状態） |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | ナビゲーション矢印のホバー時の背景 |
@@ -549,6 +552,16 @@ CSS クラスはすべて通常のクラス（CSS Modules ではありません�
 下のスニペットを、`@reelkit/react-reel-player/styles.css` のあとに読み込むスタイルシートに入れてください。
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイはポータルで `document.body` に描画されるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。そのラッパーを `portalContainer` に渡すと、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。ref に保持したラッパーは、開くときに読まれる関数として渡します:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-reel-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-reel-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

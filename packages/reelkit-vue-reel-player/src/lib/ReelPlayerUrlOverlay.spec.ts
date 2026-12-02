@@ -104,6 +104,35 @@ describe('ReelPlayerUrlOverlay', () => {
     expect(document.querySelector('.rk-reel-overlay')).not.toBeNull();
   });
 
+  it('teleports into the given target', async () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const { adapter } = createFakeUrlAdapter('?reel=1');
+    mount(
+      defineComponent({
+        setup() {
+          const controller = useOverlayUrlState({
+            param: 'reel',
+            adapter,
+            ...urlIndexKey(() => sampleContent.length),
+          });
+          return () =>
+            h(ReelPlayerUrlOverlay, {
+              content: sampleContent,
+              controller,
+              teleportTo: host,
+            });
+        },
+      }),
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    expect(document.querySelector('.rk-reel-overlay')?.parentElement).toBe(
+      host,
+    );
+  });
+
   it('stays closed when the parameter is absent', async () => {
     const { adapter } = createFakeUrlAdapter('');
     mount(urlHost(adapter), { attachTo: document.body });

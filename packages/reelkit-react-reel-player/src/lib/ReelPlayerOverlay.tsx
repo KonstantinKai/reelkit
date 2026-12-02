@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { type ReactNode, useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronUp, ChevronDown, ImageOff } from 'lucide-react';
 import {
   noop,
@@ -26,6 +25,8 @@ import {
   type ReelProps,
   type UrlStateController,
   type TwoAxisPosition,
+  OverlayPortal,
+  type PortalContainer,
 } from '@reelkit/react';
 import type {
   BaseContentItem,
@@ -97,6 +98,18 @@ export interface ReelPlayerOverlayBaseProps<
    * @default 'Video player'
    */
   ariaLabel?: string;
+
+  /**
+   * Element the player renders into. Put it inside your themed root and the
+   * player inherits that root's font and theme variables. Pass a function,
+   * such as `() => wrapperRef.current`, to read a ref when the player opens;
+   * a ref read during render is still `null` on the first render. An element
+   * that is not in the document falls back to `document.body` with a console
+   * warning.
+   *
+   * @default document.body
+   */
+  portalContainer?: PortalContainer;
 
   /** Array of content items to display as vertical slides. */
   content: T[];
@@ -593,7 +606,7 @@ function ReelPlayerContent<T extends BaseContentItem = ContentItem>(
     sliderRef.current?.adjust();
   }, [props.aspectRatio]);
 
-  return createPortal(
+  return (
     <div
       ref={overlayRef}
       className="rk-reel-overlay"
@@ -797,8 +810,7 @@ function ReelPlayerContent<T extends BaseContentItem = ContentItem>(
           );
         }}
       </Observe>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
@@ -876,7 +888,9 @@ export function ReelPlayerOverlay<T extends BaseContentItem = ContentItem>(
 
   return (
     <ReelPlayerProviders>
-      <ReelPlayerContent {...props} />
+      <OverlayPortal container={props.portalContainer}>
+        <ReelPlayerContent {...props} />
+      </OverlayPortal>
     </ReelPlayerProviders>
   );
 }
@@ -945,27 +959,29 @@ export function ReelPlayerUrlOverlay<T extends BaseContentItem = ContentItem>(
 
         return (
           <ReelPlayerProviders>
-            <ReelPlayerContent<T>
-              {...(base as ReelPlayerOverlayBaseProps<T>)}
-              initialIndex={outerIndex}
-              initialInnerIndex={initialInner}
-              onClose={() => {
-                controller.set(null);
-                latest.current.onClose?.();
-              }}
-              onSlideChange={(index) => {
-                // One-axis writes the post index on outer nav. Two-axis leaves
-                // the write to onInnerSlideChange, which fires on activation
-                // with the post's live inner index — writing here would name
-                // inner 0 before that correction lands.
-                if (!twoAxis) write(index);
-                latest.current.base.onSlideChange?.(index);
-              }}
-              onInnerSlideChange={(outer, inner) => {
-                if (twoAxis) write({ outer, inner });
-                latest.current.base.onInnerSlideChange?.(outer, inner);
-              }}
-            />
+            <OverlayPortal container={base.portalContainer}>
+              <ReelPlayerContent<T>
+                {...(base as ReelPlayerOverlayBaseProps<T>)}
+                initialIndex={outerIndex}
+                initialInnerIndex={initialInner}
+                onClose={() => {
+                  controller.set(null);
+                  latest.current.onClose?.();
+                }}
+                onSlideChange={(index) => {
+                  // One-axis writes the post index on outer nav. Two-axis
+                  // leaves the write to onInnerSlideChange, which fires on
+                  // activation with the post's live inner index — writing
+                  // here would name inner 0 before that correction lands.
+                  if (!twoAxis) write(index);
+                  latest.current.base.onSlideChange?.(index);
+                }}
+                onInnerSlideChange={(outer, inner) => {
+                  if (twoAxis) write({ outer, inner });
+                  latest.current.base.onInnerSlideChange?.(outer, inner);
+                }}
+              />
+            </OverlayPortal>
           </ReelPlayerProviders>
         );
       }}

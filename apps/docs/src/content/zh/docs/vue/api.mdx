@@ -11,6 +11,7 @@ import usefullscreen from '../../../snippets/vue-api/usefullscreen.ts?raw';
 import usesoundstate from '../../../snippets/vue-api/usesoundstate.ts?raw';
 import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurladapter.ts?raw';
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
+import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
@@ -237,6 +238,19 @@ A `UrlAdapter` ，底层用 Vue Router。在带路由的应用里把它作为 `a
 订阅会通过 `onScopeDispose`自动销毁，因此必须在 Vue 的 `setup()` 或其他能感知 effect 作用域的上下文中调用。
 
 <CodeBlock code={tovueref} language="typescript" />
+
+### useTeleportTarget [#useteleporttarget]
+
+以 Lightbox 和播放器解析 `teleportTo` 的方式，解析自定义浮层的传送目标。在 `setup()` 中调用，并在每次渲染时把返回函数的结果传给 `<Teleport to>`。不在文档中的选择器或元素会退回 `body`，并在控制台警告一次；如果浮层持有焦点时目标发生变化，移动后浮层会重新获得焦点。`TeleportTarget` 是 `string | HTMLElement`。
+
+<CodeBlock code={useteleporttarget} language="typescript" />
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `target` | `() => TeleportTarget` | 选择器或元素的 getter，每次渲染时读取 |
+| `overlay` | `() => Element \| null \| undefined` | 浮层根元素的 getter，目标变化后重新聚焦 |
+
+挂载前，若目标还不在文档中，返回的解析函数会给出 `null`：选择器指向的包裹元素可能与浮层在同一次 patch 中插入。此时什么都不渲染；挂载后的渲染会完成解析。
 
 ## asGenericPropKeys [#asgenericpropkeys]
 

@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 Um player de stories em tela cheia no estilo Instagram para React, com `@reelkit/react-stories-player`.
 
@@ -239,6 +240,7 @@ Por padrão, uma barra de progresso e um cabeçalho ficam acima do player e pass
 | `groups` | `StoriesGroup<T>[]` | obrigatório | Array de grupos de stories a exibir |
 | `onClose` | `() => void` | obrigatório | Callback para fechar o overlay |
 | `ariaLabel` | `string` | 'Stories player' | Rótulo acessível da região do diálogo; anunciado pelos leitores de tela quando o overlay abre |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Elemento em que o overlay é renderizado. Uma função, como `() => ref.current`, é lida quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 | `initialGroupIndex` | `number` | 0 | Índice, começando em zero, do grupo visível no início |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex), senão 0 | Índice, começando em zero, do story visível no início dentro do grupo. Informar um valor vence qualquer coisa lembrada; deixe de fora e o grupo de abertura retoma como todos os outros. |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | Em qual story o grupo abre na primeira vez que é alcançado, para que o leitor continue de onde parou. Só é consultado para um grupo ainda não visitado nesta abertura. |
@@ -568,6 +570,7 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-stories-overlay-z` | `9999` | z-index do overlay |
+| `--rk-stories-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | Espaço entre os botões de navegação e a área do story |
 | `--rk-stories-container-radius` | `12px` | Arredondamento dos cantos da área do story (desktop) |
 | `--rk-stories-container-radius-mobile` | `0` | Cantos da área do story até 768px de largura |
@@ -633,6 +636,16 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 Cole o trecho abaixo em uma folha de estilo carregada depois de `@reelkit/react-stories-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é renderizado por um portal em `document.body`, então herda só o que `<body>` carrega. Em um app que define a fonte e as variáveis de tema em um contêiner, como o Radix Themes faz em `.radix-themes`, o texto do overlay cai na fonte padrão do navegador. Passe esse contêiner como `portalContainer` e o overlay é renderizado dentro dele, com a fonte e as variáveis de tema. Um contêiner guardado em um ref entra como função, lida na abertura:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-stories-overlay-z`.
+
+Para manter o overlay em `<body>`, defina `--rk-stories-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

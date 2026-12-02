@@ -1,5 +1,13 @@
-import { StrictMode, type ReactElement } from 'react';
-import { render, act, cleanup, fireEvent } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { StrictMode, useRef, type ReactElement } from 'react';
+import {
+  render,
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+} from '@testing-library/react';
 import {
   describe,
   it,
@@ -13,6 +21,7 @@ import {
   noop,
   slideTransition,
   SoundProvider,
+  useBodyLock,
   createUrlStateController,
   urlIndexTwoAxisKey,
   type TwoAxisIdentity,
@@ -3030,5 +3039,204 @@ describe('StoriesOverlay controls and slides', () => {
     act(() => apiRef.current!.nextStory());
 
     expect(goTo).toHaveBeenCalledWith(1, true);
+  });
+});
+
+describe('StoriesOverlay portal container', () => {
+  const overlay = () => document.querySelector('.rk-stories-overlay');
+  let host: HTMLElement;
+
+  beforeEach(() => {
+    lastReelProps = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) =>
+      setTimeout(cb, 0),
+    );
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+    vi.mocked(useBodyLock).mockClear();
+    host = document.createElement('div');
+    document.body.appendChild(host);
+  });
+
+  afterEach(() => {
+    host.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('renders straight into document.body when no container is given', () => {
+    render(<StoriesOverlay isOpen onClose={vi.fn()} groups={mockGroups} />);
+
+    expect(overlay()?.parentElement).toBe(document.body);
+  });
+
+  it('renders inside the given element', () => {
+    render(
+      <StoriesOverlay
+        isOpen
+        onClose={vi.fn()}
+        groups={mockGroups}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', () => {
+    const onClose = vi.fn();
+
+    render(
+      <StoriesOverlay
+        isOpen
+        onClose={onClose}
+        groups={mockGroups}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(useBodyLock).toHaveBeenCalledWith(true);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('moves to a new element as a single overlay that keeps focus', () => {
+    const next = document.createElement('div');
+    document.body.appendChild(next);
+
+    const { rerender } = render(
+      <StoriesOverlay
+        isOpen
+        onClose={vi.fn()}
+        groups={mockGroups}
+        portalContainer={host}
+      />,
+    );
+    rerender(
+      <StoriesOverlay
+        isOpen
+        onClose={vi.fn()}
+        groups={mockGroups}
+        portalContainer={next}
+      />,
+    );
+
+    expect(document.querySelectorAll('.rk-stories-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(next);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+
+    next.remove();
+  });
+
+  // An overlay inside a detached element would be invisible while the page
+  // stays scroll-locked and focus stays trapped in it.
+  it('falls back to document.body with one warning when the element is not in the document', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <StoriesOverlay
+        isOpen
+        onClose={vi.fn()}
+        groups={mockGroups}
+        portalContainer={document.createElement('div')}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+  });
+
+  it('renders inside an element whose ref attaches in the same commit', () => {
+    const Themed = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref} data-testid="themed">
+          <StoriesOverlay
+            isOpen
+            onClose={vi.fn()}
+            groups={mockGroups}
+            portalContainer={() => ref.current}
+          />
+        </div>
+      );
+    };
+
+    render(<Themed />);
+
+    expect(overlay()?.parentElement).toBe(screen.getByTestId('themed'));
+  });
+
+  it('renders into document.body without a warning when the function returns null', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <StoriesOverlay
+        isOpen
+        onClose={vi.fn()}
+        groups={mockGroups}
+        portalContainer={() => null}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('url overlay renders inside the given element', () => {
+    const fake = createFakeUrlAdapter('?story=1.0');
+    const controller = createUrlStateController<
+      TwoAxisIdentity,
+      TwoAxisPosition
+    >({
+      param: 'story',
+      adapter: fake.adapter,
+      ...urlIndexTwoAxisKey({
+        outerCount: () => mockGroups.length,
+        innerCounts: () => mockGroups.map((g) => g.stories.length),
+      }),
+    });
+    controller.attach();
+
+    render(
+      <StoriesUrlOverlay
+        controller={controller}
+        groups={mockGroups}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'StoriesOverlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-stories-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-stories-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-stories-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

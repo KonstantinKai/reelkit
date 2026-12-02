@@ -73,6 +73,12 @@
   bottom: 0;
   background-color: var(--rk-lightbox-overlay-bg);
   z-index: var(--rk-lightbox-overlay-z);
+  /*
+   * Unlike the other tokens, this one has no `:root` default: any font named
+   * there would replace the one the overlay inherits from where it renders,
+   * so the fallback sits inside `var()` and leaves inheritance alone.
+   */
+  font-family: var(--rk-lightbox-font-family, inherit);
   display: flex;
   align-items: center;
   justify-content: center;

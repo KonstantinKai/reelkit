@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ Um slot `#controls` próprio recebe `isDownloading` e, só quando `show-download
 | `autoAdvanceInterval` | `number` | 5000 | Quanto tempo cada imagem fica durante a apresentação, em ms, contado a partir do momento em que carregou |
 | `showDownload` | `boolean` | false | Acrescenta um botão de download para o item ativo. Veja [Download](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Rótulo acessível da região do diálogo |
+| `teleportTo` | `string \| HTMLElement` | 'body' | Seletor ou elemento para onde o overlay é teletransportado; buscado quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 
 ### Props do LightboxUrlOverlay [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ Sobrescreva qualquer propriedade CSS `--rk-lightbox-*` em `:root` (ou em qualque
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Cor do fundo |
 | `--rk-lightbox-overlay-z` | `9999` | z-index do overlay |
+| `--rk-lightbox-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Altura do gradiente do topo |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Gradiente do topo |
 | `--rk-lightbox-edge-padding` | `16px` | Recuo da borda para fechar, navegação e controles |
@@ -430,6 +433,16 @@ Sobrescreva qualquer propriedade CSS `--rk-lightbox-*` em `:root` (ou em qualque
 | `--rk-lightbox-video-bg` | `#000` | Cor das faixas em volta do \<video> |
 
 <CodeBlock code={themingCode} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é teletransportado para `body`, então herda só o que `<body>` carrega. Em um app que define a fonte e as variáveis de tema em um contêiner, como o Radix Themes faz em `.radix-themes`, o texto do overlay cai na fonte padrão do navegador. Aponte `teleportTo` para esse contêiner, com um seletor ou um elemento, e o overlay é renderizado dentro dele, com a fonte e as variáveis de tema. Um seletor é buscado na abertura, então o contêiner só precisa existir até lá:
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-lightbox-overlay-z`.
+
+Para manter o overlay em `<body>`, defina `--rk-lightbox-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

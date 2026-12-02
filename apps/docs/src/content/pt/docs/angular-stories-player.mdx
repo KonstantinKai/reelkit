@@ -456,6 +456,7 @@ Cada cor, tamanho, duração e z-index é uma propriedade personalizada `--rk-st
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-stories-overlay-z` | `9999` | z-index do overlay |
+| `--rk-stories-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | Espaço entre as setas de navegação e a tela da story |
 | `--rk-stories-container-radius` | `12px` | Cantos arredondados da tela da story (desktop) |
 | `--rk-stories-container-radius-mobile` | `0` | Cantos da tela da story no celular |
@@ -521,6 +522,12 @@ Cada cor, tamanho, duração e z-index é uma propriedade personalizada `--rk-st
 Cole o trecho abaixo em uma folha de estilos carregada depois de `@reelkit/angular-stories-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é renderizado onde você o coloca no template, então herda a fonte e as variáveis de tema do elemento pai. Em um app que as define em um contêiner, como o Radix Themes faz em `.radix-themes`, coloque o overlay dentro desse contêiner. Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-stories-overlay-z`.
+
+Se o overlay precisa ficar fora do contêiner, defina `--rk-stories-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

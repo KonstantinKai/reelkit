@@ -6,6 +6,7 @@ description: '@reelkit/react の完全なリファレンスです。コンポー
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` は最初はミュートの `SoundController` を 1 つ作り、`useSoundState` を通して子に渡します。オーバーレイは自分で 1 つ描画するので、独自のプロバイダーを足すのは、コントロールがミュートの状態を共有する独自のプレイヤーを囲むときだけです。
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` は、Lightbox やプレーヤーと同じやり方で独自のオーバーレイをポータルします。描画先は `document.body`、またはテーマ付きのラッパーで、後者ならオーバーレイはそのフォントとテーマ変数を継承します。素の `createPortal` と違い、ref を読む関数を受け取れ、コンテナーが決まってから子をマウントするので、子のマウント時の副作用（フォーカス、計測）は最終的な位置にあるオーバーレイを見ます。props の型は `OverlayPortalProps`、`container` の型は `PortalContainer` です。
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | 型 | デフォルト | 説明 |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`。`() => ref.current` のような関数は ref が設定された時点で読まれます。ドキュメント外の要素はコンソール警告とともに `document.body` にフォールバックします |
+| `children` | `ReactNode` | 必須 | オーバーレイ |
 
 ## フック [#hooks]
 

@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 | `autoAdvanceInterval` | `number` | 5000 | 幻灯片播放期间每张图片停留的时长（毫秒），从图片加载完成后开始计算 |
 | `showDownload` | `boolean` | false | 为当前项添加下载按钮。见[下载](#download)。 |
 | `ariaLabel` | `string` | 'Image gallery' | 对话框区域的无障碍标签 |
+| `teleportTo` | `string \| HTMLElement` | 'body' | 浮层传送到的选择器或元素，在浮层打开时查找。参见 [字体与主题根元素](#fonts-and-themed-roots)。 |
 
 ### LightboxUrlOverlay 属性 [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ Use the `#error` 插槽替换默认的图片损坏图标。
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | 背景颜色 |
 | `--rk-lightbox-overlay-z` | `9999` | 浮层 z-index |
+| `--rk-lightbox-font-family` | `inherit` | 浮层文本的字体。未设置时从浮层渲染的位置继承；参见 [字体与主题根元素](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | 顶部遮罩高度 |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | 顶部遮罩渐变 |
 | `--rk-lightbox-edge-padding` | `16px` | 关闭、导航和控件距边缘的内缩 |
@@ -430,6 +433,16 @@ Use the `#error` 插槽替换默认的图片损坏图标。
 | `--rk-lightbox-video-bg` | `#000` | \<video> 后方的留黑背景 |
 
 <CodeBlock code={themingCode} language="css" />
+
+### 字体与主题根元素 [#fonts-and-themed-roots]
+
+浮层传送到 `body`，所以只继承 `<body>` 上的样式。如果应用把字体和主题变量设在某个包裹元素上（比如 Radix Themes 设在 `.radix-themes` 上），浮层文本会退回浏览器默认字体。用选择器或元素把 `teleportTo` 指向这个包裹元素，浮层就会渲染在它里面，带上它的字体和主题变量。选择器在打开时查找，所以包裹元素只需在那时存在：
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+选择没有 `transform`、`filter` 或 `contain` 的包裹元素：任何一个都会让浮层的 `position: fixed` 相对于包裹元素而不是视口。通过 `z-index`、`isolation` 或小于 1 的 `opacity` 创建层叠上下文的包裹元素，会让浮层始终位于该上下文的兄弟元素之下，无论 `--rk-lightbox-overlay-z` 设成多少。
+
+如果想让浮层留在 `<body>` 上，改为设置 `--rk-lightbox-font-family`。给它一个字体栈，而不是包裹元素定义的变量：设在 `:root` 上时，`var(--default-font-family)` 这样的变量解析为空。[故障排查](/docs/troubleshooting#overlays)列出了相关症状。
 
 ## 无障碍 [#accessibility]
 

@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ URL में id को base64url में encode करने के लिए
 | `autoAdvanceInterval` | `number` | 5000 | स्लाइडशो के दौरान हर इमेज कितनी देर रहती है, ms में, लोड होने के बाद से गिना जाता है |
 | `showDownload` | `boolean` | false | सक्रिय आइटम के लिए डाउनलोड बटन जोड़ें। [डाउनलोड](#download) देखें। |
 | `ariaLabel` | `string` | 'Image gallery' | dialog क्षेत्र का सुलभ लेबल |
+| `teleportTo` | `string \| HTMLElement` | 'body' | वह सिलेक्टर या एलिमेंट जहाँ overlay टेलीपोर्ट होता है; overlay खुलने पर खोजा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 
 ### LightboxUrlOverlay के props [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ URL में id को base64url में encode करने के लिए
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Backdrop का रंग |
 | `--rk-lightbox-overlay-z` | `9999` | Overlay का z-index |
+| `--rk-lightbox-font-family` | `inherit` | overlay टेक्स्ट का फ़ॉन्ट। सेट न हो तो वहीं से इनहेरिट होता है जहाँ overlay रेंडर होता है; देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | ऊपर के gradient की ऊँचाई |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | ऊपर का gradient |
 | `--rk-lightbox-edge-padding` | `16px` | बंद / नेविगेशन / कंट्रोल की किनारे से दूरी |
@@ -430,6 +433,16 @@ URL में id को base64url में encode करने के लिए
 | `--rk-lightbox-video-bg` | `#000` | \<video> के पीछे letterbox background |
 
 <CodeBlock code={themingCode} language="css" />
+
+### फ़ॉन्ट और थीम वाले रूट [#fonts-and-themed-roots]
+
+overlay `body` में टेलीपोर्ट होता है, इसलिए वह सिर्फ़ वही इनहेरिट करता है जो `<body>` पर है। जो ऐप अपना फ़ॉन्ट और थीम वेरिएबल किसी रैपर पर सेट करता है, जैसे Radix Themes `.radix-themes` पर, उसमें overlay का टेक्स्ट ब्राउज़र के डिफ़ॉल्ट फ़ॉन्ट पर आ जाता है। `teleportTo` को सिलेक्टर या एलिमेंट से उस रैपर पर इंगित करें, तब overlay उसके अंदर, उसके फ़ॉन्ट और थीम वेरिएबल के साथ रेंडर होता है। सिलेक्टर खुलने पर खोजा जाता है, इसलिए रैपर का तब तक मौजूद होना काफ़ी है:
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+ऐसा रैपर चुनें जिसमें `transform`, `filter` या `contain` न हो: इनमें से कोई भी overlay के `position: fixed` को viewport की बजाय रैपर के सापेक्ष कर देता है। जो रैपर `z-index`, `isolation` या 1 से कम `opacity` से stacking context शुरू करता है, वह overlay को उस context के siblings के नीचे रखता है, `--rk-lightbox-overlay-z` चाहे जो कहे।
+
+overlay को `<body>` पर ही रखने के लिए इसकी बजाय `--rk-lightbox-font-family` सेट करें। इसे फ़ॉन्ट स्टैक दें, आपके रैपर का वेरिएबल नहीं: `:root` पर `var(--default-font-family)` जैसा वेरिएबल कुछ भी resolve नहीं होता। [समस्या निवारण](/docs/troubleshooting#overlays) में लक्षण दिए हैं।
 
 ## सुलभता [#accessibility]
 

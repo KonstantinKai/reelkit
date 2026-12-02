@@ -188,6 +188,8 @@ export {
   RK_SOUND_KEY,
   useSoundState,
   toVueRef,
+  useTeleportTarget,
+  type TeleportTarget,
   useOverlayUrlState,
   type OverlayUrlStateOptions,
 } from './lib/composables';

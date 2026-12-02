@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-reel-player"><img src="https://img.shields.io/npm/v/@reelkit/vue-reel-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-6.2%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-6.3%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-97%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://vue-demo.reelkit.dev/reel-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/reel.gif" width="240" alt="A full-screen reel player on a phone: a swipe up moves to a three-photo post, a swipe sideways shows its next photo, and a swipe down returns to the first post." /></a>
 </p>
 
-Instagram Reels / TikTok-style video player for Vue 3. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~6.2 kB gzip.
+Instagram Reels / TikTok-style video player for Vue 3. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~6.3 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/reel-player?utm_source=npm)**
 
@@ -96,22 +96,23 @@ inner media item, and `activeIndex` and `count` count the inner carousel.
 
 ## Props
 
-| Prop                         | Type                            | Default          | Description                                         |
-| ---------------------------- | ------------------------------- | ---------------- | --------------------------------------------------- |
-| `isOpen`                     | `boolean`                       | required         | Controls overlay visibility                         |
-| `content`                    | `ContentItem[]`                 | required         | Content items to display                            |
-| `initialIndex`               | `number`                        | `0`              | Starting slide index                                |
-| `initialInnerIndex`          | `number`                        | -                | Inner media index for the first slide only          |
-| `aspectRatio`                | `number`                        | `9/16`           | Desktop container ratio                             |
-| `ariaLabel`                  | `string`                        | `'Video player'` | Accessible label announced when the overlay opens   |
-| `timeline`                   | `'auto' \| 'always' \| 'never'` | `'auto'`         | When the built-in timeline bar renders              |
-| `timelineMinDurationSeconds` | `number`                        | `30`             | Under `'auto'`, videos shorter than this get no bar |
-| `loop`                       | `boolean`                       | `false`          | Enable infinite loop                                |
-| `enableNavKeys`              | `boolean`                       | `true`           | Enable keyboard navigation                          |
-| `enableWheel`                | `boolean`                       | `true`           | Enable mouse wheel navigation                       |
-| `wheelDebounceMs`            | `number`                        | `200`            | Wheel debounce duration (ms)                        |
-| `transitionDuration`         | `number`                        | `300`            | Transition duration (ms)                            |
-| `swipeDistanceFactor`        | `number`                        | `0.12`           | Swipe threshold (0-1)                               |
+| Prop                         | Type                            | Default          | Description                                                    |
+| ---------------------------- | ------------------------------- | ---------------- | -------------------------------------------------------------- |
+| `isOpen`                     | `boolean`                       | required         | Controls overlay visibility                                    |
+| `content`                    | `ContentItem[]`                 | required         | Content items to display                                       |
+| `initialIndex`               | `number`                        | `0`              | Starting slide index                                           |
+| `initialInnerIndex`          | `number`                        | -                | Inner media index for the first slide only                     |
+| `aspectRatio`                | `number`                        | `9/16`           | Desktop container ratio                                        |
+| `ariaLabel`                  | `string`                        | `'Video player'` | Accessible label announced when the overlay opens              |
+| `teleportTo`                 | `string \| HTMLElement`         | `'body'`         | Selector or element the player teleports to, looked up on open |
+| `timeline`                   | `'auto' \| 'always' \| 'never'` | `'auto'`         | When the built-in timeline bar renders                         |
+| `timelineMinDurationSeconds` | `number`                        | `30`             | Under `'auto'`, videos shorter than this get no bar            |
+| `loop`                       | `boolean`                       | `false`          | Enable infinite loop                                           |
+| `enableNavKeys`              | `boolean`                       | `true`           | Enable keyboard navigation                                     |
+| `enableWheel`                | `boolean`                       | `true`           | Enable mouse wheel navigation                                  |
+| `wheelDebounceMs`            | `number`                        | `200`            | Wheel debounce duration (ms)                                   |
+| `transitionDuration`         | `number`                        | `300`            | Transition duration (ms)                                       |
+| `swipeDistanceFactor`        | `number`                        | `0.12`           | Swipe threshold (0-1)                                          |
 
 ## Events
 
@@ -331,6 +332,8 @@ Classes are plain, not scoped, and the same as `@reelkit/react-reel-player`.
 ### Theming via CSS custom properties
 
 Every visual value is exposed as a `--rk-reel-*` custom property with a sensible default. Override at `:root` (or any ancestor of `.rk-reel-overlay`) to retheme without touching component source — see the [Theming docs](https://reelkit.dev/docs/vue-reel-player?framework=vue#theming) for the full token table.
+
+The player teleports to `body`, so it misses a font set on a wrapper such as Radix Themes' `.radix-themes`. Point `teleport-to` at that wrapper, with a selector or an element, to render inside it, or set `--rk-reel-font-family` to a font stack. That token has no `:root` default: until you set it, the player inherits the font of wherever it renders.
 
 ```css
 :root {

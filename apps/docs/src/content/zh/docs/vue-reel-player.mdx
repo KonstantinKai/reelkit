@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 面向 Vue 3 的全屏 Instagram / TikTok 风格竖向媒体播放器，基于 `@reelkit/vue-reel-player`.
 
@@ -218,6 +219,7 @@ import theming from '../../snippets/vue-reel-player/theming.css?raw';
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `ariaLabel` | `string` | `'Video player'` | 对话框区域的无障碍标签；浮层打开时由屏幕阅读器播报 |
+| `teleportTo` | `string \| HTMLElement` | `'body'` | 浮层传送到的选择器或元素，在浮层打开时查找。参见 [字体与主题根元素](#fonts-and-themed-roots)。 |
 | `aspectRatio` | `number` | `9 / 16` | 桌面端容器的宽高比。宽度在 768px 及以下时，播放器占满整个视口。为零、为负或非有限的值会回退到 9/16。 |
 | `content` | `T[] (extends BaseContentItem)` | `必填` | 播放器中要展示的内容条目数组 |
 | `enableNavKeys` | `boolean` | `true` | 启用键盘方向键导航 |
@@ -443,6 +445,7 @@ CSS 类名都是普通类名（没有 scoped）。在 `@reelkit/vue-reel-player/
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | 全屏背景颜色 |
 | `--rk-reel-overlay-z` | `1000` | 浮层 z-index |
+| `--rk-reel-font-family` | `inherit` | 浮层文本的字体。未设置时从浮层渲染的位置继承；参见 [字体与主题根元素](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | 圆形按钮的默认背景 |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | 导航箭头背景（以及基础悬停状态） |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | 导航箭头悬停背景 |
@@ -477,6 +480,16 @@ CSS 类名都是普通类名（没有 scoped）。在 `@reelkit/vue-reel-player/
 把下面这段放进在 `@reelkit/vue-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### 字体与主题根元素 [#fonts-and-themed-roots]
+
+浮层传送到 `body`，所以只继承 `<body>` 上的样式。如果应用把字体和主题变量设在某个包裹元素上（比如 Radix Themes 设在 `.radix-themes` 上），浮层文本会退回浏览器默认字体。用选择器或元素把 `teleportTo` 指向这个包裹元素，浮层就会渲染在它里面，带上它的字体和主题变量。选择器在打开时查找，所以包裹元素只需在那时存在：
+
+<CodeBlock code={teleportTo} language="vue" />
+
+选择没有 `transform`、`filter` 或 `contain` 的包裹元素：任何一个都会让浮层的 `position: fixed` 相对于包裹元素而不是视口。通过 `z-index`、`isolation` 或小于 1 的 `opacity` 创建层叠上下文的包裹元素，会让浮层始终位于该上下文的兄弟元素之下，无论 `--rk-reel-overlay-z` 设成多少。
+
+如果想让浮层留在 `<body>` 上，改为设置 `--rk-reel-font-family`。给它一个字体栈，而不是包裹元素定义的变量：设在 `:root` 上时，`var(--default-font-family)` 这样的变量解析为空。[故障排查](/docs/troubleshooting#overlays)列出了相关症状。
 
 ## 无障碍 [#accessibility]
 

@@ -35,6 +35,7 @@ import usefullscreen from '../../snippets/lightbox/usefullscreen.tsx?raw';
 import transitions from '../../snippets/lightbox/transitions.tsx?raw';
 import customTransitionFunction from '../../snippets/lightbox/custom-transition-function.tsx?raw';
 import theming from '../../snippets/lightbox/theming.css?raw';
+import portalContainer from '../../snippets/lightbox/portal-container.tsx?raw';
 import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
@@ -304,6 +305,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `isOpen` | `boolean` | required | Керує видимістю Lightbox. Для стану відкриття, керованого URL, беріть окремий LightboxUrlOverlay — дивіться розділ про стан в URL нижче. |
 | `images` | `LightboxItem[]` | required | Масив зображень для показу |
 | `ariaLabel` | `string` | 'Image gallery' | Доступна назва області діалогу; екранні читачі оголошують її, коли Lightbox відкривається |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Елемент, у який рендериться оверлей. Функцію, як-от `() => ref.current`, читають, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 | `initialIndex` | `number` | 0 | Початковий індекс зображення |
 | `transitionFn` | `TransitionTransformFn` | slideTransition | Функція переходу між слайдами. Імпортуйте вбудовану (slideTransition, flipTransition, lightboxFadeTransition, lightboxZoomTransition) або передайте власну. Якщо не задано, використовується slideTransition. |
 | `autoAdvance` | `boolean` | false | Грати галерею як слайдшоу. Див. [Автоперехід](#auto-advance). |
@@ -482,6 +484,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Колір повноекранного фону |
 | `--rk-lightbox-overlay-z` | `9999` | z-index оверлею |
+| `--rk-lightbox-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Висота верхнього градієнтного затемнення |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Колір верхнього градієнтного затемнення |
 | `--rk-lightbox-edge-padding` | `16px` | Відступ від краю для кнопок закриття, навігації та елементів керування зліва вгорі |
@@ -520,6 +523,16 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 Вставте фрагмент нижче в таблицю стилів, підключену після `@reelkit/react-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей рендериться через портал у `document.body`, тож успадковує лише те, що несе `<body>`. У застосунку, який задає шрифт і змінні теми на обгортці, як Radix Themes на `.radix-themes`, текст оверлея падає на стандартний шрифт браузера. Передайте цю обгортку як `portalContainer`, і оверлей рендериться всередині неї, з її шрифтом і змінними теми. Обгортку з ref передавайте функцією, яку читають під час відкриття:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-lightbox-overlay-z`.
+
+Щоб лишити оверлей у `<body>`, задайте натомість `--rk-lightbox-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

@@ -312,6 +312,7 @@ Type: `LightboxOverlayProps`
 | `autoAdvanceInterval`   | `number`                | `5000`            | Image time during slideshow, ms, from load                                                                                                                               |
 | `showDownload`          | `boolean`               | `false`           | Download button (see Download)                                                                                                                                           |
 | `ariaLabel`             | `string`                | `'Image gallery'` | Accessible label dialog region                                                                                                                                           |
+| `teleportTo`            | `string \| HTMLElement` | `'body'`          | Selector or element the lightbox teleports to, looked up on open; unusable target → `body` + one console warning                                                         |
 
 ## RkLightboxUrlOverlay Props
 
@@ -359,6 +360,10 @@ Object `api-ready` emits; also on the component's template ref. Slider exists on
 ## CSS Theming
 
 Tokens + classes shared w/ `@reelkit/react-lightbox`. See [Lightbox](/docs/lightbox) full reference. Token prefix `--rk-lightbox-*`, class prefix `.rk-lightbox-*`.
+
+### Fonts and themed roots
+
+Lightbox teleports to `body` → inherits only what `<body>` carries. App font/theme vars on a wrapper (Radix Themes `.radix-themes`) → lightbox text falls back to browser default. Fix: `teleport-to="#app-theme"` (selector or element) renders inside the wrapper. Wrapper must not have `transform` / `filter` / `contain` (fixed positioning becomes relative to it); wrapper stacking context (`z-index`, `isolation`, `opacity` < 1) caps `--rk-lightbox-overlay-z`. Alternative: keep on body, set `--rk-lightbox-font-family` (default `inherit`, no `:root` default) to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
 
 ## Custom Slot Examples
 

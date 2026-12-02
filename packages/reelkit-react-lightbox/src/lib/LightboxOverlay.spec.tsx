@@ -1,8 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { useRef } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   slideTransition,
   createDeferred,
+  useBodyLock,
   useOverlayUrlState,
   urlIndexKey,
   type ReelProps,
@@ -1971,5 +1975,195 @@ describe('LightboxOverlay slideshow and download', () => {
     expect((screen.getByTitle('Download') as HTMLButtonElement).disabled).toBe(
       false,
     );
+  });
+});
+
+describe('LightboxOverlay portal container', () => {
+  const overlay = () => document.querySelector('.rk-lightbox-overlay');
+  let host: HTMLElement;
+
+  beforeEach(() => {
+    vi.mocked(useBodyLock).mockClear();
+    host = document.createElement('div');
+    document.body.appendChild(host);
+  });
+
+  afterEach(() => {
+    host.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('renders straight into document.body when no container is given', () => {
+    render(<LightboxOverlay isOpen images={mockImages} onClose={vi.fn()} />);
+
+    expect(overlay()?.parentElement).toBe(document.body);
+  });
+
+  it('renders inside the given element', () => {
+    render(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={vi.fn()}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', () => {
+    const onClose = vi.fn();
+
+    render(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={onClose}
+        portalContainer={host}
+      />,
+    );
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(useBodyLock).toHaveBeenCalledWith(true);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('moves to a new element as a single overlay that keeps focus', () => {
+    const next = document.createElement('div');
+    document.body.appendChild(next);
+
+    const { rerender } = render(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={vi.fn()}
+        portalContainer={host}
+      />,
+    );
+    rerender(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={vi.fn()}
+        portalContainer={next}
+      />,
+    );
+
+    expect(document.querySelectorAll('.rk-lightbox-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(next);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+
+    next.remove();
+  });
+
+  // An overlay inside a detached element would be invisible while the page
+  // stays scroll-locked and focus stays trapped in it.
+  it('falls back to document.body with one warning when the element is not in the document', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={vi.fn()}
+        portalContainer={document.createElement('div')}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+  });
+
+  it('renders inside an element whose ref attaches in the same commit', () => {
+    const Themed = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref} data-testid="themed">
+          <LightboxOverlay
+            isOpen
+            images={mockImages}
+            onClose={vi.fn()}
+            portalContainer={() => ref.current}
+          />
+        </div>
+      );
+    };
+
+    render(<Themed />);
+
+    expect(overlay()?.parentElement).toBe(screen.getByTestId('themed'));
+  });
+
+  it('renders into document.body without a warning when the function returns null', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <LightboxOverlay
+        isOpen
+        images={mockImages}
+        onClose={vi.fn()}
+        portalContainer={() => null}
+      />,
+    );
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('url overlay renders inside the given element', () => {
+    const fake = createFakeUrlAdapter('?photo=1');
+    const Harness = () => {
+      const controller = useOverlayUrlState({
+        param: 'photo',
+        adapter: fake.adapter,
+        ...urlIndexKey(() => mockImages.length),
+      });
+      return (
+        <LightboxUrlOverlay
+          controller={controller}
+          images={mockImages}
+          portalContainer={host}
+        />
+      );
+    };
+
+    render(<Harness />);
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'LightboxOverlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-lightbox-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-lightbox-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-lightbox-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

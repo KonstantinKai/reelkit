@@ -29,6 +29,7 @@ import types from '../../snippets/vue-stories-player/types.ts?raw';
 import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
+import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 `@reelkit/vue-stories-player` による、Vue 3 向けの Instagram 風ストーリープレイヤーのオーバーレイです。React 版と同じ `@reelkit/stories-core` エンジンを使うので、挙動も CSS クラスもテーマトークンも同じです。
 
@@ -210,6 +211,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | Prop | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
 | `aria-label` | `string` | `'Stories player'` | ダイアログ領域のアクセシブルな名前。オーバーレイが開くとスクリーンリーダーが読み上げます |
+| `teleport-to` | `string \| HTMLElement` | `'body'` | オーバーレイのテレポート先のセレクターまたは要素。オーバーレイが開くときに解決されます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `chrome-placement` | `'overlay' \| 'group'` | `'overlay'` | プログレスバーとヘッダーを置く場所。`'overlay'` はプレーヤーの上に 1 つ描き、`'group'` はグループのスライドごとに 1 つ描くので、両方がグループと一緒に回転します。型は `ChromePlacement` として公開されています。 |
 | `default-image-duration` | `number` | `5000` | 画像ストーリーの自動送り時間（ミリ秒） |
 | `desktop-layout` | `'single' \| 'carousel'` | `'single'` | デスクトップでのレイアウト。`'carousel'` は隣のグループを表示中のストーリーの横にカードとして並べ、グループ間をスライドします。スマートフォンでは常にストーリーだけを表示します。型は `DesktopLayout` として公開されています。 |
@@ -459,6 +461,7 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | 全画面背景の色 |
 | `--rk-stories-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-stories-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-stories-container-radius` | `12px` | ストーリー画面の角の丸み（デスクトップ） |
 | `--rk-stories-container-radius-mobile` | `0` | 幅 768px までのスマートフォンでのストーリー画面の角 |
 | `--rk-stories-swipe-gap` | `16px` | ナビゲーションボタンとストーリー画面の間隔 |
@@ -522,6 +525,16 @@ import theming from '../../snippets/vue-stories-player/theming.css?raw';
 | `--rk-stories-card-transition` | `300ms` | カルーセルのスライド時間 |
 
 <CodeBlock code={theming} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイは `body` にテレポートされるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。`teleport-to` をセレクターか要素でそのラッパーに向けると、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。セレクターは開くときに解決されるので、ラッパーはその時点で存在していれば十分です:
+
+<CodeBlock code={teleportTo} language="vue" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-stories-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-stories-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

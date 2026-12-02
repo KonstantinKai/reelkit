@@ -49,6 +49,7 @@ import customLoadingErrorUi from '../../snippets/reel-player/custom-loading-erro
 import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
+import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
 
 Un componente de reproductor de vídeo a pantalla completa al estilo de Instagram Reels y TikTok, con `@reelkit/react-reel-player`.
 
@@ -263,6 +264,7 @@ Si usas otro campo como clave (un `slug`) o paginas un feed infinito con `locate
 | --- | --- | --- | --- |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Ref para acceder a la API de Reel |
 | `ariaLabel` | `string` | 'Video player' | Etiqueta accesible de la región del diálogo; los lectores de pantalla la anuncian al abrirse el overlay |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Elemento donde se renderiza el overlay. Una función, como `() => ref.current`, se lee cuando el overlay se abre. Consulta [Fuentes y raíces con tema](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Relación entre ancho y alto del contenedor del reproductor en escritorio. Con 768px de ancho o menos el reproductor siempre ocupa todo el viewport. Un valor cero, negativo o no finito vuelve a 9/16. |
 | `content` | `T[]` | obligatorio | Array de elementos de contenido (genérico, ContentItem por defecto) |
 | `initialIndex` | `number` | 0 | Índice del slide inicial |
@@ -508,6 +510,7 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 | --- | --- | --- |
 | `--rk-reel-overlay-bg` | `#000` | Color del fondo a pantalla completa |
 | `--rk-reel-overlay-z` | `1000` | z-index del overlay |
+| `--rk-reel-font-family` | `inherit` | Fuente del texto del overlay. Sin definir, hereda de donde se renderiza el overlay; consulta [Fuentes y raíces con tema](#fonts-and-themed-roots) |
 | `--rk-reel-button-bg` | `rgba(0, 0, 0, 0.5)` | Fondo por defecto de los botones circulares |
 | `--rk-reel-button-bg-hover` | `rgba(255, 255, 255, 0.1)` | Fondo de las flechas de navegación (y estado hover base) |
 | `--rk-reel-button-bg-hover-strong` | `rgba(255, 255, 255, 0.2)` | Fondo de las flechas de navegación al pasar el ratón |
@@ -549,6 +552,16 @@ Cada color, tamaño, z-index y transición vive en una propiedad personalizada d
 Pega el fragmento de abajo en una hoja de estilos cargada después de `@reelkit/react-reel-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fuentes y raíces con tema [#fonts-and-themed-roots]
+
+El overlay se renderiza mediante un portal en `document.body`, así que solo hereda lo que lleva `<body>`. En una app que define su fuente y sus variables de tema en un contenedor, como hace Radix Themes en `.radix-themes`, el texto del overlay cae en la fuente por defecto del navegador. Pasa ese contenedor como `portalContainer` y el overlay se renderiza dentro, con su fuente y sus variables de tema. Un contenedor guardado en un ref se pasa como función, que se lee al abrir:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Elige un contenedor sin `transform`, `filter` ni `contain`: cualquiera de ellos hace que el `position: fixed` del overlay sea relativo al contenedor en lugar del viewport. Un contenedor que inicia un contexto de apilamiento, con `z-index`, `isolation` o una `opacity` menor que 1, deja el overlay por debajo de los hermanos de ese contexto, diga lo que diga `--rk-reel-overlay-z`.
+
+Para dejar el overlay en `<body>`, define `--rk-reel-font-family` en su lugar. Dale una lista de fuentes y no una variable que defina tu contenedor: en `:root`, una variable como `var(--default-font-family)` no se resuelve a nada. [Solución de problemas](/docs/troubleshooting#overlays) describe los síntomas.
 
 ## Accesibilidad [#accessibility]
 

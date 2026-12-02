@@ -35,6 +35,7 @@ import usefullscreen from '../../snippets/lightbox/usefullscreen.tsx?raw';
 import transitions from '../../snippets/lightbox/transitions.tsx?raw';
 import customTransitionFunction from '../../snippets/lightbox/custom-transition-function.tsx?raw';
 import theming from '../../snippets/lightbox/theming.css?raw';
+import portalContainer from '../../snippets/lightbox/portal-container.tsx?raw';
 import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
@@ -304,6 +305,7 @@ Ein eigenes `renderControls` bekommt `isDownloading` und, nur wenn `showDownload
 | `isOpen` | `boolean` | Pflicht | Steuert die Sichtbarkeit der Lightbox. Soll die URL steuern, ob sie offen ist, nimm stattdessen die eigene Komponente LightboxUrlOverlay; siehe den URL-State weiter oben. |
 | `images` | `LightboxItem[]` | Pflicht | Array der anzuzeigenden Bilder |
 | `ariaLabel` | `string` | 'Image gallery' | Zugängliche Beschriftung des Dialogbereichs; Screenreader lesen sie vor, wenn sich die Lightbox öffnet |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Element, in das das Overlay rendert. Eine Funktion wie `() => ref.current` wird gelesen, wenn das Overlay öffnet. Siehe [Schriften und themenbezogene Wurzeln](#fonts-and-themed-roots). |
 | `initialIndex` | `number` | 0 | Index des ersten Bildes |
 | `transitionFn` | `TransitionTransformFn` | slideTransition | Funktion für den Slide-Übergang. Importiere eine eingebaute (slideTransition, flipTransition, lightboxFadeTransition, lightboxZoomTransition) oder übergib eine eigene. Ohne Angabe gilt slideTransition. |
 | `autoAdvance` | `boolean` | false | Spielt die Galerie als Diashow ab. Siehe [Automatisches Weiterblättern](#auto-advance). |
@@ -482,6 +484,7 @@ Jede Farbe, Größe, jeder z-index und jede Transition steckt in einer CSS Custo
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Farbe des Vollbild-Hintergrunds |
 | `--rk-lightbox-overlay-z` | `9999` | z-index des Overlays |
+| `--rk-lightbox-font-family` | `inherit` | Schrift der Overlay-Texte. Ungesetzt erbt sie von dort, wo das Overlay rendert; siehe [Schriften und themenbezogene Wurzeln](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Höhe des Verlaufs oben |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Farbe des Verlaufs oben |
 | `--rk-lightbox-edge-padding` | `16px` | Randabstand für Schließen, Navigation und die Controls oben links |
@@ -520,6 +523,16 @@ Jede Farbe, Größe, jeder z-index und jede Transition steckt in einer CSS Custo
 Füge das Snippet unten in ein Stylesheet ein, das nach `@reelkit/react-lightbox/styles.css` geladen wird.
 
 <CodeBlock code={theming} language="css" />
+
+### Schriften und themenbezogene Wurzeln [#fonts-and-themed-roots]
+
+Das Overlay rendert per Portal in `document.body` und erbt deshalb nur, was `<body>` trägt. Setzt deine App Schrift und Theme-Variablen auf einem Wrapper, wie Radix Themes auf `.radix-themes`, fällt der Overlay-Text auf die Standardschrift des Browsers zurück. Übergib diesen Wrapper als `portalContainer`, dann rendert das Overlay darin, mit seiner Schrift und seinen Theme-Variablen. Ein Wrapper in einem Ref kommt als Funktion hinein, gelesen beim Öffnen:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Wähle einen Wrapper ohne `transform`, `filter` oder `contain`: jede davon macht `position: fixed` des Overlays relativ zum Wrapper statt zum Viewport. Ein Wrapper, der einen Stacking-Kontext startet, durch `z-index`, `isolation` oder eine `opacity` unter 1, hält das Overlay unter den Geschwistern dieses Kontexts, egal was `--rk-lightbox-overlay-z` sagt.
+
+Um das Overlay auf `<body>` zu lassen, setze stattdessen `--rk-lightbox-font-family`. Gib einen Font-Stack an statt einer Variablen deines Wrappers: auf `:root` gesetzt löst eine Variable wie `var(--default-font-family)` zu nichts auf. [Fehlerbehebung](/docs/troubleshooting#overlays) beschreibt die Symptome.
 
 ## Barrierefreiheit [#accessibility]
 

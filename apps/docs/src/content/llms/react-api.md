@@ -147,6 +147,23 @@ import { AnimatedObserve } from '@reelkit/react';
 
 `<SoundProvider>` creates one `SoundController` (muted at first), hands it to children via `useSoundState`. Overlays render one; add own only around a custom player whose controls share mute state.
 
+## OverlayPortal
+
+`<OverlayPortal>` portals a custom overlay like the ReelKit overlays do: into `document.body`, or into a themed wrapper so the overlay inherits its font + theme vars. Unlike bare `createPortal`: takes a function reading a ref, and mounts children only once the container is known, so their mount effects see the final place. Props typed `OverlayPortalProps`.
+
+| Prop        | Type              | Default         | Description                                                                                                                                                        |
+| ----------- | ----------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Function form (`() => ref.current`) read once ref attached; detached element → `document.body` + one console warning |
+| `children`  | `ReactNode`       | required        | The overlay                                                                                                                                                        |
+
+```tsx
+<OverlayPortal container={() => themeRef.current}>
+  <div role="dialog" aria-modal="true">
+    …
+  </div>
+</OverlayPortal>
+```
+
 ## Hooks
 
 ### useBodyLock

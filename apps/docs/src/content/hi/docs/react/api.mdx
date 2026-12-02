@@ -6,6 +6,7 @@ description: '@reelkit/react के कंपोनेंट, props, मेथ�
 import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
+import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -123,6 +124,17 @@ core signals को React रेंडरिंग से जोड़ता ह
 ## SoundProvider [#soundprovider]
 
 `<SoundProvider>` एक `SoundController` बनाता है, शुरू में muted, और उसे `useSoundState` के ज़रिए अपने children को देता है। overlays एक provider ख़ुद रेंडर करते हैं; अपना सिर्फ़ ऐसे कस्टम प्लेयर के आसपास जोड़ें जिसके कंट्रोल एक ही mute स्टेट साझा करते हों।
+
+## OverlayPortal [#overlayportal]
+
+`<OverlayPortal>` आपके कस्टम overlay को वैसे ही पोर्टल करता है जैसे lightbox और players अपने को करते हैं: `document.body` में, या किसी थीम वाले रैपर में ताकि overlay उसका फ़ॉन्ट और थीम वेरिएबल इनहेरिट करे। साधारण `createPortal` से अलग, यह ref पढ़ने वाला फ़ंक्शन लेता है और children को तभी माउंट करता है जब कंटेनर तय हो जाए, ताकि उनके माउंट effects (फ़ोकस, माप) overlay को उसकी अंतिम जगह पर देखें। `OverlayPortalProps` इसके props का टाइप है; `PortalContainer` `container` का टाइप है।
+
+<CodeBlock code={overlayportal} language="tsx" />
+
+| Prop | टाइप | डिफ़ॉल्ट | विवरण |
+| --- | --- | --- | --- |
+| `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`। `() => ref.current` जैसा फ़ंक्शन ref लगते ही पढ़ा जाता है। डॉक्यूमेंट से बाहर का एलिमेंट कंसोल चेतावनी के साथ `document.body` पर आ जाता है |
+| `children` | `ReactNode` | ज़रूरी | overlay |
 
 ## Hooks [#hooks]
 

@@ -10,6 +10,10 @@ import pullToRefreshRubber2 from '../../snippets/troubleshooting/pull-to-refresh
 import pinchToZoomInterferes from '../../snippets/troubleshooting/pinch-to-zoom-interferes.html?raw';
 import layoutBrokenAfterKeyboard from '../../snippets/troubleshooting/layout-broken-after-keyboard.tsx?raw';
 import slidesRenderAt0 from '../../snippets/troubleshooting/slides-render-at-0.css?raw';
+import overlayFontReact from '../../snippets/troubleshooting/overlay-font-react.tsx?raw';
+import overlayFontVue from '../../snippets/troubleshooting/overlay-font-vue.vue?raw';
+import overlayFontToken from '../../snippets/troubleshooting/overlay-font-token.css?raw';
+import overlayPortalContainerRef from '../../snippets/troubleshooting/overlay-portal-container-ref.tsx?raw';
 import videoThumbnailFrameCapture from '../../snippets/troubleshooting/video-thumbnail-frame-capture.txt?raw';
 import arrowKeysDontNavigate from '../../snippets/troubleshooting/arrow-keys-dont-navigate.tsx?raw';
 
@@ -60,6 +64,38 @@ Safari sometimes leaves the viewport compressed after the keyboard closes. Force
 Without a `size` prop, the slider reads its container dimensions through `ResizeObserver`. A container with no CSS height measures 0×0, so nothing renders. Pass `size` or give the container dimensions:
 
 <CodeBlock code={slidesRenderAt0} language="css" />
+
+## Overlays [#overlays]
+
+### Overlay text uses the browser default font [#overlay-text-uses-the-browser-default-font]
+
+The React and Vue overlays render into `document.body`, so they inherit only what `<body>` carries. An app that sets its font on a wrapper, as Radix Themes does on `.radix-themes`, leaves the overlay with the browser's default serif. Render the overlay inside that wrapper. In React, pass it as `portalContainer`:
+
+<CodeBlock code={overlayFontReact} language="tsx" />
+
+In Vue, point `teleportTo` at it:
+
+<CodeBlock code={overlayFontVue} language="vue" />
+
+Angular overlays render where the template places them, so move the overlay inside the wrapper. In any binding you can instead set the overlay's font token. Give it a font stack: a variable your wrapper defines, such as `var(--default-font-family)`, resolves to nothing on `:root`.
+
+<CodeBlock code={overlayFontToken} language="css" />
+
+### Overlay opens on `body` despite `portalContainer` [#overlay-opens-on-body-despite-portalcontainer]
+
+In React, `portalContainer={ref.current}` reads the ref during render, when it is still `null` on the first pass, so the overlay falls back to `document.body`. Pass a function instead; the overlay calls it once the ref is attached:
+
+<CodeBlock code={overlayPortalContainerRef} language="tsx" />
+
+In Vue, `teleportTo` takes a selector or an element. A selector is looked up when the overlay opens, so the element has to be in the document by then. Angular has no portal target: the overlay stays where the template places it.
+
+### Overlay is clipped, mispositioned or under a sticky header after moving it [#overlay-is-clipped-mispositioned-or-under-a-sticky-header-after-moving-it]
+
+The overlay uses `position: fixed` to cover the viewport. An ancestor with `transform`, `filter` or `contain` makes it fixed to that ancestor instead, so it is clipped to the ancestor's box. An ancestor that starts a stacking context, through `z-index`, `isolation` or an `opacity` below 1, keeps the overlay below that context's siblings, such as a sticky header, whatever the overlay's `z-index` token says. Pick a wrapper without these properties as the React `portalContainer`, the Vue `teleportTo` or the Angular overlay's parent. If none fits, keep the overlay on `body` and set its font token instead.
+
+### Console warns the portal target was not found [#console-warns-the-portal-target-was-not-found]
+
+The React `portalContainer` element, or the Vue `teleportTo` selector or element, is not in the document when the overlay opens. The overlay renders into `document.body` instead and warns once. Check that the selector matches an element, and that the element is mounted before the overlay opens and not removed while it is open. Angular overlays have no portal target and never print this warning.
 
 ## Video [#video]
 

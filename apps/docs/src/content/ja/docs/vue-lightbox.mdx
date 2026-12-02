@@ -20,6 +20,7 @@ import lifecycleSlideCode from '../../snippets/vue-lightbox/lifecycle-slide-code
 import customLoadingCode from '../../snippets/vue-lightbox/custom-loading-code.vue?raw';
 import customErrorCode from '../../snippets/vue-lightbox/custom-error-code.vue?raw';
 import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
+import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
@@ -272,6 +273,7 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 | `autoAdvanceInterval` | `number` | 5000 | スライドショーで各画像を表示しておく長さ（ms）。読み込みが終わった時点から数えます |
 | `showDownload` | `boolean` | false | アクティブなアイテムのダウンロードボタンを加えます。[ダウンロード](#download)を参照してください。 |
 | `ariaLabel` | `string` | 'Image gallery' | ダイアログ領域のアクセシブルなラベル |
+| `teleportTo` | `string \| HTMLElement` | 'body' | オーバーレイのテレポート先のセレクターまたは要素。オーバーレイが開くときに解決されます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 
 ### LightboxUrlOverlay の Props [#lightboxurloverlay-props]
 
@@ -411,6 +413,7 @@ CSS クラスはすべて通常のクラス（スコープなし）なので、`
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | 背景色 |
 | `--rk-lightbox-overlay-z` | `9999` | オーバーレイの z-index |
+| `--rk-lightbox-font-family` | `inherit` | オーバーレイのテキストのフォント。未設定なら描画先から継承します。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照 |
 | `--rk-lightbox-top-shade-height` | `80px` | 上部のグラデーションの高さ |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | 上部のグラデーション |
 | `--rk-lightbox-edge-padding` | `16px` | 閉じる、ナビゲーション、コントロールの端からの距離 |
@@ -430,6 +433,16 @@ CSS クラスはすべて通常のクラス（スコープなし）なので、`
 | `--rk-lightbox-video-bg` | `#000` | \<video> の後ろのレターボックスの背景 |
 
 <CodeBlock code={themingCode} language="css" />
+
+### フォントとテーマ付きルート [#fonts-and-themed-roots]
+
+オーバーレイは `body` にテレポートされるため、`<body>` が持つものしか継承しません。Radix Themes が `.radix-themes` に設定するように、フォントとテーマ変数をラッパーに設定するアプリでは、オーバーレイのテキストがブラウザーのデフォルトフォントになります。`teleportTo` をセレクターか要素でそのラッパーに向けると、オーバーレイはその中に、フォントとテーマ変数ごと描画されます。セレクターは開くときに解決されるので、ラッパーはその時点で存在していれば十分です:
+
+<CodeBlock code={teleportToCode} language="vue" />
+
+`transform`、`filter`、`contain` を持たないラッパーを選んでください。どれか一つでもあると、オーバーレイの `position: fixed` がビューポートではなくラッパー基準になります。`z-index`、`isolation`、1 未満の `opacity` でスタッキングコンテキストを作るラッパーは、`--rk-lightbox-overlay-z` の値にかかわらず、オーバーレイをそのコンテキストの兄弟要素より下に置きます。
+
+オーバーレイを `<body>` に置いたままにするなら、代わりに `--rk-lightbox-font-family` を設定してください。ラッパーが定義する変数ではなくフォントスタックを指定します。`:root` に設定すると、`var(--default-font-family)` のような変数は何にも解決されません。症状は[トラブルシューティング](/docs/troubleshooting#overlays)にまとめています。
 
 ## アクセシビリティ [#accessibility]
 

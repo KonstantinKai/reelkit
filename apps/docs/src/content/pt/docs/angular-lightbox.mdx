@@ -378,6 +378,7 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 | --- | --- | --- |
 | `--rk-lightbox-overlay-bg` | `#000` | Cor do fundo em tela cheia |
 | `--rk-lightbox-overlay-z` | `9999` | z-index do overlay |
+| `--rk-lightbox-font-family` | `inherit` | Fonte do texto do overlay. Sem valor, herda de onde o overlay é renderizado; veja [Fontes e raízes com tema](#fonts-and-themed-roots) |
 | `--rk-lightbox-top-shade-height` | `80px` | Altura do gradiente do topo |
 | `--rk-lightbox-top-shade-bg` | `linear-gradient(rgba(0,0,0,0.6), transparent)` | Cor do gradiente do topo |
 | `--rk-lightbox-edge-padding` | `16px` | Recuo da borda para fechar, navegação e controles do canto superior esquerdo |
@@ -411,6 +412,12 @@ Cada cor, tamanho, z-index e transição vive em uma propriedade CSS. Sobrescrev
 Cole o trecho abaixo em uma folha de estilo carregada depois de `@reelkit/angular-lightbox/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Fontes e raízes com tema [#fonts-and-themed-roots]
+
+O overlay é renderizado onde você o coloca no template, então herda a fonte e as variáveis de tema do elemento pai. Em um app que as define em um contêiner, como o Radix Themes faz em `.radix-themes`, coloque o overlay dentro desse contêiner. Escolha um contêiner sem `transform`, `filter` ou `contain`: qualquer um deles faz o `position: fixed` do overlay ficar relativo ao contêiner em vez do viewport. Um contêiner que inicia um contexto de empilhamento, via `z-index`, `isolation` ou `opacity` abaixo de 1, mantém o overlay abaixo dos irmãos desse contexto, não importa o que diga `--rk-lightbox-overlay-z`.
+
+Se o overlay precisa ficar fora do contêiner, defina `--rk-lightbox-font-family` no lugar. Use uma lista de fontes, não uma variável definida pelo seu contêiner: em `:root`, uma variável como `var(--default-font-family)` não resolve para nada. [Solução de problemas](/docs/troubleshooting#overlays) descreve os sintomas.
 
 ## Acessibilidade [#accessibility]
 

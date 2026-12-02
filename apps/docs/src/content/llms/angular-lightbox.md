@@ -382,6 +382,10 @@ Standalone components to compose inside an `rkLightboxControls` template. Import
 
 Tokens + classes shared w/ `@reelkit/react-lightbox`. See [Lightbox](/docs/lightbox) for full ref. Token prefix `--rk-lightbox-*`, class prefix `.rk-lightbox-*`.
 
+### Fonts and themed roots
+
+Lightbox inherits font + theme vars from where it is placed. App sets them on a wrapper (Radix Themes `.radix-themes`) → place the lightbox inside it (same `transform` / stacking caveats as Placement above). Must sit outside → set `--rk-lightbox-font-family` (default `inherit`, no `:root` default) to a literal font stack — a wrapper-scoped var like `var(--default-font-family)` resolves empty at `:root`.
+
 ## Custom Slot Examples
 
 ### `rkLightboxControls`

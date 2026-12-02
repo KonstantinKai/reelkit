@@ -227,6 +227,7 @@ const ctx = useReelContext();
 - `useBodyLock(locked)` — locks document body scroll while `locked` is `true`. Accepts `Ref<boolean> | boolean`. Reference-counted so concurrent callers lock/unlock independently; unlocks automatically on unmount.
 - `useFullscreen(options)` — manages the Fullscreen API with cross-browser support; exits fullscreen automatically on unmount. Takes `UseFullscreenOptions` (`elementRef`) and returns `UseFullscreenReturn`: `isFullscreen` (`Signal<boolean>`), `request()`, `exit()`, `toggle()`.
 - `useSoundState()` — reads the current `SoundController` from context. Must be called inside a `<SoundProvider>`; throws when called outside.
+- `useTeleportTarget(target, overlay)` — resolves where a custom overlay teleports, like the ReelKit overlays' `teleportTo`. `target: () => TeleportTarget` (`string | HTMLElement`), `overlay: () => Element | null | undefined` (refocused after the target changes). Returns a resolver to call in render and pass to `<Teleport to>`; it gives `null` before mount while the target is not in the document yet (render nothing then). Unusable target → `body` + one console warning.
 
 ## asGenericPropKeys
 

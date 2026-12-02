@@ -48,6 +48,7 @@ import grouppreviewrenderpropsT from '../../snippets/stories-player/grouppreview
 import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
+import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
 
 Оверлей плеєра історій у стилі Instagram для React на основі `@reelkit/react-stories-player`.
 
@@ -239,6 +240,7 @@ The `StoriesOverlay` рендерить повноекранний плеєр і
 | `groups` | `StoriesGroup<T>[]` | required | Масив груп історій для показу |
 | `onClose` | `() => void` | required | Колбек для закриття оверлея |
 | `ariaLabel` | `string` | 'Stories player' | Доступна назва області діалогу; екранні читачі оголошують її, коли оверлей відкривається |
+| `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Елемент, у який рендериться оверлей. Функцію, як-от `() => ref.current`, читають, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 | `initialGroupIndex` | `number` | 0 | Індекс початково видимої групи, від нуля |
 | `initialStoryIndex` | `number` | resumeStoryIndex(initialGroupIndex), інакше 0 | Індекс початково видимої історії всередині групи, від нуля. Явно названий переважає над збереженим; пропустіть — і початкова група відновлюється, як і всі інші. |
 | `resumeStoryIndex` | `(groupIndex: number) => number` | — | Історія, на якій група відкривається вперше, щоб глядач продовжив там, де зупинився. Береться до уваги лише для групи, ще не відвіданої під час цього відкриття. |
@@ -568,6 +570,7 @@ Extend `StoryItem` власними полями й передайте пара�
 | --- | --- | --- |
 | `--rk-stories-overlay-bg` | `#000` | Колір повноекранного фону |
 | `--rk-stories-overlay-z` | `9999` | z-index оверлею |
+| `--rk-stories-font-family` | `inherit` | Шрифт тексту оверлея. Якщо не задано, успадковується звідти, де рендериться оверлей; див. [Шрифти та тематичні корені](#fonts-and-themed-roots) |
 | `--rk-stories-swipe-gap` | `16px` | Відстань між кнопками навігації та полотном історії |
 | `--rk-stories-container-radius` | `12px` | Заокруглені кути полотна історії (десктоп) |
 | `--rk-stories-container-radius-mobile` | `0` | Кути полотна історії на ширині до 768px |
@@ -633,6 +636,16 @@ Extend `StoryItem` власними полями й передайте пара�
 Вставте фрагмент нижче в таблицю стилів, підключену після `@reelkit/react-stories-player/styles.css`.
 
 <CodeBlock code={theming} language="css" />
+
+### Шрифти та тематичні корені [#fonts-and-themed-roots]
+
+Оверлей рендериться через портал у `document.body`, тож успадковує лише те, що несе `<body>`. У застосунку, який задає шрифт і змінні теми на обгортці, як Radix Themes на `.radix-themes`, текст оверлея падає на стандартний шрифт браузера. Передайте цю обгортку як `portalContainer`, і оверлей рендериться всередині неї, з її шрифтом і змінними теми. Обгортку з ref передавайте функцією, яку читають під час відкриття:
+
+<CodeBlock code={portalContainer} language="tsx" />
+
+Оберіть обгортку без `transform`, `filter` чи `contain`: будь-яка з них робить `position: fixed` оверлея відносним до обгортки, а не до viewport. Обгортка, що створює контекст накладання через `z-index`, `isolation` або `opacity` менше 1, тримає оверлей нижче сусідів цього контексту, хоч би що казав `--rk-stories-overlay-z`.
+
+Щоб лишити оверлей у `<body>`, задайте натомість `--rk-stories-font-family`. Дайте йому набір шрифтів, а не змінну вашої обгортки: на `:root` змінна на кшталт `var(--default-font-family)` ні у що не розвʼязується. [Усунення проблем](/docs/troubleshooting#overlays) описує симптоми.
 
 ## Accessibility [#accessibility]
 

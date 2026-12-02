@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   ComponentFixture,
   TestBed,
@@ -849,5 +851,34 @@ describe('RkReelPlayerOverlayComponent', () => {
       const loader = fixture.debugElement.query(By.css('.rk-reel-loader'));
       expect(loader).toBeTruthy();
     });
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is placed, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(__dirname, '../styles/reel-player-overlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-reel-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-reel-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-reel-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });

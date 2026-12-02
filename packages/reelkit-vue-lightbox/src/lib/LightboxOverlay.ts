@@ -7,6 +7,7 @@ import {
   ref,
   shallowRef,
   watch,
+  type ComponentPublicInstance,
   type ExtractPropTypes,
   type PropType,
   type VNode,
@@ -37,6 +38,8 @@ import {
   type SwipeToCloseDirection,
   type TransitionTransformFn,
   type UrlStateController,
+  useTeleportTarget,
+  type TeleportTarget,
 } from '@reelkit/vue';
 import type {
   ControlsSlotScope,
@@ -148,6 +151,19 @@ const lightboxSharedProps = {
    * @default 'Image gallery'
    */
   ariaLabel: { type: String, default: 'Image gallery' },
+  /**
+   * Where the lightbox teleports to: a CSS selector or an element. Point it
+   * inside your themed root and the lightbox inherits that root's font and
+   * theme variables. A selector is looked up when the lightbox opens; one
+   * that matches nothing, or an element that is not in the document, falls
+   * back to `body` with a console warning.
+   *
+   * @default 'body'
+   */
+  teleportTo: {
+    type: [String, Object] as PropType<TeleportTarget>,
+    default: 'body',
+  },
   /**
    * Zero-based index of the initially visible item.
    *
@@ -808,8 +824,9 @@ const LightboxContent = defineComponent({
 /**
  * Full-screen image and video gallery lightbox overlay for Vue 3.
  *
- * Renders a `<Teleport to="body">` containing a horizontal slider with
- * keyboard navigation, fullscreen support, and optional video slides.
+ * Renders a `<Teleport>` to `teleportTo` (`body` by default) containing a
+ * horizontal slider with keyboard navigation, fullscreen support, and
+ * optional video slides.
  * Supports full customization via scoped slots: `slide`, `controls`,
  * `navigation`, `info`, `loading`, `error`.
  *
@@ -832,6 +849,11 @@ export const LightboxOverlay = defineComponent({
   },
   setup(props, { emit, slots, expose }) {
     const innerApi = shallowRef<LightboxApi | null>(null);
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo,
+      () => content.value?.$el,
+    );
 
     const requestClose = () => {
       emit('close');
@@ -856,10 +878,13 @@ export const LightboxOverlay = defineComponent({
         innerApi.value = null;
         return null;
       }
-      return h(Teleport, { to: 'body' }, [
+      const to = resolveTarget();
+      if (to === null) return null;
+      return h(Teleport, { to }, [
         h(
           LightboxContent,
           {
+            ref: content,
             items: props.items,
             ariaLabel: props.ariaLabel,
             initialIndex: props.initialIndex,
@@ -934,6 +959,11 @@ export const LightboxUrlOverlay = defineComponent({
     const innerApi = shallowRef<LightboxApi | null>(null);
 
     const openIndex = toVueRef(props.controller.position);
+    const content = shallowRef<ComponentPublicInstance | null>(null);
+    const resolveTarget = useTeleportTarget(
+      () => props.teleportTo,
+      () => content.value?.$el,
+    );
 
     const requestClose = () => {
       props.controller.set(null);
@@ -958,10 +988,13 @@ export const LightboxUrlOverlay = defineComponent({
         innerApi.value = null;
         return null;
       }
-      return h(Teleport, { to: 'body' }, [
+      const to = resolveTarget();
+      if (to === null) return null;
+      return h(Teleport, { to }, [
         h(
           LightboxContent,
           {
+            ref: content,
             items: props.items,
             ariaLabel: props.ariaLabel,
             initialIndex: openIndex.value,

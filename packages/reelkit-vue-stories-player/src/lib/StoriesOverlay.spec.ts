@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   enableAutoUnmount,
   flushPromises,
@@ -20,6 +22,7 @@ import {
   noop,
   slideTransition,
   urlIndexTwoAxisKey,
+  useBodyLock,
   type TwoAxisIdentity,
   type TwoAxisPosition,
   type UrlStateController,
@@ -1895,5 +1898,163 @@ describe('StoriesOverlay story type', () => {
     expectTypeOf({ isOpen: true, groups: pollGroups }).toExtend<
       StoriesOverlayProps<PollStory>
     >();
+  });
+});
+
+describe('StoriesOverlay teleport target', () => {
+  let hosts: HTMLElement[] = [];
+
+  const addHost = (id: string) => {
+    const element = document.createElement('div');
+    element.id = id;
+    document.body.appendChild(element);
+    hosts.push(element);
+    return element;
+  };
+
+  beforeEach(() => {
+    vi.mocked(useBodyLock).mockClear();
+  });
+
+  afterEach(() => {
+    hosts.forEach((host) => host.remove());
+    hosts = [];
+  });
+
+  it('teleports into the element a selector names', () => {
+    const host = addHost('themed');
+    open({ teleportTo: '#themed' });
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+
+  it('teleports into a given element', () => {
+    const host = addHost('themed');
+    open({ teleportTo: host });
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+
+  it('stays a focused, scroll-locking modal that Escape closes', async () => {
+    const host = addHost('themed');
+    const wrapper = open({ teleportTo: host });
+    await nextTick();
+
+    expect(overlay()?.getAttribute('aria-modal')).toBe('true');
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+    expect(useBodyLock).toHaveBeenCalledWith(true);
+
+    pressEscape();
+
+    expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('moves to a new target as a single overlay that keeps focus', async () => {
+    addHost('first');
+    const second = addHost('second');
+    const wrapper = open({ teleportTo: '#first' });
+    await nextTick();
+
+    await wrapper.setProps({ teleportTo: '#second' });
+    await nextTick();
+
+    expect(document.querySelectorAll('.rk-stories-overlay')).toHaveLength(1);
+    expect(overlay()?.parentElement).toBe(second);
+    expect(overlay()?.contains(document.activeElement)).toBe(true);
+  });
+
+  // An overlay teleported nowhere would be invisible while the page stays
+  // scroll-locked and focus stays trapped in it.
+  it('falls back to body with one warning when the selector matches nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    open({ teleportTo: '#missing' });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('portal target was not found');
+  });
+
+  it('falls back to body with one warning when the element is not in the document', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    open({ teleportTo: document.createElement('div') });
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.body);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('teleports into a wrapper rendered around it in the same patch', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    mount(
+      {
+        render: () =>
+          h('div', { id: 'themed' }, [
+            h(StoriesOverlay, {
+              isOpen: true,
+              groups: mockGroups,
+              teleportTo: '#themed',
+            }),
+          ]),
+      },
+      { attachTo: document.body },
+    );
+    await nextTick();
+
+    expect(overlay()?.parentElement).toBe(document.getElementById('themed'));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('url overlay teleports into the given target', () => {
+    const host = addHost('themed');
+    const fake = createFakeUrlAdapter('?story=1.0');
+    const controller = createUrlStateController<
+      TwoAxisIdentity,
+      TwoAxisPosition
+    >({
+      param: 'story',
+      adapter: fake.adapter,
+      ...urlIndexTwoAxisKey({
+        outerCount: () => mockGroups.length,
+        innerCounts: () => mockGroups.map((g) => g.stories.length),
+      }),
+    });
+    controller.attach();
+
+    mount(StoriesUrlOverlay, {
+      props: { controller, groups: mockGroups, teleportTo: host },
+      attachTo: document.body,
+    });
+
+    expect(overlay()?.parentElement).toBe(host);
+  });
+});
+
+// A font named in a `:root` default would replace the one the overlay
+// inherits from where it is rendered, so the token falls back inside `var()`.
+describe('font token', () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'StoriesOverlay.css'),
+    'utf8',
+  );
+
+  it('takes the overlay font from the token and inherits it when unset', () => {
+    const rootRule = css.match(/\.rk-stories-overlay\s*\{[^}]*\}/)?.[0];
+
+    expect(rootRule).toMatch(
+      /font-family:\s*var\(--rk-stories-font-family,\s*inherit\);/,
+    );
+  });
+
+  it('gives the token no default on the document root', () => {
+    const rootDefaults = [...css.matchAll(/:root\s*\{[^}]*\}/g)]
+      .map(([rule]) => rule)
+      .join('\n');
+
+    expect(rootDefaults).not.toContain('--rk-stories-font-family');
+  });
+
+  it('sets a font only on the overlay root, so the text inside inherits it', () => {
+    expect(css.match(/font-family:/g)).toHaveLength(1);
   });
 });
