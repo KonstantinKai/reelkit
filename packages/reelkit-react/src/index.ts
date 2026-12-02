@@ -73,6 +73,7 @@ export {
   noop,
   captureFrame,
   createSharedVideo,
+  playVideo,
   syncVideoObjectFit,
   createGestureController,
   type Signal,

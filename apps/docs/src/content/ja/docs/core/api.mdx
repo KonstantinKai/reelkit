@@ -341,6 +341,7 @@ URL からファイルを保存します。別オリジンのものも含みま�
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | 動画の現在のフレームを JPEG のデータ URL として取り込みます。クロスオリジンのエラーでは null を返します。 |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | 再生位置と取り込んだフレームのマップを持つ、スコープ付きの共有動画シングルトンを作ります。iOS で音声を途切れさせないよう、利用者ごとに独立したインスタンスが渡されます。 |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | 再生を開始し、常に Promise を返すので `.catch` を安全につなげられます。`play()` が何も返さない場合（古い Safari、jsdom）は解決し、`play()` が同期的に例外を投げた場合は投げずに拒否します。 |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | `video.style.objectFit` を動画の実際の向きに合わせ続けます。宣言されたアスペクト比からのフォールバックをすぐ適用し、`loadedmetadata` で実際の `videoWidth`／`videoHeight` を読んで、縦長なら `'cover'`、横長なら `'contain'` に切り替えます。宣言されたメタデータが間違っていても正しく動きます。 |
 
 ## URL の状態 [#url-state]

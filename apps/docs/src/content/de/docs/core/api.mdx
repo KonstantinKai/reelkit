@@ -341,6 +341,7 @@ Hilfsfunktionen für eine gemeinsame Videowiedergabe über Slides hinweg, unabh�
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | Hält den aktuellen Videoframe als JPEG-Data-URL fest. Gibt bei Fehlern durch einen fremden Origin null zurück. |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | Erstellt ein abgegrenztes gemeinsames Video-Singleton mit Maps für Wiedergabeposition und festgehaltene Frames. Jeder Nutzer bekommt eine eigene Instanz, damit der Ton auf iOS durchgehend bleibt. |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Startet die Wiedergabe und gibt immer ein Promise zurück, sodass `.catch` gefahrlos angehängt werden kann. Löst auf, wenn `play()` nichts zurückgibt (älteres Safari, jsdom), und lehnt ab, statt zu werfen, wenn `play()` synchron einen Fehler wirft. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Hält `video.style.objectFit` mit der echten Ausrichtung des Videos synchron. Wendet den Fallback (aus dem angegebenen Seitenverhältnis) sofort an, liest dann bei `loadedmetadata` die echten Werte `videoWidth` / `videoHeight` und wechselt bei Hochformat zu `'cover'`, bei Querformat zu `'contain'`. Robust gegen falsch angegebene Metadaten. |
 
 ## URL-State [#url-state]

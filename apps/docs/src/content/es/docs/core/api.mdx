@@ -341,6 +341,7 @@ Utilidades independientes del framework para compartir la reproducción de víde
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | Captura el fotograma actual del vídeo como una data URL en JPEG. Devuelve null ante errores de origen cruzado. |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | Crea un singleton de vídeo compartido con su propio ámbito, con mapas de la posición de reproducción y de los fotogramas capturados. Cada consumidor recibe una instancia aislada para que el sonido no se corte en iOS. |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Inicia la reproducción y siempre devuelve una promesa, así que se puede encadenar `.catch` sin riesgo. Se resuelve cuando `play()` no devuelve nada (Safari antiguo, jsdom) y se rechaza en lugar de lanzar cuando `play()` lanza un error de forma síncrona. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Mantiene `video.style.objectFit` acorde con la orientación real del vídeo. Aplica al momento el valor de respaldo (según la relación de aspecto declarada) y, en `loadedmetadata`, lee los `videoWidth` / `videoHeight` reales y cambia a `'cover'` en vertical y a `'contain'` en horizontal. Aguanta metadatos declarados erróneos. |
 
 ## Estado en la URL [#url-state]

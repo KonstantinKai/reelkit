@@ -341,6 +341,7 @@ import usage from '../../../snippets/core-api/usage.ts?raw';
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | 把当前视频帧截成 JPEG 的 data URL。遇到跨域错误时返回 null。 |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | 创建一个作用域内共享的 video 单例，附带播放位置和抽帧映射表。每个使用方拿到独立实例，以保证 iOS 上声音的连续性。 |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | 开始播放并始终返回一个 Promise，因此可以放心地接上 `.catch`。当 `play()` 什么都不返回时（旧版 Safari、jsdom）会 resolve；当 `play()` 同步抛出错误时会 reject，而不是直接抛出。 |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | 让 `video.style.objectFit` 与视频真实方向保持同步。先立即套用回退值（来自声明的宽高比），随后在 `loadedmetadata` 时读取真实的 `videoWidth` / `videoHeight` ，竖屏时切到 `'cover'` ，横屏时切到 `'contain'` 。即使声明的元数据有误也能正确处理。 |
 
 ## URL 状态 [#url-state]

@@ -23,7 +23,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/uk/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -175,7 +175,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/zh/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -327,7 +327,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/pt/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -479,7 +479,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/ja/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -631,7 +631,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/hi/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -783,7 +783,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/es/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",
@@ -935,7 +935,7 @@
     "/docs/core/api": {
       "source": "content/en/docs/core/api.mdx",
       "translation": "content/de/docs/core/api.mdx",
-      "sha": "f9586a791273e752e6986e2eda3e5a9bf9623a6b"
+      "sha": "869ea2a62377ed92d49c4f50ea73419c17abb8bc"
     },
     "/docs/stories-core": {
       "source": "content/en/docs/stories-core.mdx",

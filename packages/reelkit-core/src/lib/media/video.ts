@@ -24,6 +24,33 @@ export const captureFrame = (video: HTMLVideoElement): string | null => {
 };
 
 /**
+ * Starts playback and always returns a promise, so a `.catch` handler can be
+ * chained safely.
+ *
+ * `HTMLMediaElement.play()` returns a promise in current browsers, but older
+ * Safari and jsdom return `undefined`, and some engines throw synchronously
+ * when the media cannot play. Chaining `.catch` on the raw call crashes in
+ * those environments.
+ *
+ * @param video - The media element to play.
+ * @returns The browser's own promise when `play()` returns one, a resolved
+ * promise when it returns nothing, or a rejected promise carrying the error
+ * when it throws.
+ *
+ * @example
+ * ```ts
+ * playVideo(video).catch(() => showPlayButton());
+ * ```
+ */
+export const playVideo = (video: HTMLMediaElement): Promise<void> => {
+  try {
+    return Promise.resolve(video.play());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+};
+
+/**
  * Keeps `video.style.objectFit` in sync with the video's real orientation.
  *
  * Applies `fallbackIsVertical` immediately (based on the consumer's

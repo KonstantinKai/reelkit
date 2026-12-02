@@ -99,6 +99,7 @@ export {
   extractRange,
   captureFrame,
   createSharedVideo,
+  playVideo,
   syncVideoObjectFit,
   createGestureController,
   createSliderController,

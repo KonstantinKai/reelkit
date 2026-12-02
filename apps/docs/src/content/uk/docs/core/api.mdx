@@ -341,6 +341,7 @@ import usage from '../../../snippets/core-api/usage.ts?raw';
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | Знімає поточний кадр відео як data URL у форматі JPEG. Повертає null у разі помилок міждоменного доступу. |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | Створює обмежений областю синглтон спільного відео з мапами позицій відтворення та знятих кадрів. Кожен споживач отримує ізольований екземпляр — заради безперервності звуку на iOS. |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Запускає відтворення і завжди повертає проміс, тож `.catch` можна безпечно дописати. Виконується, коли `play()` нічого не повертає (старий Safari, jsdom), і відхиляється замість винятку, коли `play()` кидає помилку синхронно. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Тримає `video.style.objectFit` синхронно з реальною орієнтацією відео. Одразу застосовує запасне значення (із заявленого співвідношення сторін), а потім на `loadedmetadata` читає справжні `videoWidth` / `videoHeight` і перемикається на `'cover'` для портретного, `'contain'` для альбомного. Стійке до неправильно заявлених метаданих. |
 
 ## Стан в URL [#url-state]

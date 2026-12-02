@@ -341,6 +341,7 @@ Framework-agnostic utilities for shared video playback across slides. Used inter
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | Captures the current video frame as a JPEG data URL. Returns null on cross-origin errors. |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | Creates a scoped shared video singleton with playback position and frame capture maps. Each consumer gets an isolated instance for iOS sound continuity. |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Starts playback and always returns a promise, so `.catch` can be chained safely. Resolves when `play()` returns nothing (older Safari, jsdom) and rejects instead of throwing when `play()` throws synchronously. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Keeps `video.style.objectFit` in sync with the video's real orientation. Applies the fallback (from the declared aspect ratio) immediately, then on `loadedmetadata` reads actual `videoWidth` / `videoHeight` and switches to `'cover'` for portrait, `'contain'` for landscape. Resilient to wrong declared metadata. |
 
 ## URL State [#url-state]

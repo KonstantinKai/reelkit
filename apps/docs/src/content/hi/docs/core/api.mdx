@@ -341,6 +341,7 @@ DOM इवेंट प्रबंधन और तय क्रम में �
 | --- | --- | --- |
 | `captureFrame` | `(video: HTMLVideoElement) => string \| null` | वीडियो के मौजूदा फ़्रेम को JPEG data URL के रूप में पकड़ता है। cross-origin एरर पर null लौटाता है। |
 | `createSharedVideo` | `(config: SharedVideoConfig) => SharedVideoInstance` | प्लेबैक स्थिति और फ़्रेम कैप्चर maps के साथ सीमित दायरे वाला साझा वीडियो singleton बनाता है। iOS पर आवाज़ बनी रहे, इसके लिए हर consumer को अलग instance मिलता है। |
+| `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | प्लेबैक शुरू करता है और हमेशा एक promise लौटाता है, ताकि `.catch` बेझिझक जोड़ा जा सके। जब `play()` कुछ नहीं लौटाता (पुराना Safari, jsdom) तब resolve होता है, और जब `play()` तुरंत error फेंकता है तब फेंकने के बजाय reject होता है। |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | `video.style.objectFit` को वीडियो के असली orientation के साथ sync रखता है। पहले तुरंत fallback (घोषित aspect ratio से) लगाता है, फिर `loadedmetadata` पर असली `videoWidth` / `videoHeight` पढ़कर portrait के लिए `'cover'` और landscape के लिए `'contain'` कर देता है। गलत घोषित metadata से भी नहीं बिगड़ता। |
 
 ## URL स्टेट [#url-state]

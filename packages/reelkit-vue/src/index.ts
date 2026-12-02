@@ -61,6 +61,7 @@ export {
   captureFrame,
   createLruCache,
   createSharedVideo,
+  playVideo,
   syncVideoObjectFit,
   type LruCache,
   type SharedVideoConfig,

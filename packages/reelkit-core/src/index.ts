@@ -115,6 +115,7 @@ export {
   // Video
   captureFrame,
   createSharedVideo,
+  playVideo,
   syncVideoObjectFit,
   type SharedVideoConfig,
   type SharedVideoInstance,

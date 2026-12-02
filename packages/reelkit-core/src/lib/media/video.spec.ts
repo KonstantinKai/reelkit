@@ -1,5 +1,47 @@
 import { describe, it, expect, vi } from 'vitest';
-import { captureFrame, createSharedVideo, syncVideoObjectFit } from './video';
+import {
+  captureFrame,
+  createSharedVideo,
+  playVideo,
+  syncVideoObjectFit,
+} from './video';
+
+const mediaWithPlay = (play: () => unknown) =>
+  ({ play }) as unknown as HTMLMediaElement;
+
+describe('playVideo', () => {
+  it('resolves when play() returns undefined, as older Safari and jsdom do', async () => {
+    await expect(playVideo(mediaWithPlay(() => undefined))).resolves.toBe(
+      undefined,
+    );
+  });
+
+  it('resolves when the browser promise resolves', async () => {
+    await expect(
+      playVideo(mediaWithPlay(() => Promise.resolve())),
+    ).resolves.toBe(undefined);
+  });
+
+  it('rejects with the same reason when the browser promise rejects', async () => {
+    const blocked = new Error('NotAllowedError');
+    await expect(
+      playVideo(mediaWithPlay(() => Promise.reject(blocked))),
+    ).rejects.toBe(blocked);
+  });
+
+  it('turns a synchronous throw into a rejected promise instead of throwing', async () => {
+    const unsupported = new Error('NotSupportedError');
+    let result: Promise<void> | undefined;
+    expect(() => {
+      result = playVideo(
+        mediaWithPlay(() => {
+          throw unsupported;
+        }),
+      );
+    }).not.toThrow();
+    await expect(result).rejects.toBe(unsupported);
+  });
+});
 
 describe('captureFrame', () => {
   it('returns null when getContext returns null (jsdom default)', () => {
