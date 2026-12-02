@@ -61,14 +61,14 @@
 | [@reelkit/react-reel-player](packages/reelkit-react-reel-player)           | Full-screen video reel player     | 5.6 kB    | 2.1 kB     |
 | [@reelkit/react-lightbox](packages/reelkit-react-lightbox)                 | Image & video gallery lightbox    | 4.3 kB    | 1.6 kB     |
 | [@reelkit/stories-core](packages/reelkit-stories-core)                     | Framework-agnostic stories engine | 3.0 kB    | —          |
-| [@reelkit/react-stories-player](packages/reelkit-react-stories-player)     | Instagram-style stories player    | 7.7 kB    | 2.1 kB     |
-| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 16.7 kB   | —          |
-| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 25.1 kB   | 3.7 kB     |
-| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.9 kB   | 2.5 kB     |
-| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.8 kB   | 3.4 kB     |
-| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.7 kB    | —          |
+| [@reelkit/react-stories-player](packages/reelkit-react-stories-player)     | Instagram-style stories player    | 7.6 kB    | 2.1 kB     |
+| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 17.6 kB   | —          |
+| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 24.7 kB   | 3.7 kB     |
+| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.5 kB   | 2.5 kB     |
+| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.4 kB   | 3.4 kB     |
+| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.8 kB    | —          |
 | [@reelkit/vue-reel-player](packages/reelkit-vue-reel-player)               | Full-screen video reel player     | 6.5 kB    | 2.1 kB     |
-| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 5.3 kB    | 1.4 kB     |
+| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 5.2 kB    | 1.4 kB     |
 | [@reelkit/vue-stories-player](packages/reelkit-vue-stories-player)         | Instagram-style stories player    | 8.2 kB    | 2.1 kB     |
 
 Every overlay ships its stylesheet separately from the JavaScript — import the
