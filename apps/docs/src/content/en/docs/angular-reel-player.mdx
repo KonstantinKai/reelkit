@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Full-screen Instagram/TikTok-style vertical media player for Angular, built on `@reelkit/angular-reel-player`.
 
@@ -97,7 +98,7 @@ Register the stylesheet once:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  The default controls use `lucide-angular` for icons (close, sound, navigation arrows). If you prefer a different icon library, use the `rkPlayerControls` and `rkPlayerNavigation` template slots to provide your own.
+  The default icons ship with the package. Replace any of them by name through the `icons` input (see [Icons](#icons)), or swap whole controls through the `rkPlayerControls` and `rkPlayerNavigation` template slots.
 </Callout>
 
 ## Quick Start [#quick-start]
@@ -145,6 +146,22 @@ The pieces the default slide is built from. Each is a standalone component; use 
 ### Custom Timeline [#custom-timeline]
 
 The `rkPlayerTimeline` template slot is invoked only when the overlay's gating rules would render the default bar (same `timeline` mode + `timelineMinDurationSeconds`), so you don't re-implement it. Reuse the `.rk-reel-timeline` class on your root to inherit flush-bottom positioning, safe-area padding, and touch-device clearance. Call `state.bindInteractions(el)` on your scrub track to wire pointer + keyboard scrubbing.
+
+## Icons [#icons]
+
+Pass `icons` to replace any default icon by name. Each value is an `ng-template` reference; names you leave out keep their default.
+
+<CodeBlock code={icons} language="typescript" />
+
+Keys (`ReelPlayerIconKey`): `close`, `prev`, `next` (the vertical arrows), `nestedPrev`, `nestedNext` (the arrows of the inner horizontal slider), `soundOn`, `soundOff`, `like` (the heart beside the like count), `error`. The map's type is `ReelPlayerIcons`, a partial record of those keys to `TemplateRef<void>`.
+
+An icon is picked in this order: the component's own icon input, then the nearest overlay's `icons` entry, then the default. Components placed in an `rkPlayerControls`, `rkPlayerNavigation` or `rkPlayerSlideOverlay` template pick up the overlay's `icons` too, so a custom template keeps your icons without passing them again. Templates render as given, with no context and no sizing, so size the icon inside the template.
+
+| Component | Selector | Icon inputs | Overlay keys they override |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## Nested Slider (Multi-Media Items) [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ Extend `BaseContentItem` to use your own domain model. The component is generic:
 | `content` | `T[] (extends BaseContentItem)` | required | Array of content items to display in the player |
 | `enableNavKeys` | `boolean` | true | Enable keyboard arrow key navigation |
 | `enableWheel` | `boolean` | true | Enable mouse wheel navigation |
+| `icons` | `ReelPlayerIcons` | — | Templates that replace the default icons by name. See [Icons](#icons). |
 | `initialIndex` | `number` | 0 | Zero-based index of the initially visible item |
 | `initialInnerIndex` | `number` | 0 | Inner media index to open at, for the initially visible post only — lets a two-axis URL deep-link into a specific image of a multi-media post. Ignored once the user navigates. |
 | `isOpen` | `boolean` | required | Controls overlay visibility; when false the overlay is removed from the DOM |

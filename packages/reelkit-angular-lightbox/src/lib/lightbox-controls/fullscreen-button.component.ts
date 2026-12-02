@@ -3,17 +3,13 @@ import {
   Component,
   input,
   output,
+  type TemplateRef,
 } from '@angular/core';
-import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  Maximize,
-  Minimize,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
+import { lightboxIconDefaults } from '../lightbox-icons/lightbox-icons';
 
 /**
- * Fullscreen toggle sub-component. Renders a Maximize or Minimize icon
+ * Fullscreen toggle sub-component. Renders an enter or exit fullscreen icon
  * based on the current fullscreen state.
  *
  * @example
@@ -29,14 +25,7 @@ import {
 @Component({
   selector: 'rk-fullscreen-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ Maximize, Minimize }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <button
       class="rk-lightbox-btn"
@@ -48,9 +37,17 @@ import {
       type="button"
     >
       @if (isFullscreen()) {
-        <lucide-angular [img]="MinimizeIcon" [size]="20" />
+        <rk-overlay-icon-outlet
+          name="fullscreenExit"
+          [icon]="exitIcon()"
+          [fallback]="defaultIcons.fullscreenExit"
+        />
       } @else {
-        <lucide-angular [img]="MaximizeIcon" [size]="20" />
+        <rk-overlay-icon-outlet
+          name="fullscreenEnter"
+          [icon]="enterIcon()"
+          [fallback]="defaultIcons.fullscreenEnter"
+        />
       }
     </button>
   `,
@@ -59,9 +56,20 @@ export class RkFullscreenButtonComponent {
   /** Whether the lightbox is currently in fullscreen mode. */
   readonly isFullscreen = input.required<boolean>();
 
+  /**
+   * Template drawn while not fullscreen. Wins over the overlay's
+   * `icons.fullscreenEnter`.
+   */
+  readonly enterIcon = input<TemplateRef<void>>();
+
+  /**
+   * Template drawn while fullscreen. Wins over the overlay's
+   * `icons.fullscreenExit`.
+   */
+  readonly exitIcon = input<TemplateRef<void>>();
+
   /** Emitted when the button is clicked to toggle fullscreen. */
   readonly toggled = output<void>();
 
-  protected readonly MaximizeIcon = Maximize;
-  protected readonly MinimizeIcon = Minimize;
+  protected readonly defaultIcons = lightboxIconDefaults;
 }

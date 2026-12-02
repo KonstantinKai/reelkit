@@ -19,10 +19,10 @@ Tap to advance stories, swipe to switch groups; video stories with sound toggle;
 ## Installation
 
 ```bash
-npm install @reelkit/angular-stories-player @reelkit/angular lucide-angular
+npm install @reelkit/angular-stories-player @reelkit/angular
 ```
 
-Peers: `@reelkit/angular`, `@angular/core` + `@angular/common` (>= 19), `lucide-angular` (default header + arrow icons). `@reelkit/stories-core` comes in as a dependency. Replace the icons through the `rkStoriesHeader` and `rkStoriesNavigation` slots.
+Peers: `@reelkit/angular`, `@angular/core` + `@angular/common` (>= 19). `@reelkit/stories-core` comes in as a dependency. Default icons ship with the package; replace any by name through `icons` (see Icons), or swap the header / arrows through the `rkStoriesHeader` and `rkStoriesNavigation` slots.
 
 Stylesheet once, any of three ways — all equivalent:
 
@@ -206,6 +206,27 @@ Slide lifecycle — a custom slide reports through its context; acted on only fo
 
 Preloader: built-in slides preload the next story; a preloaded story appears with no spinner; a URL that failed once shows the error straight away on reopen.
 
+## Icons
+
+`icons: StoriesIcons` (`Partial<Record<StoriesIconKey, TemplateRef<void>>>`) replaces default icons by name; omitted names keep the default.
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<ng-template #prevIcon><my-icon name="arrow-left" [size]="28" /></ng-template>
+<ng-template #nextIcon><my-icon name="arrow-right" [size]="28" /></ng-template>
+
+<rk-stories-overlay
+  [isOpen]="isOpen()"
+  [groups]="groups"
+  [icons]="{ close: closeIcon, prev: prevIcon, next: nextIcon }"
+  (closed)="isOpen.set(false)"
+/>
+```
+
+`StoriesIconKey`: `close | prev | next | soundOn | soundOff | play | pause | error` (`prev`/`next` = desktop arrows, `soundOn`…`pause` = header buttons, `error` = "Content unavailable" panel).
+
+Precedence: `rk-story-header`'s own `[icons]` (subset `close`, `soundOn`, `soundOff`, `play`, `pause`) > nearest player's `icons` entry > default. An `rk-story-header` inside an `rkStoriesHeader` template inherits the player's `icons`. Templates render as given (no context, no sizing) — size the icon yourself.
+
 ## Transitions
 
 `groupTransition` — between users only; stories of one user always cross-fade (`innerTransitionDuration`, default 200ms). Import `cubeTransition`, `flipTransition`, `fadeTransition`, `zoomTransition`, `slideTransition` from `@reelkit/angular`.
@@ -231,7 +252,7 @@ From `(apiReady)`. The player is rebuilt on every open, so keep the newest handl
 
 ## Sub-Components
 
-`RkStoriesRingComponent`, `RkStoriesRingListComponent`, `RkStoryHeaderComponent` (pause and sound buttons only with `[showPauseButton]` / `[showSoundButton]`, which the player sets), `RkCanvasProgressBarComponent` (`[live]="false"` draws only on signal change or resize; sizes and colours as separate inputs `gap`, `barHeight`, `minSegmentWidth`, `bgColor`, `fillColor`), `RkImageStorySlideComponent`, `RkVideoStorySlideComponent`, `RkHeartAnimationComponent`. `RkStoriesCarouselComponent` and its `CarouselSlide` type are exported as well, but the overlay owns every value it draws from — use the `rkStoriesGroupPreview` slot to restyle a card rather than mounting it yourself. Every video story plays through one shared `<video>`, which is what keeps sound alive on iOS between stories.
+`RkStoriesRingComponent`, `RkStoriesRingListComponent`, `RkStoryHeaderComponent` (pause and sound buttons only with `[showPauseButton]` / `[showSoundButton]`, which the player sets; `[icons]` replaces its `close` / `soundOn` / `soundOff` / `play` / `pause` icons), `RkCanvasProgressBarComponent` (`[live]="false"` draws only on signal change or resize; sizes and colours as separate inputs `gap`, `barHeight`, `minSegmentWidth`, `bgColor`, `fillColor`), `RkImageStorySlideComponent`, `RkVideoStorySlideComponent`, `RkHeartAnimationComponent`. `RkStoriesCarouselComponent` and its `CarouselSlide` type are exported as well, but the overlay owns every value it draws from — use the `rkStoriesGroupPreview` slot to restyle a card rather than mounting it yourself. Every video story plays through one shared `<video>`, which is what keeps sound alive on iOS between stories.
 
 ## Custom Story Types
 
@@ -259,6 +280,7 @@ From `@reelkit/stories-core`: `createStoriesViewedStateController`, `StoriesView
 - `tapZoneSplit` (number, default `0.3`) — left portion goes back, rest forward
 - `hideUIOnPause` (boolean, default `true`) — hide the progress bar and header while paused by a long press
 - `enableKeyboard` (boolean, default `true`)
+- `icons` (`StoriesIcons`) — templates replacing default icons by name (see Icons)
 - `desktopLayout` (`DesktopLayout` = `'single' | 'carousel'`, default `'single'`) — phones always show the story alone
 - `chromePlacement` (`ChromePlacement` = `'overlay' | 'group'`, default `'overlay'`) — `'group'`: bar + header per group slide, turning with it
 - `viewed` (`StoriesViewedStateController`) — resume + record; hand the same one to the ring list

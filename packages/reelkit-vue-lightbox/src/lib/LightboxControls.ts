@@ -1,15 +1,6 @@
 import { defineComponent, Fragment, h } from 'vue';
 import type { ExtractPropTypes, PropType } from 'vue';
-import {
-  X,
-  Maximize,
-  Minimize,
-  Volume2,
-  VolumeX,
-  Play,
-  Pause,
-  Download,
-} from 'lucide-vue-next';
+import { iconProp, iconsProp, useLightboxIcon } from './icons';
 
 /**
  * Props for {@link CloseButton}.
@@ -21,6 +12,12 @@ export const closeButtonProps = {
    * @default 'rk-lightbox-close'
    */
   className: { type: String, default: 'rk-lightbox-close' },
+
+  /**
+   * Icon component to draw instead of the default X. Falls back to the
+   * overlay's `icons.close`, then to the default.
+   */
+  icon: iconProp,
 
   /** Fired when the button is clicked. */
   onPress: {
@@ -39,6 +36,7 @@ export const CloseButton = defineComponent({
   name: 'LightboxCloseButton',
   props: closeButtonProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () =>
       h(
         'button',
@@ -47,7 +45,7 @@ export const CloseButton = defineComponent({
           title: 'Close (Esc)',
           onClick: props.onPress,
         },
-        [h(X, { size: 24 })],
+        [icon('close', props.icon)],
       );
   },
 });
@@ -107,6 +105,12 @@ export const fullscreenButtonProps = {
    */
   className: { type: String, default: 'rk-lightbox-btn' },
 
+  /** Icon shown while windowed. Defaults to the overlay's `icons.fullscreenEnter`, then the default. */
+  enterIcon: iconProp,
+
+  /** Icon shown while in fullscreen. Defaults to the overlay's `icons.fullscreenExit`, then the default. */
+  exitIcon: iconProp,
+
   /** Fired when the button is clicked. */
   onPress: {
     type: Function as PropType<() => void>,
@@ -126,6 +130,7 @@ export const FullscreenButton = defineComponent({
   name: 'LightboxFullscreenButton',
   props: fullscreenButtonProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () =>
       h(
         'button',
@@ -134,7 +139,11 @@ export const FullscreenButton = defineComponent({
           title: props.isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen',
           onClick: props.onPress,
         },
-        [h(props.isFullscreen ? Minimize : Maximize, { size: 20 })],
+        [
+          props.isFullscreen
+            ? icon('fullscreenExit', props.exitIcon)
+            : icon('fullscreenEnter', props.enterIcon),
+        ],
       );
   },
 });
@@ -153,6 +162,12 @@ export const soundButtonProps = {
    */
   className: { type: String, default: 'rk-lightbox-btn' },
 
+  /** Icon shown while sound plays. Defaults to the overlay's `icons.soundOn`, then the default. */
+  soundOnIcon: iconProp,
+
+  /** Icon shown while muted. Defaults to the overlay's `icons.soundOff`, then the default. */
+  soundOffIcon: iconProp,
+
   /** Fired when the button is clicked. */
   onPress: {
     type: Function as PropType<() => void>,
@@ -170,6 +185,7 @@ export const SoundButton = defineComponent({
   name: 'LightboxSoundButton',
   props: soundButtonProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () =>
       h(
         'button',
@@ -178,7 +194,11 @@ export const SoundButton = defineComponent({
           title: props.isMuted ? 'Unmute' : 'Mute',
           onClick: props.onPress,
         },
-        [h(props.isMuted ? VolumeX : Volume2, { size: 20 })],
+        [
+          props.isMuted
+            ? icon('soundOff', props.soundOffIcon)
+            : icon('soundOn', props.soundOnIcon),
+        ],
       );
   },
 });
@@ -201,6 +221,12 @@ export const playPauseButtonProps = {
     default: 'rk-lightbox-btn rk-lightbox-play-pause',
   },
 
+  /** Icon shown while the slideshow is stopped. Defaults to the overlay's `icons.play`, then the default. */
+  playIcon: iconProp,
+
+  /** Icon shown while the slideshow runs. Defaults to the overlay's `icons.pause`, then the default. */
+  pauseIcon: iconProp,
+
   /** Fired when the button is clicked. */
   onPress: {
     type: Function as PropType<() => void>,
@@ -221,6 +247,7 @@ export const PlayPauseButton = defineComponent({
   name: 'LightboxPlayPauseButton',
   props: playPauseButtonProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () =>
       h(
         'button',
@@ -230,7 +257,11 @@ export const PlayPauseButton = defineComponent({
           'aria-pressed': props.isPlaying ? 'true' : 'false',
           onClick: props.onPress,
         },
-        [h(props.isPlaying ? Pause : Play, { size: 20 })],
+        [
+          props.isPlaying
+            ? icon('pause', props.pauseIcon)
+            : icon('play', props.playIcon),
+        ],
       );
   },
 });
@@ -250,6 +281,12 @@ export const downloadButtonProps = {
    */
   className: { type: String, default: 'rk-lightbox-btn rk-lightbox-download' },
 
+  /**
+   * Icon component to draw instead of the default download arrow. Falls back
+   * to the overlay's `icons.download`, then to the default.
+   */
+  icon: iconProp,
+
   /** Fired when the button is clicked. */
   onPress: {
     type: Function as PropType<() => void>,
@@ -268,6 +305,7 @@ export const DownloadButton = defineComponent({
   name: 'LightboxDownloadButton',
   props: downloadButtonProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () =>
       h(
         'button',
@@ -278,7 +316,7 @@ export const DownloadButton = defineComponent({
           'aria-busy': props.isDownloading ? 'true' : 'false',
           onClick: props.onPress,
         },
-        [h(Download, { size: 20 })],
+        [icon('download', props.icon)],
       );
   },
 });
@@ -303,6 +341,12 @@ export const lightboxControlsProps = {
 
   /** Whether the active item is being downloaded. */
   isDownloading: { type: Boolean, default: false },
+
+  /**
+   * Icons for the bar's buttons. Each wins over the overlay's `icons`; names
+   * left out fall back to the overlay's, then to the defaults.
+   */
+  icons: iconsProp,
 
   /** Close handler passed to the embedded {@link CloseButton}. */
   onClose: {
@@ -350,22 +394,27 @@ export const LightboxControls = defineComponent({
           }),
           h(FullscreenButton, {
             isFullscreen: props.isFullscreen,
+            enterIcon: props.icons?.fullscreenEnter,
+            exitIcon: props.icons?.fullscreenExit,
             onPress: props.onToggleFullscreen,
           }),
           props.onToggleAutoAdvance
             ? h(PlayPauseButton, {
                 isPlaying: props.isAutoAdvancing,
+                playIcon: props.icons?.play,
+                pauseIcon: props.icons?.pause,
                 onPress: props.onToggleAutoAdvance,
               })
             : null,
           props.onDownload
             ? h(DownloadButton, {
                 isDownloading: props.isDownloading,
+                icon: props.icons?.download,
                 onPress: props.onDownload,
               })
             : null,
         ]),
-        h(CloseButton, { onPress: props.onClose }),
+        h(CloseButton, { icon: props.icons?.close, onPress: props.onClose }),
       ]);
   },
 });

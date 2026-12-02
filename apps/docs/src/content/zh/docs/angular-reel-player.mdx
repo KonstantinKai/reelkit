@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 面向 Angular 的全屏 Instagram / TikTok 风格竖向媒体播放器，基于 `@reelkit/angular-reel-player`.
 
@@ -97,7 +98,7 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认控件使用 `lucide-angular` 作为图标（关闭、声音、导航箭头）。如果你想换一套图标库，可以用 `rkPlayerControls` 和 `rkPlayerNavigation` 模板插槽提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 输入按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `rkPlayerControls` 和 `rkPlayerNavigation` 模板插槽替换整组控件。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -145,6 +146,22 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 ### 自定义时间轴 [#custom-timeline]
 
 `rkPlayerTimeline` 模板插槽只有在浮层的门控规则会渲染默认条时才会调用（同样是 `timeline` 模式 + `timelineMinDurationSeconds`），所以不必自己重写一遍。在你的根元素上复用 `.rk-reel-timeline` 类，即可继承贴底定位、安全区内边距和触摸设备上的留白。在你的拖动轨道上调用 `state.bindInteractions(el)` 即可接上指针 + 键盘拖动。
+
+## 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标。每个值都是一个 `ng-template` 引用；未列出的名称保留默认图标。
+
+<CodeBlock code={icons} language="typescript" />
+
+键名（`ReelPlayerIconKey`）：`close`、`prev`、`next`（竖向箭头）、`nestedPrev`、`nestedNext`（内层横向滑动器的箭头）、`soundOn`、`soundOff`、`like`（点赞数旁边的爱心）、`error`。该映射的类型是 `ReelPlayerIcons`，即以这些键映射到 `TemplateRef<void>` 的部分记录。
+
+图标按以下顺序选取：组件自身的图标输入，然后是最近一层浮层的 `icons` 条目，最后是默认图标。放在 `rkPlayerControls`、`rkPlayerNavigation` 或 `rkPlayerSlideOverlay` 模板中的组件同样会读取浮层的 `icons`，因此自定义模板无需再次传入也能沿用你的图标。模板按原样渲染，不带上下文也不设尺寸，所以请在模板内设置图标尺寸。
+
+| 组件 | 选择器 | 图标输入 | 覆盖的浮层键名 |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## 嵌套滑动器（多媒体条目） [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ When a `ContentItem` 包含多个 `media` 条目时，播放器会把它们渲�
 | `content` | `T[] (extends BaseContentItem)` | 必填 | 播放器中要展示的内容条目数组 |
 | `enableNavKeys` | `boolean` | true | 启用键盘方向键导航 |
 | `enableWheel` | `boolean` | true | 启用鼠标滚轮导航 |
+| `icons` | `ReelPlayerIcons` | — | 按名称替换默认图标的模板。见[图标](#icons)。 |
 | `initialIndex` | `number` | 0 | 初始可见条目的索引（从 0 开始） |
 | `initialInnerIndex` | `number` | 0 | 打开时定位的内层媒体索引，只对最初可见的那条帖子生效 —— 让双轴 URL 能直达多媒体帖子里的某一张图。用户一开始导航就会忽略它。 |
 | `isOpen` | `boolean` | 必填 | 控制浮层显示；为 false 时浮层会从 DOM 中移除 |

@@ -100,6 +100,21 @@ jest.mock('@reelkit/angular', () => {
       },
       toggle: jest.fn(),
     })),
+    // The real icons, so the nested slider draws its actual default glyphs.
+    ...Object.fromEntries(
+      Object.entries(jest.requireActual('@reelkit/core')).filter(([name]) =>
+        name.startsWith('kIcon'),
+      ),
+    ),
+    OverlayIconComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon.component',
+    ).OverlayIconComponent,
+    OverlayIconOutletComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).OverlayIconOutletComponent,
+    provideOverlayIcons: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).provideOverlayIcons,
   };
 });
 

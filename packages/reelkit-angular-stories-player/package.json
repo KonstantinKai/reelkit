@@ -51,8 +51,7 @@
   "peerDependencies": {
     "@reelkit/angular": "workspace:^",
     "@angular/common": ">=19.0.0",
-    "@angular/core": ">=19.0.0",
-    "lucide-angular": ">=0.460.0"
+    "@angular/core": ">=19.0.0"
   },
   "dependencies": {
     "@reelkit/stories-core": "workspace:^"

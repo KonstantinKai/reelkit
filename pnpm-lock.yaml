@@ -607,9 +607,6 @@ importers:
       '@reelkit/angular':
         specifier: workspace:^
         version: link:../reelkit-angular
-      lucide-angular:
-        specifier: '>=0.460.0'
-        version: 0.577.0(@angular/common@20.3.18(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))
 
   packages/reelkit-angular-reel-player:
     dependencies:
@@ -622,9 +619,6 @@ importers:
       '@reelkit/angular':
         specifier: workspace:^
         version: link:../reelkit-angular
-      lucide-angular:
-        specifier: '>=0.460.0'
-        version: 0.577.0(@angular/common@20.3.18(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))
 
   packages/reelkit-angular-stories-player:
     dependencies:
@@ -640,9 +634,6 @@ importers:
       '@reelkit/stories-core':
         specifier: workspace:^
         version: link:../reelkit-stories-core
-      lucide-angular:
-        specifier: '>=0.460.0'
-        version: 0.577.0(@angular/common@20.3.18(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.18(@angular/compiler@20.3.18)(rxjs@7.8.2)(zone.js@0.15.1))
 
   packages/reelkit-core: {}
 
@@ -668,9 +659,6 @@ importers:
       '@reelkit/react':
         specifier: workspace:^
         version: link:../reelkit-react
-      lucide-react:
-        specifier: '>=0.400.0'
-        version: 0.562.0(react@18.3.1)
       react:
         specifier: '>=18.0.0'
         version: 18.3.1
@@ -683,9 +671,6 @@ importers:
       '@reelkit/react':
         specifier: workspace:^
         version: link:../reelkit-react
-      lucide-react:
-        specifier: '>=0.400.0'
-        version: 0.562.0(react@18.3.1)
       react:
         specifier: '>=18.0.0'
         version: 18.3.1
@@ -701,9 +686,6 @@ importers:
       '@reelkit/stories-core':
         specifier: workspace:^
         version: link:../reelkit-stories-core
-      lucide-react:
-        specifier: '>=0.400.0'
-        version: 0.562.0(react@18.3.1)
       react:
         specifier: '>=18.0.0'
         version: 18.3.1
@@ -734,9 +716,6 @@ importers:
       '@reelkit/vue':
         specifier: workspace:^
         version: link:../reelkit-vue
-      lucide-vue-next:
-        specifier: '>=0.400.0'
-        version: 0.562.0(vue@3.5.33(typescript@5.9.3))
       vue:
         specifier: '>=3.0.0'
         version: 3.5.33(typescript@5.9.3)
@@ -746,9 +725,6 @@ importers:
       '@reelkit/vue':
         specifier: workspace:^
         version: link:../reelkit-vue
-      lucide-vue-next:
-        specifier: '>=0.400.0'
-        version: 0.562.0(vue@3.5.33(typescript@5.9.3))
       vue:
         specifier: '>=3.3.0'
         version: 3.5.33(typescript@5.9.3)
@@ -761,9 +737,6 @@ importers:
       '@reelkit/vue':
         specifier: workspace:^
         version: link:../reelkit-vue
-      lucide-vue-next:
-        specifier: '>=0.400.0'
-        version: 0.562.0(vue@3.5.33(typescript@5.9.3))
       vue:
         specifier: '>=3.3.0'
         version: 3.5.33(typescript@5.9.3)

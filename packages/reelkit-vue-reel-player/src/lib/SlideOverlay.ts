@@ -1,5 +1,5 @@
 import { defineComponent, h, type ExtractPropTypes, type PropType } from 'vue';
-import { Heart } from 'lucide-vue-next';
+import { iconProp, useReelPlayerIcon } from './icons';
 import './SlideOverlay.css';
 
 /**
@@ -32,6 +32,12 @@ const slideOverlayProps = {
 
   /** Like count. Formatted compactly (e.g. 1.2K, 3.5M). */
   likes: { type: Number, default: undefined },
+
+  /**
+   * Icon component drawn next to the like count instead of the default
+   * heart. Falls back to the overlay's `icons.like`, then to the default.
+   */
+  likeIcon: iconProp,
 };
 
 /** Public props interface for the {@link SlideOverlay} component. */
@@ -47,6 +53,7 @@ export const SlideOverlay = defineComponent({
   name: 'RkSlideOverlay',
   props: slideOverlayProps,
   setup(props) {
+    const icon = useReelPlayerIcon();
     return () => {
       if (!props.author && !props.description && props.likes == null) {
         return null;
@@ -84,7 +91,7 @@ export const SlideOverlay = defineComponent({
       if (props.likes != null) {
         children.push(
           h('div', { class: 'rk-reel-slide-overlay-likes' }, [
-            h(Heart, { size: 16 }),
+            icon('like', props.likeIcon),
             h('span', formatLikes(props.likes)),
           ]),
         );

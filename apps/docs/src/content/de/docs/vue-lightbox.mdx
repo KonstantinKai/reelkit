@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 Lightbox für Bilder- und Videogalerien im Vollbild für Vue 3, gebaut auf `@reelkit/vue-lightbox`.
 
@@ -117,14 +118,14 @@ Vergiss nicht, die Styles zu importieren:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Die Standard-Controls nutzen `lucide-vue-next` für die Icons. Wenn du lieber eine andere Icon-Bibliothek verwendest, liefere mit den Scoped Slots `#controls` und `#navigation` deine eigenen.
+  Die Standard-Icons liefert das Paket selbst mit. Über das Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst mit den Scoped Slots `#controls` und `#navigation` ganze Controls aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
 
 Importiere das Stylesheet und die Komponente `LightboxOverlay` und steuere Öffnen und Schließen mit `v-model:is-open`.
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## Scoped Slots [#scoped-slots]
 
@@ -232,12 +233,14 @@ Ein eigener Slot `#controls` erhält `isDownloading` und, nur wenn `show-downloa
 
 | Komponente | Props | Beschreibung |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | Schalter für die Diashow (Icon Play/Pause, `aria-pressed` während der Wiedergabe). Wird von den Standard-Controls mit `auto-advance` angezeigt. |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | Download-Button, deaktiviert solange `isDownloading`. Wird von den Standard-Controls mit `show-download` angezeigt. |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | Standard-Schließen-Button, den die Leiste der Controls rendert; setze ihn in deinen eigenen Slot `#controls`, um das eingebaute Aussehen zu behalten. |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | Schalter für die Diashow (Icon Play/Pause, `aria-pressed` während der Wiedergabe). Wird von den Standard-Controls mit `auto-advance` angezeigt. |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | Download-Button, deaktiviert solange `isDownloading`. Wird von den Standard-Controls mit `show-download` angezeigt. |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | Standard-Schließen-Button, den die Leiste der Controls rendert; setze ihn in deinen eigenen Slot `#controls`, um das eingebaute Aussehen zu behalten. |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | Standardzähler "3 / 10" als Chip; setze ihn in deinen eigenen Slot `#controls`, um das eingebaute Aussehen zu behalten. |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | Standard-Schalter für das Vollbild; sein Icon folgt `isFullscreen`. |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | Standard-Schalter für den Ton bei Video-Elementen; sein Icon folgt `isMuted`. |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | Standard-Schalter für das Vollbild; sein Icon folgt `isFullscreen`. |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | Standard-Schalter für den Ton bei Video-Elementen; sein Icon folgt `isMuted`. |
+
+Die Icon-Props nehmen eine Vue-Komponente und haben Vorrang vor den `icons` des Overlays; siehe [Icons](#icons).
 
 ### Teile für Slides und Navigation [#slide-parts]
 
@@ -245,7 +248,31 @@ Ein eigener Slot `#controls` erhält `isDownloading` und, nur wenn `show-downloa
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | Standard-Bild-Slide, den das Overlay rendert; setze ihn in deinen eigenen Slot `#slide`, um für Bild-Elemente das eingebaute Aussehen zu behalten. |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Standard-Video-Slide, der über das gemeinsame `<video>`-Element abspielt; `useVideoSlideRenderer` rendert ihn für dich. |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | Standardpfeile für zurück und weiter; setze sie in deinen eigenen Slot `#navigation`, um das eingebaute Aussehen zu behalten. |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | Standardpfeile für zurück und weiter; setze sie in deinen eigenen Slot `#navigation`, um das eingebaute Aussehen zu behalten. `icons` nimmt `prev` und `next`. |
+
+## Icons [#icons]
+
+Die Standard-Icons liefert das Paket als inline SVG mit, gezeichnet in `currentColor`, daher färbt `--rk-lightbox-btn-fg` sie ein. Übergib `icons`, um jedes davon per Name zu ersetzen. Jeder Wert ist eine Vue-Komponente, die ohne Props gerendert wird, die Größe gibst du ihr also selbst; ein Name, den du weglässt, behält den Standard.
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| Schlüssel | Wo es erscheint |
+| --- | --- |
+| `close` | Schließen-Button |
+| `prev` / `next` | Navigationspfeile |
+| `soundOn` / `soundOff` | Schalter für den Ton bei Video-Elementen, bei Ton an / stummgeschaltet |
+| `play` / `pause` | Schalter für die Diashow, angehalten / laufend |
+| `fullscreenEnter` / `fullscreenExit` | Schalter für das Vollbild, im Fenster / im Vollbild |
+| `download` | Download-Button |
+| `error` | Standard-Fehlerzustand eines Slides, der nicht geladen werden konnte |
+
+Welches Icon ein Bedienelement zeichnet, der erste Treffer gewinnt:
+
+1. Die eigene Icon-Prop des Bedienelements (`icon`, `soundOnIcon`, `enterIcon`, die `icons` von `LightboxNavigation` und so weiter).
+2. Der Eintrag in `icons` des Overlays. Controls, die du in den Slots `#controls` und `#navigation` renderst, erben ihn ebenfalls.
+3. Der Standard.
+
+Die Typen werden exportiert: `LightboxIcons` ist `Partial<Record<LightboxIconKey, Component>>`, und `LightboxIconKey` ist die Union der Namen oben. Die Lightboxen für React und Angular verwenden dieselben Namen.
 
 ## API-Referenz [#api-reference]
 
@@ -272,6 +299,7 @@ Ein eigener Slot `#controls` erhält `isDownloading` und, nur wenn `show-downloa
 | `autoAdvance` | `boolean` | false | Spielt die Galerie als Diashow ab. Siehe [Automatisches Weiterschalten](#auto-advance). |
 | `autoAdvanceInterval` | `number` | 5000 | Wie lange jedes Bild während einer Diashow stehen bleibt, in ms, gezählt ab dem Laden |
 | `showDownload` | `boolean` | false | Fügt einen Download-Button für das aktive Element hinzu. Siehe [Download](#download). |
+| `icons` | `LightboxIcons` | — | Icon-Komponenten, die die Standard-Icons per Name ersetzen; Controls in den Slots `#controls` und `#navigation` erben sie. Siehe [Icons](#icons). |
 | `ariaLabel` | `string` | 'Image gallery' | Zugängliches Label für den Dialogbereich |
 | `teleportTo` | `string \| HTMLElement` | 'body' | Selektor oder Element, wohin das Overlay teleportiert; nachgeschlagen, wenn das Overlay öffnet. Siehe [Schriften und themenbezogene Wurzeln](#fonts-and-themed-roots). |
 
@@ -279,7 +307,7 @@ Ein eigener Slot `#controls` erhält `isDownloading` und, nur wenn `show-downloa
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-Nimmt jedes Prop für Darstellung und Verhalten von oben außer `is-open` und ersetzt es durch einen `controller`. Es sendet `close`, `slide-change` und `api-ready`, aber kein `update:is-open`. `initial-index` wird hier ignoriert — die Position des Controllers wählt den Slide, also würde ein daneben übergebener Wert bei jedem Öffnen überschrieben.
+Nimmt jedes Prop für Darstellung und Verhalten von oben außer `is-open`, `icons` eingeschlossen, und ersetzt es durch einen `controller`. Es sendet `close`, `slide-change` und `api-ready`, aber kein `update:is-open`. `initial-index` wird hier ignoriert — die Position des Controllers wählt den Slide, also würde ein daneben übergebener Wert bei jedem Öffnen überschrieben.
 
 | Prop | Typ | Standard | Beschreibung |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ Mit dem Slot `#loading` ersetzt du den Standard-Spinner.
 
 ### Eigener Fehler-Slot [#custom-error-slot]
 
-Mit dem Slot `#error` ersetzt du das Standard-Symbol für ein defektes Bild.
+Mit dem Slot `#error` ersetzt du das Standard-Symbol für ein defektes Bild. Willst du nur das Icon ändern und den Text behalten, übergib stattdessen `icons.error`.
 
 <CodeBlock code={customErrorCode} language="vue" />
 

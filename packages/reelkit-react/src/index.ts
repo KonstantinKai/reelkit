@@ -200,6 +200,13 @@ export {
 
 export { SoundProvider, useSoundState } from './lib/SoundState';
 
+export { OverlayIcon, type OverlayIconProps } from './lib/OverlayIcon';
+export {
+  createOverlayIcons,
+  type OverlayIconDefaults,
+  type OverlayIconSet,
+} from './lib/createOverlayIcons';
+
 export { useBodyLock } from './lib/useBodyLock';
 export {
   OverlayPortal,

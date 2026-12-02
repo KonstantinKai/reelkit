@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-stories-player"><img src="https://img.shields.io/npm/v/@reelkit/vue-stories-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-8.0%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-8.2%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://vue-demo.reelkit.dev/stories-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/stories.gif" width="240" alt="An Instagram-style stories player on a phone: tapping a user's ring opens their stories, a tap moves to the next story, a swipe turns a cube to the next user, a double-tap likes the story with a heart, and closing returns to the rings." /></a>
 </p>
 
-Instagram-style stories player for Vue 3. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~8.0 kB gzip.
+Instagram-style stories player for Vue 3. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~8.2 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/stories-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/vue-stories-player @reelkit/vue lucide-vue-next
+npm install @reelkit/vue-stories-player @reelkit/vue
 ```
 
 Requires Vue 3.3 or later.
@@ -87,6 +87,7 @@ const openGroup = (index: number) => {
 - Sliding window progress bar for 50+ stories
 - Scoped slots for header, footer, slides and more
 - Desktop navigation arrows
+- Built-in icons, no icon library needed — replace any of them by name through `icons`
 - Optional Instagram-style desktop carousel of neighbouring groups
 - URL-driven overlay: a shareable link per story, back button closes
 
@@ -113,6 +114,31 @@ const openGroup = (index: number) => {
 | `chromePlacement`         | `'overlay' \| 'group'`         | `'overlay'`      | `'group'`: each group carries its own progress bar and header, turning with it like Instagram          |
 | `viewed`                  | `StoriesViewedStateController` | —                | From `createStoriesViewedStateController()`: resume, recording and muted card rings for watched groups |
 | `resumeStoryIndex`        | `(groupIndex) => number`       | —                | Where an unvisited group opens; wins over `viewed`                                                     |
+| `icons`                   | `StoriesIcons`                 | —                | Icon components that replace the defaults by name                                                      |
+
+### Icons
+
+The default icons ship with the package. Pass `icons` to replace any of them
+by name: `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`,
+`error`. Each value is a Vue component rendered without props, so size it
+yourself; a name left out keeps its default.
+
+```vue
+<script setup lang="ts">
+import type { StoriesIcons } from '@reelkit/vue-stories-player';
+import CloseIcon from './CloseIcon.vue';
+
+const icons: StoriesIcons = { close: CloseIcon };
+</script>
+
+<template>
+  <StoriesOverlay v-model:is-open="open" :groups="groups" :icons="icons" />
+</template>
+```
+
+A `StoryHeader` you render yourself takes its own `icons` (`close`, `soundOn`,
+`soundOff`, `play`, `pause`), which win over the overlay's; one inside the
+`#header` slot inherits the overlay's `icons`.
 
 ### Events
 
@@ -177,7 +203,7 @@ props exports its props type as `<Name>Props`.
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `StoriesRing`       | `author: AuthorInfo`, `totalStories`, `viewedCount` (required), `size` (default `68`), `gradientColors: string[]`, `viewedColor`                                                                                       | One avatar ring; emits `click`. Watched groups draw a muted ring       |
 | `CanvasProgressBar` | `totalStories`, `activeIndex: Signal<number>`, `progress: Signal<number>` (required), `gap` (default `2`), `barHeight` (default `2`), `minSegmentWidth` (default `8`), `bgColor`, `fillColor`, `live` (default `true`) | Segmented canvas progress bar with a sliding window for long groups    |
-| `StoryHeader`       | `author` and `onClose` (required), `createdAt: string \| Date`, `isPaused`, `isMuted`, `isVideo`, `isLoading`, `isError` (all default `false`), `visible` (default `true`), `onTogglePause`, `onToggleSound`           | Default header: avatar, name, relative time, pause, sound and close    |
+| `StoryHeader`       | `author` and `onClose` (required), `createdAt: string \| Date`, `isPaused`, `isMuted`, `isVideo`, `isLoading`, `isError` (all default `false`), `visible` (default `true`), `onTogglePause`, `onToggleSound`, `icons`  | Default header: avatar, name, relative time, pause, sound and close    |
 | `HeartAnimation`    | -                                                                                                                                                                                                                      | Double-tap heart; emits `complete` when the animation ends             |
 | `ImageStorySlide`   | `src` (required), `aspectRatio`, `onLoad`, `onError`                                                                                                                                                                   | Cover-fit image story                                                  |
 | `VideoStorySlide`   | `src`, `groupIndex`, `storyIndex`, `activeGroupIndex: Signal<number>`, `activeStoryIndex: Signal<number>` (required), `poster`, `onDurationReady`, `onPlaying`, `onWaiting`, `onEnded`, `onError`                      | Video story on the shared `<video>` element, playing only while active |
@@ -223,6 +249,16 @@ interface StoriesGroup<T extends StoryItem = StoryItem> {
 type MediaType = 'image' | 'video';
 type DesktopLayout = 'single' | 'carousel';
 type ChromePlacement = 'overlay' | 'group';
+type StoriesIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'soundOn'
+  | 'soundOff'
+  | 'play'
+  | 'pause'
+  | 'error';
+type StoriesIcons = Partial<Record<StoriesIconKey, Component>>;
 ```
 
 The slot-scope types are listed under [Scoped Slots](#scoped-slots). Also

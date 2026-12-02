@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 `@reelkit/angular-lightbox` で作られた、Angular 用のフルスクリーンの画像と動画のギャラリーです。
 
@@ -116,7 +117,7 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコンに `lucide-angular` を使います。別のアイコンライブラリを使いたい場合は、`rkLightboxControls` と `rkLightboxNavigation` のテンプレートスロットで独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` 入力で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`rkLightboxControls` と `rkLightboxNavigation` のテンプレートスロットでコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -232,6 +233,24 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | ダウンロードボタン。`downloading` のあいだは無効になります。`showDownload` のときにデフォルトのコントロールが表示します。 |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | 動画の要素向けのミュート切り替え。動画スライドではデフォルトのコントロールが表示します。残すには、独自の `rkLightboxControls` テンプレートに置きます。 |
 
+## アイコン [#icons]
+
+`icons` を渡すと、デフォルトのアイコンを名前を指定して差し替えられます。各値は `ng-template` の参照です。指定しなかった名前はデフォルトのままです。
+
+<CodeBlock code={icons} language="typescript" />
+
+キー（`LightboxIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`fullscreenEnter`、`fullscreenExit`、`download`、`error`。マップの型は `LightboxIcons` で、これらのキーから `TemplateRef<void>` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：ボタン自身のアイコン入力、次に最も近いオーバーレイの `icons` のエントリ、最後にデフォルト。`rkLightboxControls` や `rkLightboxNavigation` のテンプレートに置いたコントロールのコンポーネントもオーバーレイの `icons` を引き継ぐので、独自のバーでもアイコンを渡し直す必要はありません。テンプレートはコンテキストもサイズ指定もなしでそのまま描画されるので、アイコンのサイズはテンプレートの中で指定してください。
+
+| コンポーネント | アイコンの入力 | 上書きするオーバーレイのキー |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## RkLightboxUrlOverlayComponent の入力 [#rklightboxurloverlaycomponent-inputs]
 
 `rk-lightbox-overlay` の入力をすべて受け取りますが、`isOpen` の代わりにコントローラーを使います。出力は同じ `closed` と `slideChange` です。閉じるのは URL が行うので、`closed` は仕組みではなく通知です。
@@ -262,6 +281,7 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 | `autoAdvanceInterval` | `number` | 5000 | スライドショーで各画像を表示しておく長さ（ms）。読み込みが終わった時点から数えます |
 | `showDownload` | `boolean` | false | アクティブなアイテムのダウンロードボタンを加えます。[ダウンロード](#download)を参照してください。 |
 | `ariaLabel` | `string` | 'Image gallery' | ダイアログ領域のアクセシブルなラベル |
+| `icons` | `LightboxIcons` | — | デフォルトのアイコンを名前で置き換えるテンプレート。[アイコン](#icons)を参照してください。 |
 
 上のスライダーの入力（`transitionDuration`、`swipeDistanceFactor`、`loop`、`enableNavKeys`、`enableWheel`、`wheelDebounceMs`）の型は `ReelProxyProps` です。それらを Lightbox に転送するラッパーコンポーネントの型付けに使います。
 

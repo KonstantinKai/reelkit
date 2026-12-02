@@ -28,6 +28,7 @@ import types from '../../snippets/angular-stories-player/types.ts?raw';
 import slotContexts from '../../snippets/angular-stories-player/slot-contexts.ts?raw';
 import customStoryTypes from '../../snippets/angular-stories-player/custom-story-types.ts?raw';
 import theming from '../../snippets/angular-stories-player/theming.css?raw';
+import icons from '../../snippets/angular-stories-player/icons.ts?raw';
 
 面向 Angular 的 Instagram 风格 Stories 播放浮层，使用 `@reelkit/angular-stories-player`。它与 React、Vue 播放器共用 `@reelkit/stories-core` 引擎，因此行为、CSS 类名和主题令牌完全一致。
 
@@ -117,7 +118,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认的头部和导航箭头使用 `lucide-angular` 提供图标。如果你更喜欢别的图标库，可以通过 `rkStoriesHeader` 和 `rkStoriesNavigation` 模板插槽替换它们。
+  默认图标随包一起提供。可以通过 `icons` 输入按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `rkStoriesHeader` 和 `rkStoriesNavigation` 模板插槽替换整个头部或箭头。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -258,6 +259,16 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 
 <CodeBlock code={groupPreviewSlot} language="typescript" />
 
+## 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标。每个值都是一个 `ng-template` 引用；未列出的名称保留默认图标。
+
+<CodeBlock code={icons} language="typescript" />
+
+键名（`StoriesIconKey`）：`close`、`prev`、`next`（桌面端箭头）、`soundOn`、`soundOff`、`play`、`pause`（头部按钮）、`error`（"Content unavailable" 面板）。该映射的类型是 `StoriesIcons`，即以这些键映射到 `TemplateRef<void>` 的部分记录。
+
+图标按以下顺序选取：头部自身的 `[icons]` 输入，然后是最近一层播放器的 `icons` 条目，最后是默认图标。`rk-story-header` 的 `[icons]` 只接受它所绘制的那部分键名 —— `close`、`soundOn`、`soundOff`、`play`、`pause`；放在 `rkStoriesHeader` 模板中的 `rk-story-header` 同样会读取播放器的 `icons`，因此自定义头部无需再次传入也能沿用你的图标。模板按原样渲染，不带上下文也不设尺寸，所以请在模板内设置图标尺寸。
+
 ## 转场 [#transitions]
 
 `groupTransition` 控制切换作者时的 3D 效果。转场函数从 `@reelkit/angular` 导入：
@@ -309,7 +320,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | `RkImageStorySlideComponent` | 使用 `object-fit: cover` 的整屏图片幻灯片，通过 output 上报加载与错误。 |
 | `RkStoriesRingComponent` | 带渐变圆环的圆形头像。两种状态：还有未看内容时旋转，全部看完后变为平直。发出 `(clicked)`。 |
 | `RkStoriesRingListComponent` | 带作者名的横向圆环列表，每个分组一个。发出 `(selected)` 并带上分组索引。 |
-| `RkStoryHeaderComponent` | 默认头部：头像、名称、认证标识、相对时间、暂停、声音、关闭以及加载指示。暂停和声音按钮只有设置了 `[showPauseButton]` 和 `[showSoundButton]` 才会出现，播放器为自己的头部就是这样设置的。 |
+| `RkStoryHeaderComponent` | 默认头部：头像、名称、认证标识、相对时间、暂停、声音、关闭以及加载指示。暂停和声音按钮只有设置了 `[showPauseButton]` 和 `[showSoundButton]` 才会出现，播放器为自己的头部就是这样设置的。`[icons]` 用于替换它的 `close`、`soundOn`、`soundOff`、`play` 和 `pause` 图标；见[图标](#icons)。 |
 | `RkVideoStorySlideComponent` | 基于唯一共享 `<video>` 元素的视频幻灯片，用于在 iOS 上保持声音连续。处理自动播放、封面帧与时长上报。 |
 
 `RkStoriesCarouselComponent` 也随 `CarouselSlide` 类型一起导出，但它绘制所依赖的值都归浮层所有——想改卡片样式，请使用 `rkStoriesGroupPreview` 插槽，而不是自己挂载轮播。
@@ -347,6 +358,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | 要展示的 Story 分组。播放器打开期间新增的分组或 Story 会被接纳，且不会丢失观众当前的位置。 |
 | `groupTransition` | `TransitionTransformFn` | `cubeTransition` | 作者之间的转场。桌面轮播显示时会被忽略，改为滑动。 |
 | `hideUIOnPause` | `boolean` | `true` | 长按暂停期间隐藏进度条和头部 |
+| `icons` | `StoriesIcons` | — | 按名称替换默认图标的模板。见[图标](#icons)。 |
 | `initialGroupIndex` | `number` | `0` | 播放器打开时所在分组的索引（从 0 开始） |
 | `initialStoryIndex` | `number` | 续播位置，否则 `0` | 播放器打开时所在 Story 的索引（从 0 开始）。显式指定会覆盖任何记住的位置；不指定时，首个分组与其他分组一样按续播位置打开。 |
 | `innerTransitionDuration` | `number` | `200` | 同一位作者的 Story 之间淡入淡出的时长，单位毫秒 |

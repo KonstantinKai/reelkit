@@ -17,7 +17,7 @@ Nested navigation (tap stories, swipe groups), video stories with sound toggle, 
 ## Installation
 
 ```bash
-npm install @reelkit/vue-stories-player @reelkit/vue lucide-vue-next
+npm install @reelkit/vue-stories-player @reelkit/vue
 ```
 
 ```ts
@@ -25,7 +25,7 @@ import { StoriesOverlay } from '@reelkit/vue-stories-player';
 import '@reelkit/vue-stories-player/styles.css';
 ```
 
-Default header + nav arrows use `lucide-vue-next` icons; swap icon library through `#header` / `#navigation` slots.
+Default icons ship with the package; replace any by name via `icons` (see Icons), or whole header + arrows via `#header` / `#navigation` slots.
 
 Requires Vue ≥3.3 (peer `vue >=3.3.0`): overlays are generic setup-function components; older runtime drops their props + events.
 
@@ -199,6 +199,7 @@ Config type `StoriesViewedStateControllerConfig`; controller type `StoriesViewed
 | `default-image-duration`    | `number`                                   | `5000`                                                                                   |
 | `tap-zone-split`            | `number`                                   | `0.3`                                                                                    |
 | `hide-ui-on-pause`          | `boolean`                                  | `true`                                                                                   |
+| `icons`                     | `StoriesIcons`                             | — replaces default icons by name; `StoryHeader` in `#header` inherits (see Icons)        |
 | `enable-keyboard`           | `boolean`                                  | `true`                                                                                   |
 | `min-segment-width`         | `number`                                   | `8`                                                                                      |
 
@@ -208,7 +209,7 @@ Groups may grow while open — replaced array or push into same array both picke
 
 ### StoriesUrlOverlay Props
 
-Every `StoriesOverlay` prop minus `is-open` / `initial-group-index` / `initial-story-index`, plus `controller` (`UrlStateController<TwoAxisPosition>` from `useOverlayUrlState` spread with `urlIndexTwoAxisKey`). Props type exported `StoriesUrlOverlayProps<T>`.
+Every `StoriesOverlay` prop (`icons` included) minus `is-open` / `initial-group-index` / `initial-story-index`, plus `controller` (`UrlStateController<TwoAxisPosition>` from `useOverlayUrlState` spread with `urlIndexTwoAxisKey`). Props type exported `StoriesUrlOverlayProps<T>`.
 
 ### Events
 
@@ -282,6 +283,71 @@ Preloader caching: built-in `ImageStorySlide` + `VideoStorySlide` preload next s
 </template>
 ```
 
+## Icons
+
+Defaults = inline SVG in `currentColor` (colour via header / nav / error tokens), shipped with the package. `icons` replaces any by name. Value = Vue component rendered without props → size it yourself; omitted names keep default.
+
+```vue
+<script setup lang="ts">
+import { h } from 'vue';
+import { ArrowLeft, ArrowRight, Pause, Play, X } from 'lucide-vue-next';
+import {
+  StoriesOverlay,
+  StoryHeader,
+  type StoriesIcons,
+} from '@reelkit/vue-stories-player';
+
+const icons: StoriesIcons = {
+  prev: () => h(ArrowLeft, { size: 28 }),
+  next: () => h(ArrowRight, { size: 28 }),
+  play: () => h(Play, { size: 20 }),
+  pause: () => h(Pause, { size: 20 }),
+};
+const BoldClose = () => h(X, { size: 24, strokeWidth: 3 });
+</script>
+
+<template>
+  <StoriesOverlay v-model:is-open="open" :groups="groups" :icons="icons">
+    <template
+      #header="{
+        author,
+        story,
+        isPaused,
+        isMuted,
+        isVideo,
+        onTogglePause,
+        onToggleSound,
+        onClose,
+      }"
+    >
+      <StoryHeader
+        :author="author"
+        :created-at="story.createdAt"
+        :is-paused="isPaused"
+        :is-muted="isMuted"
+        :is-video="isVideo"
+        :icons="{ close: BoldClose }"
+        :on-toggle-pause="onTogglePause"
+        :on-toggle-sound="onToggleSound"
+        :on-close="onClose"
+      />
+    </template>
+  </StoriesOverlay>
+</template>
+```
+
+| Key                    | Where                                         |
+| ---------------------- | --------------------------------------------- |
+| `close`                | Header close button                           |
+| `prev` / `next`        | Desktop nav arrows                            |
+| `soundOn` / `soundOff` | Header sound toggle (video), sound on / muted |
+| `play` / `pause`       | Header pause toggle, paused / playing         |
+| `error`                | Default "Content unavailable" panel           |
+
+Precedence: `StoryHeader` own `icons` > overlay `icons` entry (inherited by `StoryHeader` in `#header` slot) > default.
+
+Types: `StoriesIcons = Partial<Record<StoriesIconKey, Component>>`; `StoriesIconKey` = union of keys above. Same names in React + Angular stories players.
+
 ## Transitions
 
 `group-transition` — `cubeTransition` (default), `flipTransition`, `fadeTransition`, `zoomTransition`, `slideTransition` from `@reelkit/vue`. Ignored while carousel showing (slides instead).
@@ -312,15 +378,15 @@ Left `tap-zone-split` (default 0.3) of width → previous story; rest → next. 
 
 ## Sub-Components
 
-| Component           | Notes                                                                                                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `StoriesRing`       | avatar + gradient ring; emits `click`. Props type `StoriesRingProps`                                                                                                                      |
-| `StoriesRingList`   | row of rings + names; emits `select(groupIndex)`. Props type `StoriesRingListProps`                                                                                                       |
-| `StoryHeader`       | default header (avatar, name, verified, time, sound, pause, close, spinner). Props type `StoryHeaderProps`                                                                                |
-| `CanvasProgressBar` | canvas segmented bar, drawn from signals, sliding window for many stories. `:live="false"`: draws only on signal change or resize, no animation loop. Props type `CanvasProgressBarProps` |
-| `ImageStorySlide`   | full-bleed image, `object-fit: cover`. Props type `ImageStorySlideProps`                                                                                                                  |
-| `VideoStorySlide`   | shared `<video>`, iOS sound continuity, poster frames. Props type `VideoStorySlideProps`                                                                                                  |
-| `HeartAnimation`    | double-tap heart; emits `complete`                                                                                                                                                        |
+| Component           | Notes                                                                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StoriesRing`       | avatar + gradient ring; emits `click`. Props type `StoriesRingProps`                                                                                                                                 |
+| `StoriesRingList`   | row of rings + names; emits `select(groupIndex)`. Props type `StoriesRingListProps`                                                                                                                  |
+| `StoryHeader`       | default header (avatar, name, verified, time, sound, pause, close, spinner). `icons` prop (`close`, `soundOn`, `soundOff`, `play`, `pause`) wins over overlay `icons`. Props type `StoryHeaderProps` |
+| `CanvasProgressBar` | canvas segmented bar, drawn from signals, sliding window for many stories. `:live="false"`: draws only on signal change or resize, no animation loop. Props type `CanvasProgressBarProps`            |
+| `ImageStorySlide`   | full-bleed image, `object-fit: cover`. Props type `ImageStorySlideProps`                                                                                                                             |
+| `VideoStorySlide`   | shared `<video>`, iOS sound continuity, poster frames. Props type `VideoStorySlideProps`                                                                                                             |
+| `HeartAnimation`    | double-tap heart; emits `complete`                                                                                                                                                                   |
 
 ## Re-exports
 
@@ -328,7 +394,7 @@ From `@reelkit/vue`: `Observe`, `SoundProvider`, `useSoundState`, `useOverlayUrl
 
 From `@reelkit/stories-core`: `createStoriesViewedStateController`, `StoriesViewedStateController`, `StoriesViewedStateControllerConfig`, `StoryItem`, `AuthorInfo`, `StoriesGroup`, `MediaType`.
 
-Own types: `StoriesOverlayProps`, `StoriesUrlOverlayProps`, `StoriesRingProps`, `StoriesRingListProps`, `StoryHeaderProps`, `CanvasProgressBarProps`, `ImageStorySlideProps`, `VideoStorySlideProps`, `DesktopLayout`, `StoriesApi`, and the eight `*SlotScope` types.
+Own types: `StoriesOverlayProps`, `StoriesUrlOverlayProps`, `StoriesRingProps`, `StoriesRingListProps`, `StoryHeaderProps`, `CanvasProgressBarProps`, `ImageStorySlideProps`, `VideoStorySlideProps`, `DesktopLayout`, `StoriesApi`, `StoriesIcons`, `StoriesIconKey`, and the eight `*SlotScope` types.
 
 Consumer never needs a direct `@reelkit/core` import.
 

@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/vue-lightbox?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.0%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.3%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-93%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://vue-demo.reelkit.dev/image-preview?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/lightbox.gif" width="240" alt="An image lightbox on a phone: tapping a gallery thumbnail opens it full screen, two sideways swipes page to the third photo, and a swipe up closes it back to the gallery." /></a>
 </p>
 
-Full-screen image and video gallery lightbox for Vue 3. Horizontal swipe navigation, fullscreen toggle, opt-in video support, and four built-in transitions. ~5.0 kB gzip.
+Full-screen image and video gallery lightbox for Vue 3. Horizontal swipe navigation, fullscreen toggle, opt-in video support, and four built-in transitions. ~5.3 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/image-preview?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/vue-lightbox @reelkit/vue lucide-vue-next
+npm install @reelkit/vue-lightbox @reelkit/vue
 ```
 
 ## Quick Start
@@ -57,6 +57,7 @@ const items: LightboxItem[] = [
 - Opt-in slideshow — `auto-advance` plays the gallery on its own, with a `PlayPauseButton` and `play()` / `pause()` on the api
 - Opt-in download — `show-download` adds a `DownloadButton` that saves the active item, from `downloadUrl` when the preview is a resized copy
 - Desktop prev/next arrows with boundary hiding
+- Built-in icons, no icon library needed — replace any of them by name through `icons`
 - Dialog a11y: `role="dialog"`, `aria-modal`, focus trap + return
 - Themeable via `--rk-lightbox-*` CSS custom properties
 - Shareable URLs — `LightboxUrlOverlay` opens itself from the address bar
@@ -99,6 +100,32 @@ they do something.
 | `autoAdvance`           | `boolean`               | `false`           | Play the gallery as a slideshow                                  |
 | `autoAdvanceInterval`   | `number`                | `5000`            | Image time in a slideshow (ms), from load                        |
 | `showDownload`          | `boolean`               | `false`           | Add a download button                                            |
+| `icons`                 | `LightboxIcons`         | —                 | Icon components that replace the defaults by name                |
+
+## Icons
+
+The default icons ship with the package. Pass `icons` to replace any of them
+by name: `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`,
+`fullscreenEnter`, `fullscreenExit`, `download`, `error`. Each value is a Vue
+component rendered without props, so size it yourself; a name left out keeps
+its default.
+
+```vue
+<script setup lang="ts">
+import type { LightboxIcons } from '@reelkit/vue-lightbox';
+import CloseIcon from './CloseIcon.vue';
+
+const icons: LightboxIcons = { close: CloseIcon };
+</script>
+
+<template>
+  <LightboxOverlay v-model:is-open="open" :items="items" :icons="icons" />
+</template>
+```
+
+A control's own icon prop (`icon`, `soundOnIcon`, `enterIcon`, and so on) wins
+over the overlay's `icons`, which wins over the default. Controls you render in
+the `#controls` and `#navigation` slots inherit the overlay's `icons`.
 
 ## Events
 
@@ -233,13 +260,13 @@ props type as `<Name>Props`.
 
 | Component            | Props                                                                                                                                                     | Description                                                                                |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `CloseButton`        | `onPress: () => void` (required), `className` (default `'rk-lightbox-close'`)                                                                             | Close button                                                                               |
+| `CloseButton`        | `onPress: () => void` (required), `className` (default `'rk-lightbox-close'`), `icon`                                                                     | Close button                                                                               |
 | `Counter`            | `currentIndex`, `count` (required), `className` (default `'rk-lightbox-counter'`)                                                                         | "3 / 12" counter chip                                                                      |
-| `FullscreenButton`   | `isFullscreen`, `onPress` (required), `className` (default `'rk-lightbox-btn'`)                                                                           | Fullscreen toggle                                                                          |
-| `SoundButton`        | `isMuted`, `onPress` (required), `className` (default `'rk-lightbox-btn'`)                                                                                | Mute toggle                                                                                |
-| `PlayPauseButton`    | `isPlaying`, `onPress` (required), `className` (default `'rk-lightbox-btn rk-lightbox-play-pause'`)                                                       | Slideshow play and pause                                                                   |
-| `DownloadButton`     | `isDownloading`, `onPress` (required), `className` (default `'rk-lightbox-btn rk-lightbox-download'`)                                                     | Download the active item                                                                   |
-| `LightboxNavigation` | `activeIndex`, `count`, `onPrev`, `onNext` (required), `loop` (default `false`)                                                                           | Prev and next arrows, hidden at the edges unless `loop`                                    |
+| `FullscreenButton`   | `isFullscreen`, `onPress` (required), `className` (default `'rk-lightbox-btn'`), `enterIcon`, `exitIcon`                                                  | Fullscreen toggle                                                                          |
+| `SoundButton`        | `isMuted`, `onPress` (required), `className` (default `'rk-lightbox-btn'`), `soundOnIcon`, `soundOffIcon`                                                 | Mute toggle                                                                                |
+| `PlayPauseButton`    | `isPlaying`, `onPress` (required), `className` (default `'rk-lightbox-btn rk-lightbox-play-pause'`), `playIcon`, `pauseIcon`                              | Slideshow play and pause                                                                   |
+| `DownloadButton`     | `isDownloading`, `onPress` (required), `className` (default `'rk-lightbox-btn rk-lightbox-download'`), `icon`                                             | Download the active item                                                                   |
+| `LightboxNavigation` | `activeIndex`, `count`, `onPrev`, `onNext` (required), `loop` (default `false`), `icons` (`prev`, `next`)                                                 | Prev and next arrows, hidden at the edges unless `loop`                                    |
 | `ImageSlide`         | `src`, `alt`, `isActive`, `onReady`, `onLoadError` (all required)                                                                                         | Image slide; neighbours load lazily                                                        |
 | `LightboxVideoSlide` | `src`, `isActive`, `size: [number, number]`, `slideKey` (required), `poster`, `loop` (default `true`), `onPlaying`, `onWaiting`, `onLoadError`, `onEnded` | Video slide on a shared `<video>` element; usually reached through `useVideoSlideRenderer` |
 
@@ -258,6 +285,8 @@ here. Pass one as `transition-fn`.
 | `LightboxOverlayProps`        | Props of `LightboxOverlay`                                                         |
 | `LightboxUrlOverlayProps`     | Props of `LightboxUrlOverlay`                                                      |
 | `UseVideoSlideRendererResult` | Return type of `useVideoSlideRenderer`                                             |
+| `LightboxIcons`               | Value of `icons`: `Partial<Record<LightboxIconKey, Component>>`                    |
+| `LightboxIconKey`             | Names of the lightbox icons, listed under [Icons](#icons)                          |
 
 The slot-scope types are listed under [Scoped Slots](#scoped-slots).
 `UrlAdapter`, `UrlCodec` and `UrlLocator` are re-exported from `@reelkit/vue`.

@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 `@reelkit/react-stories-player` を使った、React 用の Instagram 風のストーリーのオーバーレイです。
 
@@ -138,7 +140,7 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのヘッダーはアイコンに `lucide-react` を使います。別のアイコンライブラリを使いたい場合は、`renderHeader` と `renderNavigation` で独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` prop で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`renderHeader` と `renderNavigation` でコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -254,6 +256,7 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | 命令的な StoriesApi にアクセスするための ref |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | デスクトップでのレイアウト。'carousel' ではアクティブなストーリーの横に隣のグループをプレビューカードで表示し、グループ間をスライドで切り替えます。スマートフォンでは常にストーリーだけを表示します。型は `DesktopLayout` として公開されています。 |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | 進捗バーとヘッダーを置く場所。'overlay' はプレーヤーの上に 1 つ描き、'group' はグループのスライドごとに 1 つ描くので、両方がグループと一緒に回転します。型は `ChromePlacement` として公開されています。 |
+| `icons` | `StoriesIcons` | - | デフォルトを名前で置き換えるアイコン。それぞれそのまま描画されるので、サイズは自分で指定してください。[アイコン](#icons)を参照してください。 |
 | `viewed` | `StoriesViewedStateController` | - | 閲覧者が見たもの（createStoriesViewedStateController() から）。グループは最初の未読ストーリーから再開し、表示したストーリーはすべて記録され、カルーセルのカードは見終えたグループのリングを控えめにします。同じコントローラーを StoriesRingList にも渡してください。 |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | 独自のヘッダーレンダラー。作者、ストーリー、一時停止とミュートの状態を受け取ります。`chromePlacement="group"` ではヘッダーがスワイプ領域の中に入ります。[グループごとの進捗バーとヘッダー](/docs/stories-player#chrome-placement)を参照してください。 |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | 独自のフッターレンダラー。作者とストーリーの情報を受け取ります。 |
@@ -361,6 +364,16 @@ UI 要素はすべてレンダープロップで置き換えられます。そ�
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## アイコン [#icons]
+
+`icons` を渡すと、デフォルトのアイコンを名前を指定して差し替えられます。指定しなかった名前はデフォルトのままです。各値はそのまま描画されるので、アイコンのサイズは自分で指定してください。
+
+<CodeBlock code={icons} language="tsx" />
+
+キー（`StoriesIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`error`。マップの型は `StoriesIcons` で、これらのキーから `ReactNode` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：コンポーネント自身のアイコン prop、次に最も近いオーバーレイの `icons` のエントリ、最後にデフォルト。`renderHeader` の中で描画した `StoryHeader` もオーバーレイの `icons` を引き継ぐので、独自のヘッダーでもアイコンを渡し直す必要はありません。`StoryHeader` は、`close`、`soundOn`、`soundOff`、`play`、`pause` のエントリを持つ独自の `icons` prop を受け取ります。
+
 ## StoriesApi [#storiesapi]
 
 命令的に制御するには `apiRef` プロップを使います：
@@ -407,7 +420,7 @@ UI 要素はすべてレンダープロップで置き換えられます。そ�
 
 ### StoryHeader [#storyheader]
 
-作者のアバター、名前、認証バッジ、相対的な時刻、一時停止と再生の切り替え、ミュートの切り替え、読み込みスピナー、閉じるボタンを持つデフォルトのヘッダーです。`renderHeader` を指定しない場合に自動で使われます。
+作者のアバター、名前、認証バッジ、相対的な時刻、一時停止と再生の切り替え、ミュートの切り替え、読み込みスピナー、閉じるボタンを持つデフォルトのヘッダーです。`renderHeader` を指定しない場合に自動で使われます。`icons` prop は `close`、`soundOn`、`soundOff`、`play`、`pause` のエントリを受け取ります。それぞれオーバーレイの `icons` より優先され、指定しなかった名前はオーバーレイのもの、次にデフォルトにフォールバックします。
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Instagram 風のグラデーションのリングが付いた円形のアバタ�
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+`icons` のマップと、そのキーの型 `StoriesIconKey` です。[アイコン](#icons)を参照してください。
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## カスタム Story 型 [#custom-story-types]
 

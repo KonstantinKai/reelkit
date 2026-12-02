@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ core signals को React रेंडरिंग से जोड़ता ह
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`। `() => ref.current` जैसा फ़ंक्शन ref लगते ही पढ़ा जाता है। डॉक्यूमेंट से बाहर का एलिमेंट कंसोल चेतावनी के साथ `document.body` पर आ जाता है |
 | `children` | `ReactNode` | ज़रूरी | overlay |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` डिफ़ॉल्ट overlay आइकन में से एक को `currentColor` से रंगे inline `<svg>` के रूप में बनाता है, वही जो lightbox और प्लेयर अपने बटनों पर इस्तेमाल करते हैं। उनके जैसा लुक पाने के लिए इसे कस्टम स्लाइड या कंट्रोल में इस्तेमाल करें। आइकन सिर्फ़ सजावटी है (`aria-hidden`), इसलिए आसपास के बटन को उसका अपना `aria-label` दें। `OverlayIconProps` इसके props का टाइप है।
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Prop | टाइप | डिफ़ॉल्ट | विवरण |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | ज़रूरी | 24 x 24 view box पर बनने वाला path data: पैकेज के re-export किए `kIcon*` glyphs में से एक (`kIconX`, `kIconChevronUp`, …), या `d` strings की आपकी अपनी सूची |
+| `size` | `number` | ज़रूरी | चौड़ाई और ऊँचाई, pixels में |
+| `strokeWidth` | `number` | `2` | 24 x 24 view box पर stroke width |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` किसी overlay के आइकन overrides बनाता है: lightbox और प्लेयर इसी पर बने हैं, और कस्टम overlay को भी इसी से वही `icons` prop मिलता है। `defaults` (`OverlayIconDefaults<K>`) हर आइकन नाम को उन `OverlayIcon` props से जोड़ता है जो तब बनते हैं जब कोई override न हो। यह एक `OverlayIconSet<K>` लौटाता है: overlay के `icons` को `IconsContext` में रखें, और उसके बटनों में `Icon` render करें। `Icon` दिया गया हो तो अपना `icon` बनाता है, नहीं तो `name` के लिए सबसे नज़दीकी overlay की entry, नहीं तो डिफ़ॉल्ट; overrides जैसे दिए गए वैसे ही render होते हैं, इसलिए उनका साइज़ देने वाले पर निर्भर है। इसे module level पर एक बार कॉल करें, किसी component के अंदर नहीं।
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| सदस्य | टाइप | विवरण |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | overlay जो कुछ render करता है उसके चारों ओर इसके ज़रिए overlay के `icons` दें |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | एक आइकन बनाता है: `icon`, नहीं तो `name` के लिए overlay की entry, नहीं तो डिफ़ॉल्ट |
+
 ## Hooks [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ React Router पर आधारित `UrlAdapter`। routing वाले ऐ�
 ### वीडियो प्लेबैक [#video-playback]
 
 अपनी video slide के लिए `playVideo(video)` `@reelkit/react` से re-export होता है। पुराने Safari और jsdom में `play()` कुछ नहीं लौटाता, इसलिए वहाँ `video.play().catch(...)` error फेंकता है; `playVideo` हमेशा एक promise लौटाता है और तुरंत फेंकी गई error को reject में बदल देता है, ताकि `.catch` हर जगह सुरक्षित रहे। core API में [वीडियो यूटिलिटी](/docs/core/api#video-utilities) देखें।
+
+### Overlay आइकन [#overlay-icons]
+
+`kIcon*` glyphs (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`) [`OverlayIcon`](#overlayicon) के लिए `@reelkit/react` से re-export होते हैं। core API में [Overlay आइकन](/docs/core/api#overlay-icons) देखें।

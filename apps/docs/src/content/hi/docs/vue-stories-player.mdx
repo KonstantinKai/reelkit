@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 `@reelkit/vue-stories-player` पर बना, Vue 3 के लिए Instagram जैसा Stories Player ओवरले। यह React वाले प्लेयर का ही `@reelkit/stories-core` इंजन इस्तेमाल करता है, इसलिए व्यवहार, CSS क्लास और थीमिंग टोकन एक जैसे हैं।
 
@@ -119,7 +120,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट हेडर और नेविगेशन तीर `lucide-vue-next` के आइकन इस्तेमाल करते हैं। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो `#header` और `#navigation` स्कोप्ड स्लॉट से उन्हें बदल दें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` प्रॉप के ज़रिए बदलें ([आइकन](#icons) देखें), या `#header` और `#navigation` स्कोप्ड स्लॉट से पूरा हेडर और तीर बदल दें।
 </Callout>
 
 <Callout type="info" title="Vue 3.3 या नया">
@@ -219,6 +220,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | दिखाने के लिए स्टोरी समूह। प्लेयर खुले रहते हुए जोड़े गए समूह या स्टोरीज़ पकड़ लिए जाते हैं — चाहे सूची बदली जाए या उसी सूची में जोड़ा जाए। |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | बाहरी (समूह) स्लाइडर का ट्रांज़िशन। डेस्कटॉप कैरोसेल दिखते समय इसे अनदेखा किया जाता है, तब सरकना होता है। |
 | `hide-ui-on-pause` | `boolean` | `true` | देर तक दबाकर रोकने के दौरान प्रोग्रेस बार और हेडर छिपाता है |
+| `icons` | `StoriesIcons` | — | डिफ़ॉल्ट की जगह नाम से लगने वाले आइकन कंपोनेंट; `#header` स्लॉट में रखा `StoryHeader` इन्हें इनहेरिट करता है। [आइकन](#icons) देखें। |
 | `initial-group-index` | `number` | `0` | शुरू में दिखने वाले समूह का क्रमांक, शून्य से |
 | `initial-story-index` | `number` | रिज़्यूम, वरना `0` | शुरू में दिखने वाली स्टोरी का क्रमांक, शून्य से। सीधे बताया गया मान याद रखी गई जगह पर भारी पड़ता है; न दें तो यह समूह भी बाक़ी सबकी तरह वहीं से शुरू होगा जहाँ छोड़ा था। |
 | `inner-transition-duration` | `number` | `200` | स्टोरीज़ के बीच फ़ेड की अवधि, मिलीसेकंड में |
@@ -232,7 +234,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-ऊपर के सभी प्रॉप्स लेता है, सिवाय खुलने की स्थिति वाली तिकड़ी — `is-open`, `initial-group-index`, `initial-story-index` — जो कंट्रोलर से आती है।
+ऊपर के सभी प्रॉप्स लेता है, `icons` समेत, सिवाय खुलने की स्थिति वाली तिकड़ी — `is-open`, `initial-group-index`, `initial-story-index` — जो कंट्रोलर से आती है।
 
 | Prop | टाइप | डिफ़ॉल्ट | विवरण |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## आइकन [#icons]
+
+डिफ़ॉल्ट आइकन पैकेज के साथ `currentColor` में बने inline SVG के रूप में आते हैं, इसलिए हेडर, नेविगेशन और error के रंग वाले tokens उन्हें रंग देते हैं। इनमें से किसी को भी नाम से बदलने के लिए `icons` पास करें। हर मान एक Vue कंपोनेंट है जो बिना प्रॉप्स के रेंडर होता है, इसलिए उसका आकार ख़ुद तय करें; जो नाम आप छोड़ देते हैं, वह डिफ़ॉल्ट रखता है।
+
+<CodeBlock code={icons} language="vue" />
+
+| Key | कहाँ दिखता है |
+| --- | --- |
+| `close` | हेडर का बंद करने का बटन |
+| `prev` / `next` | डेस्कटॉप पर नेविगेशन तीर |
+| `soundOn` / `soundOff` | वीडियो स्टोरी पर हेडर का साउंड टॉगल, आवाज़ चलते समय / mute होने पर |
+| `play` / `pause` | हेडर का पॉज़ टॉगल, रुके होने पर / चलते समय |
+| `error` | लोड न हो पाई स्टोरी का डिफ़ॉल्ट "Content unavailable" पैनल |
+
+कोई कंट्रोल कौन-सा आइकन बनाता है, इसमें पहला मेल जीतता है:
+
+1. आपके ख़ुद रेंडर किए `StoryHeader` का `icons` प्रॉप। यह `close`, `soundOn`, `soundOff`, `play` और `pause` लेता है।
+2. overlay की `icons` एंट्री। `#header` स्लॉट के अंदर का `StoryHeader` भी इसे इनहेरिट करता है।
+3. डिफ़ॉल्ट।
+
+टाइप export होते हैं: `StoriesIcons` का मतलब `Partial<Record<StoriesIconKey, Component>>` है, और `StoriesIconKey` ऊपर के नामों का union है। React और Angular stories प्लेयर भी यही नाम इस्तेमाल करते हैं।
+
 ## ट्रांज़िशन [#transitions]
 
 `group-transition` उपयोगकर्ता बदलते समय का 3D प्रभाव तय करता है। ट्रांज़िशन फ़ंक्शन `@reelkit/vue` से इंपोर्ट करें:
@@ -363,7 +387,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `ImageStorySlide` | `object-fit: cover` वाली पूरी चौड़ाई की इमेज स्लाइड, जो लोड और त्रुटि की सूचना कॉलबैक से देती है। |
 | `StoriesRing` | ग्रेडिएंट रिंग वाला गोल अवतार। दो स्थितियाँ: कुछ देखना बाक़ी हो तो घूमता है, सब देख लेने पर सपाट हो जाता है। `click` भेजता है। |
 | `StoriesRingList` | लेखक के नाम के साथ रिंग की क्षैतिज पंक्ति, हर समूह के लिए एक। समूह के क्रमांक के साथ `select` भेजता है। |
-| `StoryHeader` | डिफ़ॉल्ट हेडर: अवतार, नाम, सत्यापन बैज, सापेक्ष समय, पॉज़, ध्वनि, बंद करना और लोडिंग स्पिनर। |
+| `StoryHeader` | डिफ़ॉल्ट हेडर: अवतार, नाम, सत्यापन बैज, सापेक्ष समय, पॉज़, ध्वनि, बंद करना और लोडिंग स्पिनर। इसका `icons` प्रॉप `close`, `soundOn`, `soundOff`, `play` और `pause` लेता है, और हर एक overlay के `icons` पर भारी पड़ता है। |
 | `VideoStorySlide` | एक ही साझा `<video>` एलिमेंट पर टिकी वीडियो स्लाइड, iOS पर ध्वनि की निरंतरता के लिए। ऑटोप्ले, पोस्टर फ़्रेम और अवधि की सूचना सँभालती है। |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 हर स्कोप टाइप एक्सपोर्ट किया गया है, इसलिए जहाँ कंपाइलर ख़ुद अनुमान नहीं लगा पाता वहाँ स्लॉट पर टाइप लिखा जा सकता है — `HeaderSlotScope`, `FooterSlotScope`, `SlideSlotScope`, `NavigationSlotScope`, `ProgressBarSlotScope`, `LoadingSlotScope`, `ErrorSlotScope` और `GroupPreviewSlotScope`, साथ में `StoriesApi`:
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### आइकन टाइप [#icon-types]
+
+| टाइप | परिभाषा | विवरण |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | प्लेयर जो आइकन बनाता है, उनके नाम। [आइकन](#icons) देखें। |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | `icons` प्रॉप का मान। |
 
 ## अपने स्टोरी टाइप [#custom-story-types]
 

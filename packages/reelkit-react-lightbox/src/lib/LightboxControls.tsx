@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  X,
-  Maximize,
-  Minimize,
-  Volume2,
-  VolumeX,
-  Play,
-  Pause,
-  Download,
-} from 'lucide-react';
+import { LightboxIcon } from './icons';
 
 /**
  * Props for the {@link CloseButton} sub-component.
@@ -19,6 +10,12 @@ export interface CloseButtonProps {
 
   /** Optional inline styles. */
   style?: React.CSSProperties;
+
+  /**
+   * Icon to draw instead of the default X. Falls back to the overlay's
+   * `icons.close`, then to the default.
+   */
+  icon?: React.ReactNode;
 
   /** Callback to close the lightbox. */
   onClick: () => void;
@@ -43,6 +40,7 @@ export const CloseButton: React.FC<CloseButtonProps> = ({
   onClick,
   className = 'rk-lightbox-close',
   style,
+  icon,
 }) => (
   <button
     className={className}
@@ -50,7 +48,7 @@ export const CloseButton: React.FC<CloseButtonProps> = ({
     title="Close (Esc)"
     style={style}
   >
-    <X size={24} />
+    <LightboxIcon name="close" icon={icon} />
   </button>
 );
 
@@ -99,6 +97,12 @@ export interface FullscreenButtonProps {
   /** Optional inline styles. */
   style?: React.CSSProperties;
 
+  /** Icon shown while not in fullscreen. Defaults to the overlay's `icons.fullscreenEnter`, then the default. */
+  enterIcon?: React.ReactNode;
+
+  /** Icon shown while in fullscreen. Defaults to the overlay's `icons.fullscreenExit`, then the default. */
+  exitIcon?: React.ReactNode;
+
   /** Toggle fullscreen mode. */
   onToggle: () => void;
 }
@@ -113,6 +117,8 @@ export const FullscreenButton: React.FC<FullscreenButtonProps> = ({
   onToggle,
   className = 'rk-lightbox-btn',
   style,
+  enterIcon,
+  exitIcon,
 }) => (
   <button
     className={className}
@@ -120,7 +126,11 @@ export const FullscreenButton: React.FC<FullscreenButtonProps> = ({
     title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
     style={style}
   >
-    {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+    {isFullscreen ? (
+      <LightboxIcon name="fullscreenExit" icon={exitIcon} />
+    ) : (
+      <LightboxIcon name="fullscreenEnter" icon={enterIcon} />
+    )}
   </button>
 );
 
@@ -136,6 +146,12 @@ export interface SoundButtonProps {
 
   /** Optional inline styles. */
   style?: React.CSSProperties;
+
+  /** Icon shown while sound plays. Defaults to the overlay's `icons.soundOn`, then the default. */
+  soundOnIcon?: React.ReactNode;
+
+  /** Icon shown while muted. Defaults to the overlay's `icons.soundOff`, then the default. */
+  soundOffIcon?: React.ReactNode;
 
   /** Callback to toggle the muted state. */
   onToggle: () => void;
@@ -159,6 +175,8 @@ export const SoundButton: React.FC<SoundButtonProps> = ({
   onToggle,
   className = 'rk-lightbox-btn',
   style,
+  soundOnIcon,
+  soundOffIcon,
 }) => (
   <button
     className={className}
@@ -166,7 +184,11 @@ export const SoundButton: React.FC<SoundButtonProps> = ({
     title={isMuted ? 'Unmute' : 'Mute'}
     style={style}
   >
-    {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+    {isMuted ? (
+      <LightboxIcon name="soundOff" icon={soundOffIcon} />
+    ) : (
+      <LightboxIcon name="soundOn" icon={soundOnIcon} />
+    )}
   </button>
 );
 
@@ -183,6 +205,12 @@ export interface PlayPauseButtonProps {
 
   /** Optional inline styles. */
   style?: React.CSSProperties;
+
+  /** Icon shown while the slideshow is stopped. Defaults to the overlay's `icons.play`, then the default. */
+  playIcon?: React.ReactNode;
+
+  /** Icon shown while the slideshow runs. Defaults to the overlay's `icons.pause`, then the default. */
+  pauseIcon?: React.ReactNode;
 
   /** Switch the slideshow on or off. */
   onToggle: () => void;
@@ -210,6 +238,8 @@ export const PlayPauseButton: React.FC<PlayPauseButtonProps> = ({
   onToggle,
   className = 'rk-lightbox-btn rk-lightbox-play-pause',
   style,
+  playIcon,
+  pauseIcon,
 }) => (
   <button
     className={className}
@@ -218,7 +248,11 @@ export const PlayPauseButton: React.FC<PlayPauseButtonProps> = ({
     aria-pressed={isPlaying}
     style={style}
   >
-    {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+    {isPlaying ? (
+      <LightboxIcon name="pause" icon={pauseIcon} />
+    ) : (
+      <LightboxIcon name="play" icon={playIcon} />
+    )}
   </button>
 );
 
@@ -236,6 +270,12 @@ export interface DownloadButtonProps {
   /** Optional inline styles. */
   style?: React.CSSProperties;
 
+  /**
+   * Icon to draw instead of the default download arrow. Falls back to the
+   * overlay's `icons.download`, then to the default.
+   */
+  icon?: React.ReactNode;
+
   /** Start downloading the active item. */
   onClick: () => void;
 }
@@ -250,6 +290,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
   onClick,
   className = 'rk-lightbox-btn rk-lightbox-download',
   style,
+  icon,
 }) => (
   <button
     className={className}
@@ -259,7 +300,7 @@ export const DownloadButton: React.FC<DownloadButtonProps> = ({
     aria-busy={isDownloading}
     style={style}
   >
-    <Download size={20} />
+    <LightboxIcon name="download" icon={icon} />
   </button>
 );
 

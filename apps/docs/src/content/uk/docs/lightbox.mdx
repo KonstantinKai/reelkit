@@ -40,6 +40,8 @@ import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
 import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
+import icons from '../../snippets/lightbox/icons.tsx?raw';
+import lightboxicons from '../../snippets/lightbox/lightboxicons.ts?raw';
 
 Повноекранний компонент Lightbox-галереї зображень і відео на основі `@reelkit/react-lightbox`.
 
@@ -134,7 +136,7 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-react` для іконок. Якщо ви віддаєте перевагу іншій бібліотеці іконок, скористайтеся `renderControls` та `renderNavigation` , щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через `renderControls` і `renderNavigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
@@ -147,7 +149,6 @@ The `LightboxOverlay` показує зображення на весь екра
   code={fullCode}
   title="LightboxPage.tsx"
   stackblitzDeps={['@reelkit/react-lightbox']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 Щоб показати галерею як слайдшоу й зберігати оригінал кожного фото, дивіться [рецепт «Галерея зі слайдшоу»](/docs/recipes/gallery-slideshow).
@@ -191,6 +192,24 @@ The `LightboxOverlay` показує зображення на весь екра
 Використовуйте `renderSlide` для повністю власного вмісту слайда. Поверніть `null` щоб лишити стандартний слайд-зображення:
 
 <CodeBlock code={customSlide} language="tsx" />
+
+### Іконки [#icons]
+
+Передайте `icons`, щоб замінити будь-яку стандартну іконку за назвою; назви, які ви не вказали, лишаються стандартними. Кожне значення рендериться як є, тож розмір іконки задавайте самі.
+
+<CodeBlock code={icons} language="tsx" />
+
+Ключі (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. Тип мапи — `LightboxIcons`, частковий запис цих ключів у `ReactNode`.
+
+Іконка обирається в такому порядку: власний пропс іконки компонента, потім запис `icons` найближчого оверлея, потім стандартна. Підкомпоненти, які ви рендерите всередині `renderControls` чи `renderNavigation`, теж підхоплюють `icons` оверлея, тож власна панель зберігає ваші іконки без повторного передавання.
+
+| Компонент | Пропси іконок | Ключі оверлея, які вони перекривають |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `DownloadButton` | `icon` | `download` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `PlayPauseButton` | `playIcon`, `pauseIcon` | `play`, `pause` |
+| `FullscreenButton` | `enterIcon`, `exitIcon` | `fullscreenEnter`, `fullscreenExit` |
 
 ## Завантаження вмісту та обробка помилок [#content-loading-error-handling]
 
@@ -312,6 +331,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `autoAdvanceInterval` | `number` | 5000 | Скільки кожне зображення лишається на екрані під час слайдшоу, у мілісекундах, з моменту його завантаження |
 | `showDownload` | `boolean` | false | Додає кнопку завантаження для активного елемента. Див. [Завантаження](#download). |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Ref для доступу до API Reel |
+| `icons` | `LightboxIcons` | - | Іконки, що замінюють стандартні за назвою. Кожна рендериться як є, тож розмір задавайте самі. Див. [Іконки](#icons). |
 | `renderControls` | `(props: ControlsRenderProps) => ReactNode` | - | Власні елементи керування, замінюють стандартну кнопку закриття, лічильник і перемикач повного екрана |
 | `renderNavigation` | `(props: NavigationRenderProps) => ReactNode` | - | Власна навігація, замінює стандартні стрілки вперед і назад |
 | `renderInfo` | `(props: InfoRenderProps) => ReactNode` | - | Власний інформаційний оверлей, замінює стандартний градієнт із заголовком та описом. Поверніть null, щоб сховати. |
@@ -372,13 +392,19 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 <CodeBlock code={inforenderprops} language="typescript" />
 
+### LightboxIcons [#lightboxicons]
+
+Мапа `icons` та її ключі, `LightboxIconKey`. Див. [Іконки](#icons).
+
+<CodeBlock code={lightboxicons} language="typescript" />
+
 ## Sub-Components [#sub-components]
 
 Повторно використовувані підкомпоненти для складання власних елементів керування через `renderControls`.
 
 ### CloseButton [#closebutton]
 
-Стандартна кнопка закриття у вигляді хрестика. Пропси (`CloseButtonProps`): `onClick`, необов’язкові `className` і `style`.
+Стандартна кнопка закриття у вигляді хрестика. Пропси (`CloseButtonProps`): `onClick`, необов’язкові `icon`, `className` і `style`. `icon` замінює хрестик і має пріоритет над `icons.close` оверлея.
 
 <CodeBlock code={closebutton} language="tsx" />
 
@@ -390,25 +416,25 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 ### FullscreenButton [#fullscreenbutton]
 
-Кнопка перемикання повного екрана (іконка Maximize або Minimize). Пропси (`FullscreenButtonProps`): `isFullscreen`, `onToggle`, необов’язкові `className` і `style`.
+Кнопка перемикання повного екрана (іконка Maximize або Minimize). Пропси (`FullscreenButtonProps`): `isFullscreen`, `onToggle`, необов’язкові `enterIcon`, `exitIcon`, `className` і `style`. `enterIcon` і `exitIcon` мають пріоритет над `icons.fullscreenEnter` і `icons.fullscreenExit` оверлея.
 
 <CodeBlock code={fullscreenbutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Кнопка перемикання звуку для слайдів-відео (іконка Volume2 або VolumeX). Автоматично входить у `renderControls` from `useVideoSlideRenderer`. Для окремого використання у власних елементах керування доступ до стану звуку — через `useSoundState`. Пропси (`SoundButtonProps`): `isMuted`, `onToggle`, необов’язкові `className` і `style`.
+Кнопка перемикання звуку для слайдів-відео (іконка Volume2 або VolumeX). Автоматично входить у `renderControls` from `useVideoSlideRenderer`. Для окремого використання у власних елементах керування доступ до стану звуку — через `useSoundState`. Пропси (`SoundButtonProps`): `isMuted`, `onToggle`, необов’язкові `soundOnIcon`, `soundOffIcon`, `className` і `style`. Пропси іконок мають пріоритет над `icons.soundOn` і `icons.soundOff` оверлея.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
 ### PlayPauseButton [#playpausebutton]
 
-Перемикач слайдшоу (іконка Play або Pause, `aria-pressed` під час відтворення). Пропси (`PlayPauseButtonProps`): `isPlaying`, `onToggle`, необов’язкові `className` і `style`. Стандартні елементи керування показують її, коли `autoAdvance` увімкнено.
+Перемикач слайдшоу (іконка Play або Pause, `aria-pressed` під час відтворення). Пропси (`PlayPauseButtonProps`): `isPlaying`, `onToggle`, необов’язкові `playIcon`, `pauseIcon`, `className` і `style`. Пропси іконок мають пріоритет над `icons.play` і `icons.pause` оверлея. Стандартні елементи керування показують її, коли `autoAdvance` увімкнено.
 
 <CodeBlock code={playpausebutton} language="tsx" />
 
 ### DownloadButton [#downloadbutton]
 
-Кнопка завантаження (іконка Download), вимкнена, поки `isDownloading`. Пропси (`DownloadButtonProps`): `isDownloading`, `onClick`, необов’язкові `className` і `style`. Стандартні елементи керування показують її, коли `showDownload` увімкнено.
+Кнопка завантаження (іконка Download), вимкнена, поки `isDownloading`. Пропси (`DownloadButtonProps`): `isDownloading`, `onClick`, необов’язкові `icon`, `className` і `style`. `icon` має пріоритет над `icons.download` оверлея. Стандартні елементи керування показують її, коли `showDownload` увімкнено.
 
 <CodeBlock code={downloadbutton} language="tsx" />
 

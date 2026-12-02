@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import icons from '../../snippets/vue-reel-player/icons.vue?raw';
 import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Ein vertikaler Medienplayer im Vollbild im Stil von Instagram/TikTok für Vue 3, gebaut auf `@reelkit/vue-reel-player`.
@@ -107,7 +108,7 @@ Importiere das Stylesheet einmal im Einstiegspunkt deiner App (oder in einer bel
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Die Standard-Bedienelemente nutzen `lucide-vue-next` für die Icons (Schließen, Ton, Navigationspfeile). Bevorzugst du eine andere Icon-Bibliothek, liefere eigene über die Scoped Slots `#controls` und `#navigation`.
+  Die Standard-Icons liefert das Paket selbst mit. Über das Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst mit den Scoped Slots `#controls` und `#navigation` ganze Bedienelemente aus.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 oder neuer">
@@ -118,7 +119,7 @@ Importiere das Stylesheet einmal im Einstiegspunkt deiner App (oder in einer bel
 
 Rendere ein Raster aus Vorschaubildern und öffne das Overlay beim angeklickten Index. Mit der Bindung `v-model:is-open` bleibt das `ref` der Elternkomponente synchron, wenn der Nutzer den Player per Button, Geste oder Escape schließt.
 
-<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} />
 
 ## Scoped Slots [#scoped-slots]
 
@@ -143,6 +144,29 @@ Mit acht Scoped Slots ersetzt du jeden Teil der Oberfläche des Players. Jeder b
 Ersetze die eingebaute Wiedergabeleiste über den Slot `#timeline` durch deine eigene Oberfläche zum Spulen. Der Slot greift nur, wenn die Regeln des Overlays die Standardleiste rendern würden (derselbe Modus `timeline` + `timelineMinDurationSeconds`), du musst sie also nicht nachbauen. Nutze die Klasse `.rk-reel-timeline` auf deinem Wurzelelement, um die bündige Position am unteren Rand, den Abstand für den sicheren Bereich und den Freiraum auf Touch-Geräten zu übernehmen.
 
 <CodeBlock code={customTimeline} language="vue" />
+
+## Icons [#icons]
+
+Die Standard-Icons liefert das Paket als inline SVG mit, gezeichnet in `currentColor`, daher färben die Farb-Tokens für Buttons und Fehler sie ein. Übergib `icons`, um jedes davon per Name zu ersetzen. Jeder Wert ist eine Vue-Komponente, die ohne Props gerendert wird, die Größe gibst du ihr also selbst; ein Name, den du weglässt, behält den Standard.
+
+<CodeBlock code={icons} language="vue" />
+
+| Schlüssel | Wo es erscheint |
+| --- | --- |
+| `close` | Schließen-Button |
+| `prev` / `next` | Pfeile des vertikalen Feeds auf dem Desktop |
+| `nestedPrev` / `nestedNext` | Pfeile des inneren Sliders eines Multi-Media-Posts |
+| `soundOn` / `soundOff` | Schalter für den Ton, bei Ton an / stummgeschaltet |
+| `like` | Herz neben der Like-Anzahl in `SlideOverlay` |
+| `error` | `ErrorIndicator`, angezeigt, wenn Medien nicht laden |
+
+Welches Icon ein Bedienelement zeichnet, der erste Treffer gewinnt:
+
+1. Das eigene Icon-Prop der Komponente (`icon` bei `CloseButton` und `ErrorIndicator`, `soundOnIcon` / `soundOffIcon` bei `SoundButton`, `likeIcon` bei `SlideOverlay`, `icons` bei `PlayerControls`).
+2. Der Eintrag in `icons` des Overlays. Komponenten, die du in den Slots `#controls`, `#navigation`, `#slideOverlay` und `#error` renderst, erben ihn ebenfalls.
+3. Der Standard.
+
+Die Typen werden exportiert: `ReelPlayerIcons` ist `Partial<Record<ReelPlayerIconKey, Component>>`, und `ReelPlayerIconKey` ist die Union der Namen oben. Die Player für React und Angular verwenden dieselben Namen.
 
 ## Eigene Inhaltstypen [#custom-content-types]
 
@@ -224,6 +248,7 @@ Willst du ein anderes Feld als Schlüssel (einen `slug`) oder einen endlosen Fee
 | `content` | `T[] (extends BaseContentItem)` | `required` | Array der Inhaltselemente, die der Player zeigt |
 | `enableNavKeys` | `boolean` | `true` | Schaltet die Navigation mit den Pfeiltasten ein |
 | `enableWheel` | `boolean` | `true` | Schaltet die Navigation mit dem Mausrad ein |
+| `icons` | `ReelPlayerIcons` | — | Icon-Komponenten, die die Standard-Icons per Name ersetzen; Komponenten in den Slots `#controls`, `#navigation`, `#slideOverlay` und `#error` erben sie. Siehe [Icons](#icons). |
 | `initialIndex` | `number` | `0` | Nullbasierter Index des zuerst sichtbaren Elements |
 | `initialInnerIndex` | `number` | `0` | Innerer Medienindex, bei dem geöffnet wird, nur für den zuerst sichtbaren Beitrag — damit führt ein zweiachsiger Deep Link zu einem bestimmten Bild eines Beitrags mit mehreren Medien. Wird ignoriert, sobald der Nutzer navigiert. |
 | `isOpen` | `boolean` | `required` | Steuert die Sichtbarkeit des Overlays; bei false wird das Overlay aus dem DOM entfernt |
@@ -238,7 +263,7 @@ Willst du ein anderes Feld als Schlüssel (einen `slug`) oder einen endlosen Fee
 
 <Signature>ReelPlayerUrlOverlayProps\<T></Signature>
 
-Nimmt jedes Prop von oben außer `is-open`, das durch einen `controller` ersetzt wird. `initial-index` wird ignoriert — die Position des Controllers wählt den Slide, ein zusätzlich übergebener Wert wird also bei jedem Öffnen überschrieben.
+Nimmt jedes Prop von oben außer `is-open`, `icons` eingeschlossen; `is-open` wird durch einen `controller` ersetzt. `initial-index` wird ignoriert — die Position des Controllers wählt den Slide, ein zusätzlich übergebener Wert wird also bei jedem Öffnen überschrieben.
 
 | Prop | Typ | Standard | Beschreibung |
 | --- | --- | --- | --- |
@@ -296,6 +321,8 @@ Mit `v-model:is-open` steuerst du das Overlay über eine einzige Bindung. Das ä
 | --- | --- | --- |
 | `MediaType` | `'image' \| 'video'` | Art eines `MediaItem`; entscheidet, ob der Slide `ImageSlide` oder `VideoSlide` rendert. |
 | `TimelineMode` | `'auto' \| 'always' \| 'never'` | Wert des Props `timeline`: `'auto'` zeigt die Leiste für Videos, die länger als `timelineMinDurationSeconds` sind, `'always'` für jedes Video, `'never'` blendet sie aus. |
+| `ReelPlayerIconKey` | `'close' \| 'prev' \| 'next' \| 'nestedPrev' \| 'nestedNext' \| 'soundOn' \| 'soundOff' \| 'like' \| 'error'` | Namen der Icons, die der Player zeichnet. Siehe [Icons](#icons). |
+| `ReelPlayerIcons` | `Partial<Record<ReelPlayerIconKey, Component>>` | Wert des Props `icons`. |
 
 ## Unterkomponenten [#sub-components]
 
@@ -303,23 +330,28 @@ Setze diese in deine eigenen Templates für `#controls`, `#slide` oder `#slideOv
 
 ### CloseButton [#closebutton]
 
-Ein eigenständiger runder Button zum Schließen mit dem Standardstil des Reel Player. Zur Verwendung in `#controls`.
+Ein eigenständiger runder Button zum Schließen mit dem Standardstil des Reel Player. Zur Verwendung in `#controls`. Übergib `icon`, um anstelle des X deine eigene Komponente zu zeichnen.
 
 <CodeBlock code={closebutton} language="vue" />
 
 ### SoundButton [#soundbutton]
 
-Schalter für Ton an/aus. Rendere ihn innerhalb eines `SoundProvider` (`ReelPlayerOverlay` stellt einen bereit). Ist ausgeblendet, wenn der aktive Slide kein Video hat.
+Schalter für Ton an/aus. Rendere ihn innerhalb eines `SoundProvider` (`ReelPlayerOverlay` stellt einen bereit). Ist ausgeblendet, wenn der aktive Slide kein Video hat. Übergib `soundOnIcon` und `soundOffIcon`, um für jeden Zustand eigene Icons zu zeichnen.
 
 <CodeBlock code={soundbutton} language="vue" />
 
 ### PlayerControls [#playercontrols]
 
-Standard-Controls, die das Overlay rendert, wenn kein Slot `#controls` übergeben wird: ein `CloseButton` und, mit `show-sound`, ein `SoundButton`. Props: `showSound`, `soundDisabled` (dimmt den Ton-Schalter) und `onClose`. Setze sie in deinen eigenen Slot `#controls`, um das eingebaute Aussehen neben zusätzlichen Buttons zu behalten.
+Standard-Controls, die das Overlay rendert, wenn kein Slot `#controls` übergeben wird: ein `CloseButton` und, mit `show-sound`, ein `SoundButton`. Props: `showSound`, `soundDisabled` (dimmt den Ton-Schalter), `icons` (`close`, `soundOn`, `soundOff`, an die beiden Buttons weitergereicht) und `onClose`. Setze sie in deinen eigenen Slot `#controls`, um das eingebaute Aussehen neben zusätzlichen Buttons zu behalten.
 
 ### LoadingIndicator und ErrorIndicator [#loading-and-error-indicators]
 
-`LoadingIndicator` ist der Wellen-Loader über den ganzen Slide, der erscheint, während Medien puffern; `ErrorIndicator` ist die Standardmeldung, wenn Medien nicht laden. Keiner von beiden nimmt Props. Rendere sie aus deinem eigenen Slot `#loading` oder `#error`, um das eingebaute Aussehen um zusätzliche Inhalte zu behalten.
+`LoadingIndicator` ist der Wellen-Loader über den ganzen Slide, der erscheint, während Medien puffern, und nimmt keine Props. `ErrorIndicator` ist das Standard-Icon für ein defektes Bild mit dem Text „Content unavailable“, angezeigt, wenn Medien nicht laden; seine Props, typisiert als `ErrorIndicatorProps`, bestehen aus einem einzigen optionalen `icon`, das das Icon für das defekte Bild ersetzt. Rendere sie aus deinem eigenen Slot `#loading` oder `#error`, um das eingebaute Aussehen um zusätzliche Inhalte zu behalten.
+
+| Komponente | Props | Beschreibung |
+| --- | --- | --- |
+| `LoadingIndicator` | keine | Wellen-Loader über den ganzen Slide |
+| `ErrorIndicator` | `ErrorIndicatorProps`: `icon?` | Fehlermeldung mit dem Icon für ein defektes Bild. `icon` fällt auf `icons.error` des Overlays zurück, danach auf den Standard. |
 
 ### TimelineBar [#timelinebar]
 
@@ -329,7 +361,7 @@ Die Standardleiste zum Spulen in der Wiedergabe. Liest aus dem nächsten `Timeli
 
 ### SlideOverlay [#slideoverlay]
 
-Das Standard-Overlay mit Verlauf, das Autor, Beschreibung und Likes zeigt. Wird gerendert, wenn der Inhalt diese Felder trägt. Ersetze oder verstecke es über den Slot `#slideOverlay`.
+Das Standard-Overlay mit Verlauf, das Autor, Beschreibung und Likes zeigt. Wird gerendert, wenn der Inhalt diese Felder trägt. Ersetze oder verstecke es über den Slot `#slideOverlay`. Übergib `likeIcon`, um anstelle des Herzens deine eigene Komponente zu zeichnen.
 
 <CodeBlock code={slideoverlay} language="vue" />
 

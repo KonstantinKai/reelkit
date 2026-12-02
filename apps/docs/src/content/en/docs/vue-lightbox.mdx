@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 Full-screen image & video gallery lightbox for Vue 3, built on `@reelkit/vue-lightbox`.
 
@@ -117,14 +118,14 @@ Don't forget to import the styles:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  The default controls use `lucide-vue-next` for icons. If you prefer a different icon library, use the `#controls` and `#navigation` scoped slots to provide your own.
+  The default icons ship with the package. Replace any of them by name through the `icons` prop (see [Icons](#icons)), or swap whole controls through the `#controls` and `#navigation` scoped slots.
 </Callout>
 
 ## Quick Start [#quick-start]
 
 Import the stylesheet and the `LightboxOverlay` component, then drive open/close with `v-model:is-open`.
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## Scoped Slots [#scoped-slots]
 
@@ -232,12 +233,14 @@ A custom `#controls` slot receives `isDownloading` and, only when `show-download
 
 | Component | Props | Description |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | Slideshow toggle (Play/Pause icon, `aria-pressed` while playing). Shown by the default controls with `auto-advance`. |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | Download button, disabled while `isDownloading`. Shown by the default controls with `show-download`. |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | Default close button the controls bar renders; place it inside your own `#controls` slot to keep the built-in look. |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | Slideshow toggle (Play/Pause icon, `aria-pressed` while playing). Shown by the default controls with `auto-advance`. |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | Download button, disabled while `isDownloading`. Shown by the default controls with `show-download`. |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | Default close button the controls bar renders; place it inside your own `#controls` slot to keep the built-in look. |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | Default "3 / 10" counter chip; place it inside your own `#controls` slot to keep the built-in look. |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | Default fullscreen toggle; its icon follows `isFullscreen`. |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | Default mute toggle for video items; its icon follows `isMuted`. |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | Default fullscreen toggle; its icon follows `isFullscreen`. |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | Default mute toggle for video items; its icon follows `isMuted`. |
+
+The icon props take a Vue component and win over the overlay's `icons`; see [Icons](#icons).
 
 ### Slide and navigation parts [#slide-parts]
 
@@ -245,7 +248,31 @@ A custom `#controls` slot receives `isDownloading` and, only when `show-download
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | Default image slide the overlay renders; place it inside your own `#slide` slot to keep the built-in look for image items. |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Default video slide, playing through the shared `<video>` element; `useVideoSlideRenderer` renders it for you. |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | Default prev/next arrows; place it inside your own `#navigation` slot to keep the built-in look. |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | Default prev/next arrows; place it inside your own `#navigation` slot to keep the built-in look. `icons` takes `prev` and `next`. |
+
+## Icons [#icons]
+
+The default icons ship with the package as inline SVG drawn in `currentColor`, so `--rk-lightbox-btn-fg` colours them. Pass `icons` to replace any of them by name. Each value is a Vue component rendered without props, so give it its size yourself; a name you leave out keeps the default.
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| Key | Where it shows |
+| --- | --- |
+| `close` | Close button |
+| `prev` / `next` | Navigation arrows |
+| `soundOn` / `soundOff` | Sound toggle on video items, while playing sound / muted |
+| `play` / `pause` | Slideshow toggle, while stopped / running |
+| `fullscreenEnter` / `fullscreenExit` | Fullscreen toggle, while windowed / in fullscreen |
+| `download` | Download button |
+| `error` | Default error state of a slide that failed to load |
+
+Which icon a control draws, first match wins:
+
+1. The control's own icon prop (`icon`, `soundOnIcon`, `enterIcon`, the `icons` of `LightboxNavigation`, and so on).
+2. The overlay's `icons` entry. Controls you render inside the `#controls` and `#navigation` slots inherit it too.
+3. The default.
+
+The types are exported: `LightboxIcons` is `Partial<Record<LightboxIconKey, Component>>`, and `LightboxIconKey` is the union of the names above. The React and Angular lightboxes use the same names.
 
 ## API Reference [#api-reference]
 
@@ -272,6 +299,7 @@ A custom `#controls` slot receives `isDownloading` and, only when `show-download
 | `autoAdvance` | `boolean` | false | Play the gallery as a slideshow. See [Auto-advance](#auto-advance). |
 | `autoAdvanceInterval` | `number` | 5000 | How long each image stays during a slideshow, in ms, counted once it has loaded |
 | `showDownload` | `boolean` | false | Add a download button for the active item. See [Download](#download). |
+| `icons` | `LightboxIcons` | — | Icon components that replace the defaults by name; controls in the `#controls` and `#navigation` slots inherit them. See [Icons](#icons). |
 | `ariaLabel` | `string` | 'Image gallery' | Accessible label for the dialog region |
 | `teleportTo` | `string \| HTMLElement` | 'body' | Selector or element the lightbox teleports to, looked up when the lightbox opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 
@@ -279,7 +307,7 @@ A custom `#controls` slot receives `isDownloading` and, only when `show-download
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-Takes every visual and behaviour prop above except `is-open`, and replaces it with a `controller`. It emits `close`, `slide-change` and `api-ready`, but no `update:is-open`. `initial-index` is ignored here — the controller's position picks the slide, so a value passed alongside it would be overwritten on every open.
+Takes every visual and behaviour prop above except `is-open`, `icons` included, and replaces it with a `controller`. It emits `close`, `slide-change` and `api-ready`, but no `update:is-open`. `initial-index` is ignored here — the controller's position picks the slide, so a value passed alongside it would be overwritten on every open.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ Use the `#loading` slot to replace the default spinner.
 
 ### Custom error slot [#custom-error-slot]
 
-Use the `#error` slot to replace the default broken-image icon.
+Use the `#error` slot to replace the default broken-image icon. To change only the icon and keep the text, pass `icons.error` instead.
 
 <CodeBlock code={customErrorCode} language="vue" />
 

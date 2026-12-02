@@ -188,21 +188,18 @@ ReelKit は常に **DOM に 3 枚のスライド** しか描画せず、10,000 �
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 ### @reelkit/react-lightbox [#reelkit-react-lightbox]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 ### @reelkit/react-stories-player [#reelkit-react-stories-player]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 </FrameworkVariant>
 
@@ -218,21 +215,18 @@ ReelKit は常に **DOM に 3 枚のスライド** しか描画せず、10,000 �
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 ### @reelkit/angular-lightbox [#reelkit-angular-lightbox]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 ### @reelkit/angular-stories-player [#reelkit-angular-stories-player]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 </FrameworkVariant>
 
@@ -246,45 +240,22 @@ ReelKit は常に **DOM に 3 枚のスライド** しか描画せず、10,000 �
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
 ### @reelkit/vue-lightbox [#reelkit-vue-lightbox]
 
 - `@reelkit/vue`
 - `vue` >= 3.0.0
-- `lucide-vue-next` >= 0.400.0
 
 ### @reelkit/vue-stories-player [#reelkit-vue-stories-player]
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
 </FrameworkVariant>
-
-<FrameworkVariant for="react">
 
 <Callout type="info">
-  `lucide-react` はデフォルトのアイコンにだけ使います。`renderControls` と `renderNavigation`（ストーリープレイヤーでは `renderHeader` と `renderNavigation`）で独自のコントロールとナビゲーションを渡す場合は、インストールを省けます。
+  Lightbox とプレイヤーはデフォルトのアイコンを自前で描画するため、アイコンライブラリは不要です。どのアイコンも `icons` prop で名前を指定して差し替えられます。
 </Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="angular">
-
-<Callout type="info">
-  `lucide-angular` はデフォルトのアイコンにだけ使います。テンプレートスロット（`rkPlayerControls` と `rkPlayerNavigation`、`rkLightboxControls` と `rkLightboxNavigation`、`rkStoriesHeader` と `rkStoriesNavigation`）で独自のコントロールとナビゲーションを渡す場合は、インストールを省けます。
-</Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="vue">
-
-<Callout type="info">
-  `lucide-vue-next` はデフォルトのアイコンにだけ使います。スコープ付きスロット `#controls` と `#navigation`（ストーリープレイヤーでは `#header` と `#navigation`）で独自のコントロールとナビゲーションを渡す場合は、インストールを省けます。
-</Callout>
-
-</FrameworkVariant>
 
 ## TypeScript [#typescript]
 

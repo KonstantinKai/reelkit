@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Функцію, як-от `() => ref.current`, читають, щойно ref заповнено. Елемент поза документом падає в `document.body` з попередженням у консолі |
 | `children` | `ReactNode` | обовʼязковий | Оверлей |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` малює одну зі стандартних іконок оверлеїв як вбудований `<svg>`, забарвлений через `currentColor`, — ту саму, що Lightbox і плеєри показують на своїх кнопках. Використовуйте його у власному слайді чи елементі керування, щоб вони виглядали так само. Іконка декоративна (`aria-hidden`), тож дайте кнопці навколо неї власний `aria-label`. `OverlayIconProps` типізує пропси.
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Проп | Тип | За замовчуванням | Опис |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | обовʼязковий | Дані контурів на полі перегляду 24 на 24: один із гліфів `kIcon*`, які реекспортує пакет (`kIconX`, `kIconChevronUp`, …), або власний список рядків `d` |
+| `size` | `number` | обовʼязковий | Ширина й висота в пікселях |
+| `strokeWidth` | `number` | `2` | Товщина лінії на полі перегляду 24 на 24 |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` створює перевизначення іконок оверлею: на ньому побудовані Lightbox і плеєри, і власний оверлей отримує з нього такий самий проп `icons`. `defaults` (`OverlayIconDefaults<K>`) зіставляє кожну назву іконки з пропсами `OverlayIcon`, які малюються, коли її ніщо не перевизначає. Повертає `OverlayIconSet<K>`: передайте `icons` оверлею в `IconsContext` і рендерте `Icon` у його кнопках. `Icon` малює власний `icon`, якщо його передано, інакше запис найближчого оверлею для `name`, інакше стандартну іконку; перевизначення рендеряться як є, тож їхній розмір визначає той, хто їх передає. Викликайте його один раз на рівні модуля, а не в компоненті.
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| Член | Тип | Опис |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | Надайте через нього `icons` оверлею навколо всього, що рендерить оверлей |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | Малює одну іконку: `icon`, інакше запис оверлею для `name`, інакше стандартну |
+
 ## Hooks [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ A `UrlAdapter` на базі React Router. Передайте його як оп
 ### Відтворення відео [#video-playback]
 
 `playVideo(video)` реекспортується з `@reelkit/react` для власного відеослайда. `video.play().catch(...)` кидає помилку в старому Safari та в jsdom, де `play()` нічого не повертає; `playVideo` завжди повертає проміс і перетворює синхронну помилку на відхилення, тож `.catch` безпечний будь-де. Див. [Відеоутиліти](/docs/core/api#video-utilities) в API ядра.
+
+### Іконки оверлеїв [#overlay-icons]
+
+Гліфи `kIcon*` (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`) реекспортуються з `@reelkit/react` для [`OverlayIcon`](#overlayicon). Див. [Іконки оверлеїв](/docs/core/api#overlay-icons) в API ядра.

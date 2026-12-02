@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue"><img src="https://img.shields.io/npm/v/@reelkit/vue?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.5%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.7%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-92%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://vue-demo.reelkit.dev/?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/slider.gif" width="240" alt="A bare vertical slider of 10,000 items on a phone: two swipes up move the counter from 1 to 3, a swipe sideways pages the slider nested in item 3, typing 5000 and tapping Go jumps straight to item 5,000, and a jump back returns to item 1." /></a>
 </p>
 
-Vue 3 bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and an item slot — it handles virtualization, gestures, and keyboard/wheel input. ~5.5 kB gzip.
+Vue 3 bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and an item slot — it handles virtualization, gestures, and keyboard/wheel input. ~5.7 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/?utm_source=npm)** · **[Open in StackBlitz](https://stackblitz.com/github/KonstantinKai/reelkit-vue-starter)**
 
@@ -50,7 +50,7 @@ import { Reel, ReelIndicator } from '@reelkit/vue';
 - Swipe with momentum and snap, keyboard arrows, mouse wheel
 - Loop mode for infinite circular scrolling
 - Tree-shakeable transitions (slide, cube, fade, flip, zoom)
-- Overlay building blocks — `SwipeToClose`, `SoundProvider`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`, `useTeleportTarget`
+- Overlay building blocks — `SwipeToClose`, `SoundProvider`, `OverlayIcon`, `createOverlayIcons`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`, `useTeleportTarget`
 - Full WAI-ARIA carousel accessibility
 - Typed with TypeScript, no `@types` package needed
 
@@ -162,6 +162,47 @@ in a template compiles to a static snapshot that never updates.
 | `Observe`       | Re-renders its `default` slot when one of `signals` (`readonly Subscribable[]`, required) changes, and nothing around it |
 | `SwipeToClose`  | Swipe-to-dismiss wrapper for overlays                                                                                    |
 | `SoundProvider` | Provides shared sound mute/unmute state                                                                                  |
+| `OverlayIcon`   | Draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor` (props typed `OverlayIconProps`)  |
+
+### OverlayIcon Props
+
+| Prop          | Type                | Default  | Description                                                                      |
+| ------------- | ------------------- | -------- | -------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph or your own `d` list |
+| `size`        | `number`            | required | Width and height, in pixels                                                      |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                               |
+
+```vue
+<script setup lang="ts">
+import { OverlayIcon, kIconX } from '@reelkit/vue';
+</script>
+
+<template>
+  <button aria-label="Close" @click="$emit('close')">
+    <OverlayIcon :glyph="kIconX" :size="24" />
+  </button>
+</template>
+```
+
+### createOverlayIcons
+
+`createOverlayIcons(defaults)` builds the `icons` override of an overlay, the
+one the lightbox and the players use. `defaults` (`OverlayIconDefaults<K>`)
+maps each icon name to the glyph, size and stroke width drawn when nothing
+overrides it; the result (`OverlayIconSet<K>`) holds `provideIcons`, called
+in the overlay's `setup` with a getter for its `icons`, and `useIcon`, called
+in a button's `setup`, whose renderer draws the button's own icon, else the
+overlay's entry, else the default.
+
+```ts
+const { provideIcons, useIcon } = createOverlayIcons<'close'>({
+  close: { glyph: kIconX, size: 24 },
+});
+
+provideIcons(() => props.icons); // overlay setup
+const icon = useIcon(); // button setup
+return () => h('button', { 'aria-label': 'Close' }, [icon('close')]);
+```
 
 ### Utilities
 

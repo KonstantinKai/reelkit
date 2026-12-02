@@ -13,6 +13,8 @@ import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurlada
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
 import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
+import overlayicon from '../../../snippets/vue-api/overlayicon.vue?raw';
+import createoverlayicons from '../../../snippets/vue-api/createoverlayicons.ts?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
 import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?raw';
@@ -162,6 +164,29 @@ import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?ra
 Тег: `<SoundProvider>` — постачальник контексту, що створює екземпляр `SoundController` і надає його нащадкам через `RK_SOUND_KEY`. Свій типовий слот рендерить прозоро.
 
 <CodeBlock code={soundprovider} language="vue" />
+
+## OverlayIcon [#overlayicon]
+
+Тег: `<OverlayIcon>` — малює одну зі стандартних іконок оверлеїв як вбудований `<svg>`, забарвлений через `currentColor`, — ту саму, що Lightbox і плеєри показують на своїх кнопках. Використовуйте його у власному слайді чи елементі керування, щоб вони виглядали так само. Іконка декоративна (`aria-hidden`), тож дайте кнопці навколо неї власний `aria-label`. `OverlayIconProps` типізує пропси.
+
+<CodeBlock code={overlayicon} language="vue" />
+
+| Prop | Тип | Типове значення | Опис |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | обовʼязковий | Дані контурів на полі перегляду 24 на 24: один із гліфів `kIcon*`, які реекспортує пакет (`kIconX`, `kIconChevronUp`, …), або власний список рядків `d` |
+| `size` | `number` | обовʼязковий | Ширина й висота в пікселях |
+| `strokeWidth` | `number` | `2` | Товщина лінії на полі перегляду 24 на 24 |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` створює перевизначення іконок оверлею: на ньому побудовані Lightbox і плеєри, і власний оверлей отримує з нього такий самий проп `icons`. `defaults` (`OverlayIconDefaults<K>`) зіставляє кожну назву іконки з гліфом, розміром і товщиною лінії, які малюються, коли її ніщо не перевизначає. Повертає `OverlayIconSet<K>`: викличте `provideIcons` у `setup` оверлею з геттером для його пропа `icons`, а `useIcon` — у `setup` кожної кнопки. Рендерер, який повертає `useIcon`, малює власну іконку кнопки, якщо її передано, інакше запис найближчого оверлею для цієї назви, інакше стандартну; перевизначення рендеряться як є, тож їхній розмір визначає той, хто їх передає. Викликайте його один раз на рівні модуля.
+
+<CodeBlock code={createoverlayicons} language="typescript" />
+
+| Член | Тип | Опис |
+| --- | --- | --- |
+| `provideIcons` | `(icons: () => Partial<Record<K, Component>> \| undefined) => void` | Передає `icons` оверлею кожній кнопці, відрендереній усередині нього; викликайте в `setup` |
+| `useIcon` | `() => (name: K, own?: Component) => VNode` | Повертає рендерер іконок кнопки; викликайте в `setup` |
 
 ## RK_REEL_KEY & useReelContext [#rk-reel-key-usereelcontext]
 

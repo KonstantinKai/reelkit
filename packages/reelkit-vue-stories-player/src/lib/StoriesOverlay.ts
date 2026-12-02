@@ -15,7 +15,7 @@ import {
   type VNode,
   type VNodeChild,
 } from 'vue';
-import { ImageOff, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { iconsProp, provideStoriesIcons, useStoriesIcon } from './icons';
 import {
   Observe,
   Reel,
@@ -255,6 +255,19 @@ const storiesSharedProps = {
    * @default 8
    */
   minSegmentWidth: { type: Number, default: 8 },
+
+  /**
+   * Icon components that replace the defaults, by name (`close`, `prev`,
+   * `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`). Each is rendered
+   * without props, so size it yourself; names left out keep their default. A
+   * `StoryHeader` you render in the `header` slot picks them up too.
+   *
+   * @example
+   * ```vue
+   * <StoriesOverlay :icons="{ close: MyCloseIcon }" … />
+   * ```
+   */
+  icons: iconsProp,
 };
 
 /**
@@ -359,6 +372,9 @@ const StoriesContent = defineComponent({
   props: storiesContentProps,
   emits: storiesEmits,
   setup(props, { emit, slots, expose }) {
+    provideStoriesIcons(() => props.icons);
+    const icon = useStoriesIcon();
+
     let overlayEl: HTMLDivElement | null = null;
     let outerReel: ReelExpose | null = null;
     const innerReels = new Map<number, ReelExpose>();
@@ -978,11 +994,7 @@ const StoriesContent = defineComponent({
                     'aria-label': 'Content unavailable',
                   },
                   [
-                    h(ImageOff, {
-                      size: 48,
-                      'stroke-width': 1.5,
-                      'aria-hidden': 'true',
-                    }),
+                    icon('error', props.icons?.error),
                     h(
                       'span',
                       { class: 'rk-stories-error-text' },
@@ -1334,7 +1346,7 @@ const StoriesContent = defineComponent({
                         onPress: () => storiesCtrl.prevStory(),
                         onLongPress: () => storiesCtrl.prevGroup(),
                       },
-                      { default: () => [h(ChevronLeft, { size: 28 })] },
+                      { default: () => [icon('prev', props.icons?.prev)] },
                     ),
                 h(
                   'div',
@@ -1393,7 +1405,7 @@ const StoriesContent = defineComponent({
                         onPress: () => storiesCtrl.nextStory(),
                         onLongPress: () => storiesCtrl.nextGroup(),
                       },
-                      { default: () => [h(ChevronRight, { size: 28 })] },
+                      { default: () => [icon('next', props.icons?.next)] },
                     ),
               ],
             },

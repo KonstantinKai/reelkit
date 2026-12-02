@@ -5,6 +5,8 @@ description: Complete reference for @reelkit/angular components, inputs, outputs
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ Selector: `rk-reel-indicator`
 | Output | Type | Description |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | Emitted when a dot is clicked; provides the dot index |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+Selector: `rk-overlay-icon`
+
+Draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor`, the same one the lightbox and the players use on their buttons. Use it in a custom slide or control to match their look. The host lays itself out as `display: contents`, so the `<svg>` is the flex item of the surrounding button. The icon is decorative (`aria-hidden`), so give that button its own `aria-label`.
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | required | Path data drawn on a 24 by 24 view box: one of the `kIcon*` glyphs the package re-exports (`kIconX`, `kIconChevronUp`, …), or your own list of `d` strings |
+| `size` | `number` | required | Width and height, in pixels |
+| `strokeWidth` | `number` | 2 | Stroke width on the 24 by 24 view box |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+Selector: `rk-overlay-icon-outlet`
+
+Draws one overlay icon with the same overrides the lightbox and the players offer: the template passed to `icon` when given, else the nearest overlay's `icons` entry for `name`, else `fallback` through `rk-overlay-icon`. An overlay becomes "the nearest overlay" by listing `provideOverlayIcons(() => TheOverlayComponent)` in its `providers`; the component must have an `icons` input (`OverlayIconsSource`). `OverlayIconDefaults<K>` types a table of fallbacks, one `OverlayIconDefault` (`glyph`, `size`, optional `strokeWidth`) per name. Overrides render as given, so their size is up to whoever passes them. The host is laid out as `display: contents`, like `rk-overlay-icon`.
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | required | Icon name looked up in the nearest overlay's `icons` |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | Template passed to the component itself; wins over the overlay's |
+| `fallback` | `OverlayIconDefault` | required | Glyph, size and stroke width drawn when nothing overrides the icon |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

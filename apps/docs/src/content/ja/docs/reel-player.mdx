@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 `@reelkit/react-reel-player` を使った、Instagram Reels／TikTok 風のフルスクリーン動画プレイヤーのコンポーネントです。
 
@@ -126,7 +128,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコンに `lucide-react` を使います。別のアイコンライブラリを使いたい場合は、`renderControls` と `renderNavigation` で独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` prop で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`renderControls` と `renderNavigation` でコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -139,7 +141,6 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
   code={fullCode}
   title="ReelPlayerPage.tsx"
   stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 サムネイルのグリッドからプレーヤーを開き、見終えた位置に戻すまでの流れは[グリッドからプレーヤーへのレシピ](/docs/recipes/grid-to-player)を参照してください。
@@ -191,6 +192,22 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 `renderNestedSlide` で、複数メディアのカルーセル内の個々のスライドをカスタマイズします。`props.defaultContent` でデフォルトの ImageSlide／VideoSlide を包むか、完全に置き換えます：
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### アイコン [#icons]
+
+`icons` を渡すと、デフォルトのアイコンを名前を指定して差し替えられます。指定しなかった名前はデフォルトのままです。各値はそのまま描画されるので、アイコンのサイズは自分で指定してください。
+
+<CodeBlock code={icons} language="tsx" />
+
+キー（`ReelPlayerIconKey`）：`close`、`prev`、`next`、`nestedPrev`、`nestedNext`、`soundOn`、`soundOff`、`like`、`error`。`prev` と `next` は縦フィードの矢印、`nestedPrev` と `nestedNext` はマルチメディア投稿の矢印です。マップの型は `ReelPlayerIcons` で、これらのキーから `ReactNode` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：コンポーネント自身のアイコン prop、次に最も近いオーバーレイの `icons` のエントリ、最後にデフォルト。`renderControls`、`renderNavigation`、`renderSlideOverlay` の中で描画したサブコンポーネントもオーバーレイの `icons` を引き継ぐので、独自のコントロールでもアイコンを渡し直す必要はありません。
+
+| コンポーネント | アイコンの props | 上書きするオーバーレイのキー |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## URL の状態 [#url-state]
 
@@ -267,6 +284,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | オーバーレイの描画先の要素。`() => ref.current` のような関数はオーバーレイが開くときに読まれます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 | `aspectRatio` | `number` | 9/16 (0.5625) | デスクトップでのプレイヤーのコンテナーの幅と高さの比。幅 768px 以下ではプレイヤーは常に全画面を使います。0、負の値、有限でない値は 9/16 になります。 |
 | `content` | `T[]` | 必須 | コンテンツアイテムの配列（ジェネリックで、デフォルトは ContentItem） |
+| `icons` | `ReelPlayerIcons` | - | デフォルトを名前で置き換えるアイコン。それぞれそのまま描画されるので、サイズは自分で指定してください。[アイコン](#icons)を参照してください。 |
 | `initialIndex` | `number` | 0 | 開始時のスライドのインデックス |
 | `initialInnerIndex` | `number` | 0 | 最初に表示する投稿でだけ使う、内側のメディアのインデックス。二軸の URL で、複数メディアの投稿の特定の画像へ直接リンクできます。プレイヤーが開いてユーザーが移動したあとは無視されます。 |
 | `isOpen` | `boolean` | 必須 | オーバーレイの表示を制御します。URL で開閉を決めたい場合は、別のコンポーネントの ReelPlayerUrlOverlay を使ってください（下の URL の状態を参照）。 |
@@ -377,19 +395,25 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+`icons` のマップと、そのキーの型 `ReelPlayerIconKey` です。[アイコン](#icons)を参照してください。
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## サブコンポーネント [#sub-components]
 
 独自のレンダープロップで組み合わせるために公開されている、再利用できる部品です：
 
 ### CloseButton [#closebutton]
 
-デフォルトのプレイヤーのスタイルを持つ、単独の閉じるボタンです。`renderControls` の中で使います。
+デフォルトのプレイヤーのスタイルを持つ、単独の閉じるボタンです。`renderControls` の中で使います。X を置き換えるには `icon` を渡します。これはオーバーレイの `icons.close` より優先されます。
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-単独のサウンド切り替えボタンです。`SoundProvider` の中に置く必要があります（ReelPlayerOverlay が自動で用意します）。
+単独のサウンド切り替えボタンです。`SoundProvider` の中に置く必要があります（ReelPlayerOverlay が自動で用意します）。`soundOnIcon` と `soundOffIcon` は 2 つのアイコンを置き換え、オーバーレイの `icons.soundOn` と `icons.soundOff` より優先されます。
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -401,7 +425,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 
 ### SlideOverlay [#slideoverlay]
 
-作者、説明、いいねを表示するデフォルトのグラデーションのオーバーレイです。コンテンツに必要なフィールドがあれば自動で描画されます。置き換えるか非表示にするには `renderSlideOverlay` を使います。
+作者、説明、いいねを表示するデフォルトのグラデーションのオーバーレイです。コンテンツに必要なフィールドがあれば自動で描画されます。置き換えるか非表示にするには `renderSlideOverlay` を使います。`likeIcon` はいいね数の横のハートを置き換え、オーバーレイの `icons.like` より優先されます。
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

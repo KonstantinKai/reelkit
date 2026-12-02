@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 Ein Overlay für Stories im Stil von Instagram für React, gebaut mit `@reelkit/react-stories-player`.
 
@@ -138,7 +140,7 @@ Vergiss nicht, die Styles zu importieren:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Der Standard-Header nutzt `lucide-react` für die Icons. Wenn du eine andere Icon-Bibliothek bevorzugst, gib mit `renderHeader` und `renderNavigation` deine eigenen vor.
+  Die Standard-Icons liefert das Paket selbst mit. Über die Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst mit `renderHeader` und `renderNavigation` ganze Bedienelemente aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -254,6 +256,7 @@ Standardmäßig sitzen eine Fortschrittsleiste und ein Header über dem Player u
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | Ref für den Zugriff auf die imperative StoriesApi |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | Layout auf dem Desktop. 'carousel' zeigt benachbarte Gruppen als Vorschaukarten neben der aktiven Story und gleitet zwischen den Gruppen. Smartphones zeigen die Story immer allein. Der Typ wird als `DesktopLayout` exportiert. |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | Wo Fortschrittsleiste und Header sitzen. 'overlay' zeichnet eine Kopie über dem Player; 'group' zeichnet eine in jeder Gruppen-Slide, sodass sich beide mit der Gruppe drehen. Der Typ wird als `ChromePlacement` exportiert. |
+| `icons` | `StoriesIcons` | - | Icons, die die Standard-Icons per Name ersetzen. Jedes wird so gerendert, wie es ist, die Größe legst du also selbst fest. Siehe [Icons](#icons). |
 | `viewed` | `StoriesViewedStateController` | - | Was gesehen wurde, aus createStoriesViewedStateController(). Gruppen setzen bei ihrer ersten ungesehenen Story fort, jede gezeigte Story wird aufgezeichnet, und Karussellkarten dämpfen den Ring einer bis zum Ende angeschauten Gruppe. Übergib denselben Controller an StoriesRingList. |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | Eigener Renderer für den Header. Bekommt Person, Story sowie den Zustand von Pause und Ton. Mit `chromePlacement="group"` liegt er im Wischbereich; siehe [Fortschrittsleiste und Header pro Gruppe](/docs/stories-player#chrome-placement). |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | Eigener Renderer für den Footer. Bekommt Informationen zu Person und Story. |
@@ -361,6 +364,16 @@ Ersetze den Inhalt einer Karte im Desktop-Karussell. Der Player positioniert, sk
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen; Namen, die du weglässt, behalten ihren Standard. Jeder Wert wird so gerendert, wie er ist, die Größe des Icons legst du also selbst fest.
+
+<CodeBlock code={icons} language="tsx" />
+
+Schlüssel (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`. Der Typ der Map ist `StoriesIcons`, ein partieller Record dieser Schlüssel auf `ReactNode`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: die eigene Icon-Prop der Komponente, dann der Eintrag in `icons` des nächstgelegenen Overlays, dann der Standard. Ein `StoryHeader`, den du in `renderHeader` renderst, übernimmt die `icons` des Overlays ebenfalls, sodass ein eigener Header deine Icons behält, ohne dass du sie erneut übergeben musst. `StoryHeader` hat eine eigene Prop `icons` mit den Einträgen `close`, `soundOn`, `soundOff`, `play` und `pause`.
+
 ## StoriesApi [#storiesapi]
 
 Nutze das Prop `apiRef` für die imperative Steuerung:
@@ -407,7 +420,7 @@ Schnelle, segmentierte Fortschrittsleiste auf Canvas. Zeichnet ein Segment pro S
 
 ### StoryHeader [#storyheader]
 
-Standard-Header mit Avatar, Name, Verifiziert-Badge, relativem Zeitstempel, Schalter für Pause und Wiedergabe, Schalter für den Ton, Lade-Spinner und Schließen-Button. Wird automatisch verwendet, wenn kein `renderHeader` angegeben ist.
+Standard-Header mit Avatar, Name, Verifiziert-Badge, relativem Zeitstempel, Schalter für Pause und Wiedergabe, Schalter für den Ton, Lade-Spinner und Schließen-Button. Wird automatisch verwendet, wenn kein `renderHeader` angegeben ist. Seine Prop `icons` nimmt die Einträge `close`, `soundOn`, `soundOff`, `play` und `pause`; jeder hat Vorrang vor den `icons` des Overlays, und weggelassene Namen fallen auf die des Overlays zurück, danach auf die Standards.
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Alles, was du brauchst, kommt aus diesem Paket, daher ist ein direkter Import au
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+Die Map `icons` und ihre Schlüssel, `StoriesIconKey`. Siehe [Icons](#icons).
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## Eigene Story-Typen [#custom-story-types]
 

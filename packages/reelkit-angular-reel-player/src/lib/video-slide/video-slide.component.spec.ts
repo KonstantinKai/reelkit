@@ -83,6 +83,20 @@ jest.mock('@reelkit/angular', () => {
     })),
     __mockShared: shared,
     __mockVideo: mockVid,
+    ...Object.fromEntries(
+      Object.entries(jest.requireActual('@reelkit/core')).filter(([name]) =>
+        name.startsWith('kIcon'),
+      ),
+    ),
+    OverlayIconComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon.component',
+    ).OverlayIconComponent,
+    OverlayIconOutletComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).OverlayIconOutletComponent,
+    provideOverlayIcons: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).provideOverlayIcons,
   };
 });
 

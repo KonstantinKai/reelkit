@@ -45,6 +45,14 @@
 
 export { ReelComponent } from './lib/reel/reel.component';
 export { ReelIndicatorComponent } from './lib/reel-indicator/reel-indicator.component';
+export { OverlayIconComponent } from './lib/overlay-icon/overlay-icon.component';
+export {
+  OverlayIconOutletComponent,
+  provideOverlayIcons,
+  type OverlayIconDefault,
+  type OverlayIconDefaults,
+  type OverlayIconsSource,
+} from './lib/overlay-icon/overlay-icon-outlet.component';
 
 export {
   RkReelItemDirective,

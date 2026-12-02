@@ -90,6 +90,63 @@ export class AppComponent {
 | ---------- | ---------------------- | ---------------------- |
 | `dotClick` | `EventEmitter<number>` | Dot click; emits index |
 
+## OverlayIconComponent (rk-overlay-icon) Inputs
+
+Draws a default overlay icon as inline `<svg>` coloured by `currentColor`, same as the lightbox + players' buttons. Use in custom slides / controls to match their look. Host is `display: contents` (svg = button's flex item). Decorative (`aria-hidden`): label the surrounding button.
+
+| Input         | Type                | Default  | Description                                                                                                 |
+| ------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph (`kIconX`, `kIconChevronUp`, …) or own `d` list |
+| `size`        | `number`            | required | Width + height, px                                                                                          |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                                                          |
+
+```typescript
+import { OverlayIconComponent, kIconX } from '@reelkit/angular';
+
+@Component({
+  imports: [OverlayIconComponent],
+  template: `<button aria-label="Close" (click)="closed.emit()">
+    <rk-overlay-icon [glyph]="glyph" [size]="24" />
+  </button>`,
+})
+export class CloseButtonComponent {
+  protected readonly glyph = kIconX;
+  readonly closed = output<void>();
+}
+```
+
+## OverlayIconOutletComponent (rk-overlay-icon-outlet) Inputs
+
+Draws one overlay icon with the lightbox + players' override rules: `icon` template → nearest overlay's `icons` entry for `name` → `fallback` via `rk-overlay-icon`. An overlay registers with `provideOverlayIcons(() => TheOverlayComponent)` in `providers`; it must have an `icons` input (`OverlayIconsSource`). `OverlayIconDefaults<K>` types a fallback table, one `OverlayIconDefault` (`glyph`, `size`, `strokeWidth?`) per name. Overrides render as given (caller sizes them). Host is `display: contents`.
+
+| Input      | Type                             | Default     | Description                                               |
+| ---------- | -------------------------------- | ----------- | --------------------------------------------------------- |
+| `name`     | `string`                         | required    | Icon name looked up in the nearest overlay's `icons`      |
+| `icon`     | `TemplateRef<void> \| undefined` | `undefined` | Template passed to the component; wins over the overlay's |
+| `fallback` | `OverlayIconDefault`             | required    | Glyph, size, stroke width drawn when nothing overrides it |
+
+```typescript
+import {
+  OverlayIconOutletComponent,
+  provideOverlayIcons,
+  kIconX,
+} from '@reelkit/angular';
+
+@Component({
+  selector: 'my-overlay',
+  imports: [OverlayIconOutletComponent],
+  providers: [provideOverlayIcons(() => MyOverlayComponent)],
+  template: `<button aria-label="Close" (click)="closed.emit()">
+    <rk-overlay-icon-outlet name="close" [fallback]="closeDefault" />
+  </button>`,
+})
+export class MyOverlayComponent {
+  readonly icons = input<Partial<Record<'close', TemplateRef<void>>>>();
+  readonly closed = output<void>();
+  protected readonly closeDefault = { glyph: kIconX, size: 24 };
+}
+```
+
 ## RK_REEL_CONTEXT Injection Token
 
 When `<rk-reel>` is parent, provides reactive context children inject. Used internally by `rk-reel-indicator` for auto-connect; inject it in custom components that need slider context.
@@ -256,4 +313,5 @@ protected readonly photo = createOverlayUrlState({
 - Size detection: `observeElementSize`, `getViewportSize`, `observeViewportSize`, `isMobileWidth`, `fitAspectRatio`, `isTouchDevice`
 - Autoplay & download: `createTimerController`, `createSlideshowController`, `downloadFile`
 - Video: `captureFrame`, `createSharedVideo`, `playVideo` — `playVideo(video)` always returns a promise (`play()` returns nothing in older Safari + jsdom), so `.catch` is safe in a custom video slide
+- Overlay icons: `kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff` — glyphs for `rk-overlay-icon`
 - Signals: `Signal`, `ComputedSignal`, `createSignal`, `createComputed`, `reaction`, `batch`

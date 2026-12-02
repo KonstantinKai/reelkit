@@ -21,6 +21,8 @@ import { ReelPlayerOverlay } from '@reelkit/vue-reel-player';
 import '@reelkit/vue-reel-player/styles.css';
 ```
 
+Default icons ship with the package; replace any by name via `icons` (see Icons), or whole controls via `#controls` / `#navigation` slots.
+
 Requires Vue ≥3.3 (peer `vue >=3.3.0`): overlays are generic setup-function components; older runtime drops their props + events.
 
 ## Quick Start
@@ -101,6 +103,7 @@ interface TimelineBarProps {
 - `MediaType` = `'image' | 'video'` — kind of a `MediaItem`, picks `ImageSlide` or `VideoSlide`.
 - `TimelineMode` = `'auto' | 'always' | 'never'` — value of `timeline` prop; `'auto'` = videos longer than `timelineMinDurationSeconds`.
 - `TimelineSlotScope<T>` — scope of `#timeline`: `{ item, activeIndex, timelineState, defaultContent }`.
+- `ReelPlayerIconKey` = `'close' | 'prev' | 'next' | 'nestedPrev' | 'nestedNext' | 'soundOn' | 'soundOff' | 'like' | 'error'`; `ReelPlayerIcons` = `Partial<Record<ReelPlayerIconKey, Component>>` — value of `icons` prop (see Icons).
 
 ## Scoped Slots
 
@@ -115,6 +118,51 @@ interface TimelineBarProps {
 | `slide`            | `{ item, index, size, isActive, slideKey, defaultContent, onReady, onWaiting, onError }`                       | Fully custom slide content (falls back to default if omitted)                            |
 | `slideOverlay`     | `{ item, index, isActive }`                                                                                    | Per-slide overlay (author info, likes, description, etc.)                                |
 | `timeline`         | `{ item, activeIndex, timelineState, defaultContent }`                                                         | Custom playback timeline bar. Use `defaultContent()` to wrap built-in `<TimelineBar />`. |
+
+## Icons
+
+Defaults = inline SVG in `currentColor` (colour via button / error tokens), shipped with the package. `icons` replaces any by name. Value = Vue component rendered without props → size it yourself; omitted names keep default.
+
+```vue
+<script setup lang="ts">
+import { h } from 'vue';
+import { ThumbsUp, Volume, VolumeOff, X } from 'lucide-vue-next';
+import {
+  CloseButton,
+  ReelPlayerOverlay,
+  SoundButton,
+  type ReelPlayerIcons,
+} from '@reelkit/vue-reel-player';
+
+const icons: ReelPlayerIcons = {
+  close: () => h(X, { size: 24 }),
+  soundOn: () => h(Volume, { size: 22 }),
+  soundOff: () => h(VolumeOff, { size: 22 }),
+  like: () => h(ThumbsUp, { size: 16 }),
+};
+const BoldClose = () => h(X, { size: 24, strokeWidth: 3 });
+</script>
+
+<template>
+  <ReelPlayerOverlay v-model:is-open="open" :content="content" :icons="icons">
+    <template #controls="{ onClose }">
+      <CloseButton :on-click="onClose" :icon="BoldClose" />
+      <SoundButton />
+    </template>
+  </ReelPlayerOverlay>
+</template>
+```
+
+| Key                         | Where                                   |
+| --------------------------- | --------------------------------------- |
+| `close`                     | Close button                            |
+| `prev` / `next`             | Vertical feed arrows (desktop)          |
+| `nestedPrev` / `nestedNext` | Inner slider arrows of multi-media post |
+| `soundOn` / `soundOff`      | Sound toggle, sound on / muted          |
+| `like`                      | Heart by like count in `SlideOverlay`   |
+| `error`                     | `ErrorIndicator` when media fails       |
+
+Precedence: component's own icon prop (`icon` on `CloseButton` / `ErrorIndicator`, `soundOnIcon` / `soundOffIcon` on `SoundButton`, `likeIcon` on `SlideOverlay`, `icons` on `PlayerControls`) > overlay `icons` entry (inherited by components in `#controls` / `#navigation` / `#slideOverlay` / `#error` slots) > default. Same names in React + Angular players.
 
 ## Custom Content Types
 
@@ -283,6 +331,7 @@ Type: `ReelPlayerOverlayProps<T>`
 | `aspectRatio`                | `number`                        | `9 / 16`         | Width/height ratio for desktop container. ≤768px wide = full viewport. Zero/negative/non-finite → 9/16.                                                                  |
 | `enableNavKeys`              | `boolean`                       | `true`           | Enable keyboard arrow-key navigation                                                                                                                                     |
 | `enableWheel`                | `boolean`                       | `true`           | Enable mouse-wheel navigation                                                                                                                                            |
+| `icons`                      | `ReelPlayerIcons`               | —                | Icon components replacing defaults by name; components in `#controls` / `#navigation` / `#slideOverlay` / `#error` slots inherit them (see Icons)                        |
 | `initialIndex`               | `number`                        | `0`              | Zero-based index of initial visible item                                                                                                                                 |
 | `initialInnerIndex`          | `number`                        | `0`              | Inner media index to open at, for the initially visible post only — two-axis URL deep-link into a specific image of a multi-media post. Ignored once the user navigates. |
 | `loop`                       | `boolean`                       | `false`          | Enable infinite loop between slides                                                                                                                                      |
@@ -296,7 +345,7 @@ Type: `ReelPlayerOverlayProps<T>`
 
 Type: `ReelPlayerUrlOverlayProps<T>`
 
-Takes every `ReelPlayerOverlay` prop except `is-open`, replaced by a `controller`. Emits `close`, `slide-change`, `api-ready` — but no `update:is-open`. `initial-index` is ignored — the controller's position picks the slide, so a value passed alongside it is overwritten on every open.
+Takes every `ReelPlayerOverlay` prop except `is-open` (`icons` included), replaced by a `controller`. Emits `close`, `slide-change`, `api-ready` — but no `update:is-open`. `initial-index` is ignored — the controller's position picks the slide, so a value passed alongside it is overwritten on every open.
 
 | Prop         | Type                 | Default  | Description                                                                                                                                                                         |
 | ------------ | -------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -319,16 +368,16 @@ Drop these into custom `#controls`, `#slide`, or `#slideOverlay` templates. Pass
 | Component           | Description                                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ReelPlayerOverlay` | The full-screen player overlay itself. Mounts a `SoundProvider` and a `TimelineProvider` for its descendants.                                                                                    |
-| `CloseButton`       | Standalone circular close button with default reel-player styling. Use inside `#controls`.                                                                                                       |
-| `SoundButton`       | Mute/unmute toggle. Render inside a `SoundProvider` (`ReelPlayerOverlay` provides one). Hidden when the active slide has no video.                                                               |
+| `CloseButton`       | Standalone circular close button with default reel-player styling. Use inside `#controls`. `icon` replaces the X.                                                                                |
+| `SoundButton`       | Mute/unmute toggle. Render inside a `SoundProvider` (`ReelPlayerOverlay` provides one). Hidden when the active slide has no video. `soundOnIcon` / `soundOffIcon` replace the state icons.       |
 | `TimelineProvider`  | Provides the timeline state read by `TimelineBar` and the `#timeline` slot. Mounted automatically inside `ReelPlayerOverlay`.                                                                    |
 | `TimelineBar`       | Default playback scrub bar. Reads the nearest `TimelineProvider` and renders track, buffered ranges, progress fill, and scrub pill. Theme via `--rk-reel-timeline-*` or replace via `#timeline`. |
-| `SlideOverlay`      | Default gradient overlay showing author, description, and likes. Renders when content carries those fields. Replace or hide via `#slideOverlay`.                                                 |
+| `SlideOverlay`      | Default gradient overlay showing author, description, and likes. Renders when content carries those fields. Replace or hide via `#slideOverlay`. `likeIcon` replaces the heart.                  |
 | `ImageSlide`        | Image slide with lazy loading and `object-fit: cover` by default. Compose inside `#slide` to customise image rendering while keeping built-in behaviour.                                         |
 | `VideoSlide`        | Video slide backed by a shared `<video>` element. Handles iOS sound continuity, poster frames, and position memory. Render inside a `SoundProvider`.                                             |
-| `PlayerControls`    | Default controls when no `#controls` slot: `CloseButton` + (with `show-sound`) `SoundButton`. Props `showSound`, `soundDisabled`, `onClose`.                                                     |
+| `PlayerControls`    | Default controls when no `#controls` slot: `CloseButton` + (with `show-sound`) `SoundButton`. Props `showSound`, `soundDisabled`, `icons` (`close`, `soundOn`, `soundOff`), `onClose`.           |
 | `LoadingIndicator`  | Full-slide wave loader while media buffers. No props; reuse inside own `#loading`.                                                                                                               |
-| `ErrorIndicator`    | Default message when media fails to load. No props; reuse inside own `#error`.                                                                                                                   |
+| `ErrorIndicator`    | Default broken-image icon + "Content unavailable" when media fails to load. Props `ErrorIndicatorProps`: `icon?` (→ overlay `icons.error` → default). Reuse inside own `#error`.                 |
 
 Timeline composables (outside `#timeline`):
 

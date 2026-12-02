@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 Overlay de stories al estilo Instagram para Vue 3, con `@reelkit/vue-stories-player`. Usa el mismo motor `@reelkit/stories-core` que el player de React, así que el comportamiento, las clases CSS y los tokens de tema son los mismos.
 
@@ -119,7 +120,7 @@ Importa la hoja de estilos una vez en el punto de entrada de la aplicación (o e
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Iconos">
-  La cabecera y las flechas de navegación por defecto usan iconos de `lucide-vue-next`. Si prefieres otra biblioteca de iconos, sustitúyelos con los slots con ámbito `#header` y `#navigation`.
+  Los iconos por defecto vienen con el paquete. Sustituye cualquiera de ellos por nombre con la prop `icons` (consulta [Iconos](#icons)), o cambia la cabecera y las flechas enteras con los slots con ámbito `#header` y `#navigation`.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 o posterior">
@@ -219,6 +220,7 @@ Por defecto, una barra de progreso y una cabecera quedan encima del reproductor 
 | `groups` | `StoriesGroup<T>[]` | `required` | Grupos de stories que se muestran. Los grupos o stories añadidos con el player abierto se recogen, tanto si se sustituye el array como si se añade al mismo. |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | Transición del slider exterior (el de grupos). Se ignora mientras se ve el carrusel de escritorio, que se desplaza en su lugar. |
 | `hide-ui-on-pause` | `boolean` | `true` | Oculta la barra de progreso y la cabecera mientras dura la pausa por pulsación larga |
+| `icons` | `StoriesIcons` | — | Componentes de icono que sustituyen a los de por defecto por nombre; un `StoryHeader` en el slot `#header` los hereda. Consulta [Iconos](#icons). |
 | `initial-group-index` | `number` | `0` | Índice del grupo visible al principio, empezando en cero |
 | `initial-story-index` | `number` | retomada; si no, `0` | Índice de la story visible al principio, empezando en cero. Nombrar una gana a cualquier cosa recordada; omítela y el grupo de apertura retoma como todos los demás. |
 | `inner-transition-duration` | `number` | `200` | Duración del fundido entre stories, en milisegundos |
@@ -232,7 +234,7 @@ Por defecto, una barra de progreso y una cabecera quedan encima del reproductor 
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-Acepta todas las props anteriores salvo el trío del estado de apertura — `is-open`, `initial-group-index`, `initial-story-index` —, que viene del controlador.
+Acepta todas las props anteriores, `icons` incluida, salvo el trío del estado de apertura — `is-open`, `initial-group-index`, `initial-story-index` —, que viene del controlador.
 
 | Prop | Tipo | Valor por defecto | Descripción |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ El ámbito lleva señales del core en lugar de números normales, así que el te
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## Iconos [#icons]
+
+Los iconos por defecto vienen con el paquete como SVG en línea dibujado en `currentColor`, así que los tokens de color de la cabecera, la navegación y el error les dan color. Pasa `icons` para sustituir cualquiera de ellos por nombre. Cada valor es un componente de Vue que se renderiza sin props, así que el tamaño corre de tu cuenta; un nombre que no indiques conserva el de por defecto.
+
+<CodeBlock code={icons} language="vue" />
+
+| Clave | Dónde aparece |
+| --- | --- |
+| `close` | Botón de cerrar de la cabecera |
+| `prev` / `next` | Flechas de navegación en escritorio |
+| `soundOn` / `soundOff` | Botón de sonido de la cabecera en las stories de vídeo, con sonido / silenciado |
+| `play` / `pause` | Botón de pausa de la cabecera, en pausa / reproduciendo |
+| `error` | Panel "Content unavailable" por defecto de una story que no se pudo cargar |
+
+Qué icono dibuja un control; gana la primera coincidencia:
+
+1. La prop `icons` de un `StoryHeader` que renderizas tú. Acepta `close`, `soundOn`, `soundOff`, `play` y `pause`.
+2. La entrada de `icons` del overlay. Un `StoryHeader` dentro del slot `#header` también la hereda.
+3. El icono por defecto.
+
+Los tipos se exportan: `StoriesIcons` es `Partial<Record<StoriesIconKey, Component>>`, y `StoriesIconKey` es la unión de los nombres de arriba. Los reproductores de stories de React y Angular usan los mismos nombres.
+
 ## Transiciones [#transitions]
 
 `group-transition` controla el efecto 3D al cambiar de autor. Importa las funciones de transición desde `@reelkit/vue`:
@@ -363,7 +387,7 @@ Piezas exportadas, para componer dentro de los slots o usar por separado: `Stori
 | `ImageStorySlide` | Diapositiva de imagen a sangre con `object-fit: cover`, que informa de carga y error mediante callbacks. |
 | `StoriesRing` | Avatar circular con el anillo en degradado. Dos estados: si queda algo por ver gira, y una vez visto entero se queda liso. Emite `click`. |
 | `StoriesRingList` | Fila horizontal de anillos con el nombre del autor, uno por grupo. Emite `select` con el índice del grupo. |
-| `StoryHeader` | La cabecera por defecto: avatar, nombre, distintivo de verificado, tiempo relativo, pausa, sonido, cerrar y el indicador de carga. |
+| `StoryHeader` | La cabecera por defecto: avatar, nombre, distintivo de verificado, tiempo relativo, pausa, sonido, cerrar y el indicador de carga. Su prop `icons` acepta `close`, `soundOn`, `soundOff`, `play` y `pause`, y cada una tiene prioridad sobre el `icons` del overlay. |
 | `VideoStorySlide` | Diapositiva de vídeo apoyada en el único elemento `<video>` compartido, para la continuidad del sonido en iOS. Gestiona la reproducción automática, los fotogramas de póster y el aviso de duración. |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ El tipo de props de cada componente también se exporta: `StoriesOverlayProps`, 
 Todos los tipos de ámbito se exportan, así que puedes anotar un slot donde el compilador no lo infiera: `HeaderSlotScope`, `FooterSlotScope`, `SlideSlotScope`, `NavigationSlotScope`, `ProgressBarSlotScope`, `LoadingSlotScope`, `ErrorSlotScope` y `GroupPreviewSlotScope`, junto a `StoriesApi`:
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### Tipos de iconos [#icon-types]
+
+| Tipo | Definición | Descripción |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | Nombres de los iconos que dibuja el reproductor. Consulta [Iconos](#icons). |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | Valor de la prop `icons`. |
 
 ## Tipos de story propios [#custom-story-types]
 

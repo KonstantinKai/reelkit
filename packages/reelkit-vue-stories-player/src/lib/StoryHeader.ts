@@ -1,6 +1,6 @@
 import { defineComponent, h, type ExtractPropTypes, type PropType } from 'vue';
-import { X, Pause, Play, Volume2, VolumeX } from 'lucide-vue-next';
 import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
+import { useStoriesIcon, type StoriesIcons } from './icons';
 import './StoryHeader.css';
 
 /** Props accepted by the {@link StoryHeader} component. */
@@ -35,6 +35,18 @@ const storyHeaderProps = {
    * @default true
    */
   visible: { type: Boolean, default: true },
+
+  /**
+   * Icon components for the header's buttons (`close`, `soundOn`,
+   * `soundOff`, `play`, `pause`). Each wins over the overlay's `icons`; names
+   * left out fall back to the overlay's, then to the defaults.
+   */
+  icons: {
+    type: Object as PropType<
+      Pick<StoriesIcons, 'close' | 'soundOn' | 'soundOff' | 'play' | 'pause'>
+    >,
+    default: undefined,
+  },
 
   /** Required — the close button is always drawn, so it always needs a home. */
   onClose: { type: Function as PropType<() => void>, required: true as const },
@@ -83,6 +95,7 @@ export const StoryHeader = defineComponent({
   name: 'StoryHeader',
   props: storyHeaderProps,
   setup(props) {
+    const icon = useStoriesIcon();
     return () =>
       h(
         'div',
@@ -119,7 +132,11 @@ export const StoryHeader = defineComponent({
                     onClick: () => props.onToggleSound?.(),
                     'aria-label': props.isMuted ? 'Unmute' : 'Mute',
                   },
-                  [h(props.isMuted ? VolumeX : Volume2, { size: 20 })],
+                  [
+                    props.isMuted
+                      ? icon('soundOff', props.icons?.soundOff)
+                      : icon('soundOn', props.icons?.soundOn),
+                  ],
                 )
               : null,
             props.onTogglePause
@@ -131,7 +148,11 @@ export const StoryHeader = defineComponent({
                     onClick: () => props.onTogglePause?.(),
                     'aria-label': props.isPaused ? 'Play' : 'Pause',
                   },
-                  [h(props.isPaused ? Play : Pause, { size: 20 })],
+                  [
+                    props.isPaused
+                      ? icon('play', props.icons?.play)
+                      : icon('pause', props.icons?.pause),
+                  ],
                 )
               : null,
             h(
@@ -141,7 +162,7 @@ export const StoryHeader = defineComponent({
                 onClick: () => props.onClose(),
                 'aria-label': 'Close',
               },
-              [h(X, { size: 24 })],
+              [icon('close', props.icons?.close)],
             ),
           ]),
         ],

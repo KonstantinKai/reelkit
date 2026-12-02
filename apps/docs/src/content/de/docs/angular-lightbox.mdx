@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 Lightbox im Vollbild für Bild- und Videogalerien in Angular, gebaut auf `@reelkit/angular-lightbox`.
 
@@ -116,7 +117,7 @@ Registriere das Stylesheet einmal:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Symbole">
-  Die Standard-Steuerelemente nutzen `lucide-angular` für die Symbole. Wenn du eine andere Symbolbibliothek bevorzugst, nutze die Template-Slots `rkLightboxControls` und `rkLightboxNavigation`, um deine eigenen einzusetzen.
+  Die Standard-Icons liefert das Paket selbst mit. Über den Input `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst über die Template-Slots `rkLightboxControls` und `rkLightboxNavigation` ganze Steuerelemente aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -232,6 +233,24 @@ Ein eigenes `rkLightboxControls`-Template erhält `isDownloading` und, nur wenn 
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | Download-Button, deaktiviert während `downloading`. Wird von den Standard-Steuerelementen mit `showDownload` angezeigt. |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | Schalter für den Ton bei Video-Elementen. Wird von den Standard-Steuerelementen auf einem Video-Slide angezeigt; setze ihn in dein eigenes Template `rkLightboxControls`, um ihn zu behalten. |
 
+## Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen. Jeder Wert ist eine Referenz auf ein `ng-template`; Namen, die du weglässt, behalten ihren Standard.
+
+<CodeBlock code={icons} language="typescript" />
+
+Schlüssel (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. Der Typ der Map ist `LightboxIcons`, ein partieller Record dieser Schlüssel auf `TemplateRef<void>`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: der eigene Icon-Input des Buttons, dann der Eintrag in `icons` des nächstgelegenen Overlays, dann der Standard. Steuerelement-Komponenten in einem Template `rkLightboxControls` oder `rkLightboxNavigation` übernehmen die `icons` des Overlays ebenfalls, sodass eine eigene Leiste deine Icons behält, ohne dass du sie erneut übergeben musst. Templates werden so gerendert, wie sie sind, ohne Kontext und ohne Größenangabe, also lege die Größe des Icons im Template fest.
+
+| Komponente | Icon-Inputs | Overlay-Schlüssel, die sie überschreiben |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## Inputs von RkLightboxUrlOverlayComponent [#rklightboxurloverlaycomponent-inputs]
 
 Nimmt jeden Input von `rk-lightbox-overlay` außer `isOpen` an, der durch einen Controller ersetzt wird. Die Outputs sind dieselben `closed` und `slideChange`; das Schließen steuert die URL, daher ist `closed` eine Benachrichtigung und nicht der Mechanismus.
@@ -262,6 +281,7 @@ Nimmt jeden Input von `rk-lightbox-overlay` außer `isOpen` an, der durch einen 
 | `autoAdvanceInterval` | `number` | 5000 | Wie lange jedes Bild während einer Diashow stehen bleibt, in ms, gezählt ab dem Laden |
 | `showDownload` | `boolean` | false | Fügt einen Download-Button für das aktive Element hinzu. Siehe [Download](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Barrierefreie Beschriftung für den Dialogbereich |
+| `icons` | `LightboxIcons` | — | Templates, die die Standard-Icons per Name ersetzen. Siehe [Icons](#icons). |
 
 Die Slider-Inputs oben (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) sind durch `ReelProxyProps` typisiert. Typisiere damit eine Wrapper-Komponente, die sie an die Lightbox weitergibt.
 

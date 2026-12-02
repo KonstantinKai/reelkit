@@ -146,6 +146,48 @@ const items = [];
 </template>
 ```
 
+## OverlayIcon
+
+`<OverlayIcon>` draws a default overlay icon as inline `<svg>` coloured by `currentColor`, same as the lightbox + players' buttons. Use in custom slides / controls to match their look. Decorative (`aria-hidden`): label the surrounding button. Props typed `OverlayIconProps`.
+
+| Prop          | Type                | Default  | Description                                                                                                 |
+| ------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph (`kIconX`, `kIconChevronUp`, …) or own `d` list |
+| `size`        | `number`            | required | Width + height, px                                                                                          |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                                                          |
+
+```vue
+<script setup lang="ts">
+import { OverlayIcon, kIconX } from '@reelkit/vue';
+</script>
+
+<template>
+  <button aria-label="Close" @click="$emit('close')">
+    <OverlayIcon :glyph="kIconX" :size="24" />
+  </button>
+</template>
+```
+
+## createOverlayIcons
+
+`createOverlayIcons(defaults)` builds an overlay's icon overrides; the lightbox + players are built on it, custom overlays get the same `icons` prop. `defaults` (`OverlayIconDefaults<K>`): icon name → glyph, size, stroke width drawn when nothing overrides. Returns `OverlayIconSet<K>`: `provideIcons(() => props.icons)` in the overlay's `setup`; `useIcon()` in a button's `setup` → renderer `(name, own?) => VNode` (own icon → nearest overlay's entry → default). Overrides render as given (caller sizes them). Call once at module level.
+
+```ts
+import { createOverlayIcons, kIconX } from '@reelkit/vue';
+
+const { provideIcons, useIcon } = createOverlayIcons<'close'>({
+  close: { glyph: kIconX, size: 24 },
+});
+
+// overlay setup
+provideIcons(() => props.icons);
+
+// button setup
+const icon = useIcon();
+return () =>
+  h('button', { 'aria-label': 'Close' }, [icon('close', props.icon)]);
+```
+
 ## useSwipeToClose Props (composable)
 
 For overlay packages dismissed via vertical swipe. The `<SwipeToClose>` component wraps its default slot in a touch-aware container that can be swiped to dismiss.
@@ -278,6 +320,7 @@ export const Feed = defineComponent(
 - Size detection: `observeElementSize`, `getViewportSize`, `observeViewportSize`, `isMobileWidth`, `fitAspectRatio`, `isTouchDevice`
 - Autoplay & download: `createTimerController`, `createSlideshowController`, `downloadFile`
 - Video: `captureFrame`, `createSharedVideo`, `playVideo` — `playVideo(video)` always returns a promise (`play()` returns nothing in older Safari + jsdom), so `.catch` is safe in a custom video slide
+- Overlay icons: `kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff` — glyphs for `OverlayIcon`
 - `hasRenderedNodes` — Vue slot helper, detect rendered children before fallback to default
 
 ## Vue Reactive Bridges

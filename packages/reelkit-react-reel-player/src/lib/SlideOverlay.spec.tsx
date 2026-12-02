@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
+import { kIconHeart } from '@reelkit/react';
 import SlideOverlay from './SlideOverlay';
+import { ReelPlayerIconsContext } from './icons';
 
 describe('SlideOverlay', () => {
   it('returns null when no props provided', () => {
@@ -80,7 +82,8 @@ describe('SlideOverlay', () => {
       container.querySelector('.rk-reel-slide-overlay-name')!.textContent,
     ).toBe('Jane');
     expect(
-      container.querySelector('.rk-reel-slide-overlay-description')!.textContent,
+      container.querySelector('.rk-reel-slide-overlay-description')!
+        .textContent,
     ).toBe('Amazing content');
     expect(
       container.querySelector('.rk-reel-slide-overlay-likes')!.textContent,
@@ -103,11 +106,15 @@ describe('SlideOverlay', () => {
     expect(
       container.querySelector('.rk-reel-slide-overlay-avatar'),
     ).not.toBeNull();
-    expect(container.querySelector('.rk-reel-slide-overlay-name')).not.toBeNull();
+    expect(
+      container.querySelector('.rk-reel-slide-overlay-name'),
+    ).not.toBeNull();
     expect(
       container.querySelector('.rk-reel-slide-overlay-description'),
     ).not.toBeNull();
-    expect(container.querySelector('.rk-reel-slide-overlay-likes')).not.toBeNull();
+    expect(
+      container.querySelector('.rk-reel-slide-overlay-likes'),
+    ).not.toBeNull();
   });
 
   it('omits author section when not provided', () => {
@@ -129,5 +136,40 @@ describe('SlideOverlay', () => {
       />,
     );
     expect(container.querySelector('.rk-reel-slide-overlay-likes')).toBeNull();
+  });
+});
+
+describe('SlideOverlay like icon', () => {
+  it('draws the default heart at 16px', () => {
+    const { container } = render(<SlideOverlay likes={3} />);
+
+    const svg = container.querySelector('.rk-reel-slide-overlay-likes svg')!;
+    expect(svg.getAttribute('width')).toBe('16');
+    expect(
+      Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+    ).toEqual([...kIconHeart]);
+  });
+
+  it('draws its own like icon over the overlay’s, and the overlay’s over the default', () => {
+    const { container, rerender } = render(
+      <ReelPlayerIconsContext.Provider
+        value={{ like: <i data-testid="overlay-like" /> }}
+      >
+        <SlideOverlay likes={3} />
+      </ReelPlayerIconsContext.Provider>,
+    );
+    expect(
+      container.querySelector('[data-testid="overlay-like"]'),
+    ).toBeTruthy();
+
+    rerender(
+      <ReelPlayerIconsContext.Provider
+        value={{ like: <i data-testid="overlay-like" /> }}
+      >
+        <SlideOverlay likes={3} likeIcon={<i data-testid="own-like" />} />
+      </ReelPlayerIconsContext.Provider>,
+    );
+    expect(container.querySelector('[data-testid="own-like"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="overlay-like"]')).toBeNull();
   });
 });

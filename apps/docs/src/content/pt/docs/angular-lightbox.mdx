@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 Galeria de imagens e vídeos em tela cheia para Angular, construída sobre `@reelkit/angular-lightbox`.
 
@@ -116,7 +117,7 @@ Registre a folha de estilos uma única vez:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Ícones">
-  Os controles padrão usam `lucide-angular` para os ícones. Se você prefere outra biblioteca de ícones, use os slots de template `rkLightboxControls` e `rkLightboxNavigation` para fornecer os seus.
+  Os ícones padrão vêm com o pacote. Substitua qualquer um deles pelo nome através do input `icons` (veja [Ícones](#icons)), ou troque controles inteiros pelos slots de template `rkLightboxControls` e `rkLightboxNavigation`.
 </Callout>
 
 ## Início rápido [#quick-start]
@@ -232,6 +233,24 @@ Um template `rkLightboxControls` próprio recebe `isDownloading` e, só quando `
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | Botão de download, desativado enquanto `downloading`. Mostrado pelos controles padrão com `showDownload`. |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | Botão de mudo para itens de vídeo. Mostrado pelos controles padrão num slide de vídeo; coloque-o no seu próprio template `rkLightboxControls` para mantê-lo. |
 
+## Ícones [#icons]
+
+Passe `icons` para substituir qualquer ícone padrão pelo nome. Cada valor é uma referência a um `ng-template`; os nomes que você omitir mantêm o padrão.
+
+<CodeBlock code={icons} language="typescript" />
+
+Chaves (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. O tipo do mapa é `LightboxIcons`, um record parcial dessas chaves para `TemplateRef<void>`.
+
+Um ícone é escolhido nesta ordem: o input de ícone do próprio botão, depois a entrada de `icons` do overlay mais próximo, depois o padrão. Os componentes de controle colocados num template `rkLightboxControls` ou `rkLightboxNavigation` também pegam o `icons` do overlay, então uma barra própria mantém os seus ícones sem que você precise passá-los de novo. Os templates são renderizados como estão, sem contexto e sem tamanho, então defina o tamanho do ícone dentro do template.
+
+| Componente | Inputs de ícone | Chaves do overlay que eles substituem |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## Inputs do RkLightboxUrlOverlayComponent [#rklightboxurloverlaycomponent-inputs]
 
 Aceita todos os inputs de `rk-lightbox-overlay`, menos `isOpen`, substituído por um controlador. Os outputs são os mesmos, `closed` e `slideChange`; quem fecha é a URL, então `closed` é um aviso, não o mecanismo.
@@ -262,6 +281,7 @@ Aceita todos os inputs de `rk-lightbox-overlay`, menos `isOpen`, substituído po
 | `autoAdvanceInterval` | `number` | 5000 | Quanto tempo cada imagem fica durante a apresentação, em ms, contado a partir do momento em que carregou |
 | `showDownload` | `boolean` | false | Acrescenta um botão de download para o item ativo. Veja [Download](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Rótulo acessível da região do diálogo |
+| `icons` | `LightboxIcons` | — | Templates que substituem os ícones padrão pelo nome. Veja [Ícones](#icons). |
 
 Os inputs do slider acima (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) são tipados por `ReelProxyProps`. Use-o para tipar um componente wrapper que os repassa ao lightbox.
 

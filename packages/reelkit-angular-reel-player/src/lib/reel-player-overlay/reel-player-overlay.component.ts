@@ -21,12 +21,9 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  ChevronUp,
-  ChevronDown,
-} from 'lucide-angular';
+  reelPlayerIconDefaults,
+  type ReelPlayerIcons,
+} from '../reel-player-icons/reel-player-icons';
 import {
   noop,
   clamp,
@@ -35,6 +32,8 @@ import {
   captureFocusForReturn,
   createFocusTrap,
   BodyLockService,
+  OverlayIconOutletComponent,
+  provideOverlayIcons,
   ReelComponent,
   RkReelItemDirective,
   toAngularSignal,
@@ -114,15 +113,11 @@ const _kDefaultTimelineMinDurationSeconds = 30;
   providers: [
     SoundStateService,
     TimelineStateService,
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ ChevronUp, ChevronDown }),
-      multi: true,
-    },
+    provideOverlayIcons(() => RkReelPlayerOverlayComponent),
   ],
   imports: [
     NgTemplateOutlet,
-    LucideAngularModule,
+    OverlayIconOutletComponent,
     ReelComponent,
     RkReelItemDirective,
     RkMediaSlideComponent,
@@ -218,6 +213,7 @@ const _kDefaultTimelineMinDurationSeconds = 30;
                   @if (slideOverlayTpl()) {
                     <ng-container
                       [ngTemplateOutlet]="slideOverlayTpl()!"
+                      [ngTemplateOutletInjector]="slotInjector"
                       [ngTemplateOutletContext]="{
                         $implicit: item,
                         index: index,
@@ -253,22 +249,10 @@ const _kDefaultTimelineMinDurationSeconds = 30;
                 role="img"
                 aria-label="Content unavailable"
               >
-                <svg
-                  width="48"
-                  height="48"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <circle cx="8.5" cy="8.5" r="1.5" />
-                  <polyline points="21 15 16 10 5 21" />
-                  <line x1="4" y1="4" x2="20" y2="20" />
-                </svg>
+                <rk-overlay-icon-outlet
+                  name="error"
+                  [fallback]="defaultIcons.error"
+                />
                 <span class="rk-reel-media-error-text"
                   >Content unavailable</span
                 >
@@ -292,6 +276,7 @@ const _kDefaultTimelineMinDurationSeconds = 30;
           @if (controlsTpl()) {
             <ng-container
               [ngTemplateOutlet]="controlsTpl()!"
+              [ngTemplateOutletInjector]="slotInjector"
               [ngTemplateOutletContext]="{
                 $implicit: closeFn,
                 item: content()[activeIndex()],
@@ -327,6 +312,7 @@ const _kDefaultTimelineMinDurationSeconds = 30;
         @if (navigationTpl()) {
           <ng-container
             [ngTemplateOutlet]="navigationTpl()!"
+            [ngTemplateOutletInjector]="slotInjector"
             [ngTemplateOutletContext]="{
               $implicit: onPrevFn,
               item: content()[activeIndex()],
@@ -345,7 +331,10 @@ const _kDefaultTimelineMinDurationSeconds = 30;
               [disabled]="!loop() && activeIndex() === 0"
               [attr.aria-disabled]="!loop() && activeIndex() === 0"
             >
-              <lucide-angular [img]="ChevronUpIcon" [size]="28" />
+              <rk-overlay-icon-outlet
+                name="prev"
+                [fallback]="defaultIcons.prev"
+              />
             </button>
             <button
               class="rk-reel-button rk-reel-nav-btn"
@@ -356,7 +345,10 @@ const _kDefaultTimelineMinDurationSeconds = 30;
                 !loop() && activeIndex() === content().length - 1
               "
             >
-              <lucide-angular [img]="ChevronDownIcon" [size]="28" />
+              <rk-overlay-icon-outlet
+                name="next"
+                [fallback]="defaultIcons.next"
+              />
             </button>
           </div>
         }
@@ -380,6 +372,21 @@ export class RkReelPlayerOverlayComponent<
 
   /** Accessible label for the dialog. Defaults to "Video player". */
   readonly ariaLabel = input<string>('Video player');
+
+  /**
+   * Templates that replace the default icons, by name (`close`, `prev`,
+   * `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`,
+   * `error`). Each is rendered without context, so size the icon inside it
+   * yourself; names left out keep their default. Control components in a
+   * custom controls, navigation or slide overlay template pick them up too.
+   *
+   * @example
+   * ```html
+   * <ng-template #closeIcon><my-icon name="close" /></ng-template>
+   * <rk-reel-player-overlay [icons]="{ close: closeIcon }" … />
+   * ```
+   */
+  readonly icons = input<ReelPlayerIcons>();
 
   /**
    * Aspect ratio (width / height) for the player container on desktop.
@@ -426,6 +433,8 @@ export class RkReelPlayerOverlayComponent<
   // the url overlay's `<ng-content>`, so `RkReelPlayerUrlOverlayComponent`
   // reads these itself and forwards each `templateRef` as the matching input
   // below. The resolved `*Tpl` computed prefers the input, else this query.
+  protected readonly defaultIcons = reelPlayerIconDefaults;
+
   protected readonly slideSlot = contentChild(RkPlayerSlideDirective<T>);
   protected readonly slideOverlaySlot = contentChild(
     RkPlayerSlideOverlayDirective<T>,
@@ -497,8 +506,12 @@ export class RkReelPlayerOverlayComponent<
   private _videoEl: HTMLVideoElement | null = null;
   private _videoPausedOnDrag = false;
 
-  protected readonly ChevronUpIcon = ChevronUp;
-  protected readonly ChevronDownIcon = ChevronDown;
+  /**
+   * Hands the overlay's injector, and with it `icons`, to the slide overlay,
+   * controls and navigation templates so the control components inside them
+   * inherit it.
+   */
+  protected readonly slotInjector = inject(Injector);
 
   /**
    * Stable arrow-function references passed into template context objects.

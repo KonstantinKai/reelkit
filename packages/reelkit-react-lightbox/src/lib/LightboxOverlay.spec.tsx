@@ -14,7 +14,12 @@ import {
   type UrlLocator,
   type OverlayUrlStateOptions,
   type UrlStateController,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
+  kIconX,
 } from '@reelkit/react';
+import { CloseButton } from './LightboxControls';
 import { createFakeUrlAdapter } from '@reelkit/core/testing';
 import type {
   ControlsRenderProps,
@@ -139,20 +144,6 @@ const mockFullscreenSignal = {
   },
   observe: () => vi.fn(),
 };
-
-vi.mock('lucide-react', () => ({
-  X: () => <span>X</span>,
-  Maximize: () => <span>Maximize</span>,
-  Minimize: () => <span>Minimize</span>,
-  ChevronLeft: () => <span>Left</span>,
-  ChevronRight: () => <span>Right</span>,
-  Volume2: () => <span>Volume2</span>,
-  VolumeX: () => <span>VolumeX</span>,
-  ImageOff: () => <span>ImageOff</span>,
-  Play: () => <span>Play</span>,
-  Pause: () => <span>Pause</span>,
-  Download: () => <span>Download</span>,
-}));
 
 const mockImages: LightboxItem[] = [
   { src: 'img1.jpg', title: 'Image 1', description: 'First image' },
@@ -1128,6 +1119,117 @@ describe('LightboxOverlay', () => {
       );
 
       expect(document.querySelector('.rk-lightbox-spinner')).toBeTruthy();
+    });
+  });
+
+  describe('icons', () => {
+    const drawnGlyph = (root: Element) =>
+      Array.from(root.querySelectorAll('svg path')).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    const showLoadError = (activeIndex = 0) => {
+      const itemBuilder = lastReelProps.itemBuilder as (
+        i: number,
+        ir: number,
+        s: [number, number],
+      ) => React.ReactNode;
+      const { container } = render(
+        <>{itemBuilder(activeIndex, activeIndex, [1024, 768])}</>,
+      );
+      act(() => {
+        container
+          .querySelector('img')
+          ?.dispatchEvent(new Event('error', { bubbles: true }));
+      });
+      return document.querySelector('.rk-lightbox-img-error')!;
+    };
+
+    it('draws the default navigation, close and error icons at their usual sizes', () => {
+      render(
+        <LightboxOverlay
+          isOpen={true}
+          images={mockImages}
+          onClose={vi.fn()}
+          initialIndex={1}
+        />,
+      );
+      act(() => {
+        lastReelProps.afterChange?.(1, 0);
+      });
+
+      const next = screen.getByTitle('Next');
+      expect(drawnGlyph(next)).toEqual([...kIconChevronRight]);
+      expect(next.querySelector('svg')!.getAttribute('width')).toBe('32');
+      expect(drawnGlyph(screen.getByTitle('Previous'))).toEqual([
+        ...kIconChevronLeft,
+      ]);
+      expect(drawnGlyph(screen.getByTitle('Close (Esc)'))).toEqual([...kIconX]);
+
+      const error = showLoadError(1);
+      const svg = error.querySelector('svg')!;
+      expect(drawnGlyph(error)).toEqual([...kIconImageOff]);
+      expect(svg.getAttribute('width')).toBe('48');
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', () => {
+      render(
+        <LightboxOverlay
+          isOpen={true}
+          images={mockImages}
+          onClose={vi.fn()}
+          icons={{
+            close: <i data-testid="my-close" />,
+            next: <i data-testid="my-next" />,
+            error: <i data-testid="my-error" />,
+            fullscreenEnter: <i data-testid="my-fullscreen" />,
+          }}
+        />,
+      );
+
+      expect(screen.getByTitle('Close (Esc)').firstElementChild).toBe(
+        screen.getByTestId('my-close'),
+      );
+      expect(screen.getByTitle('Next').firstElementChild).toBe(
+        screen.getByTestId('my-next'),
+      );
+      expect(screen.getByTitle('Enter Fullscreen').firstElementChild).toBe(
+        screen.getByTestId('my-fullscreen'),
+      );
+      expect(showLoadError().firstElementChild).toBe(
+        screen.getByTestId('my-error'),
+      );
+      expect(screen.getByLabelText('Content unavailable')).toBeTruthy();
+    });
+
+    it('hands its icons to control components rendered in renderControls', () => {
+      render(
+        <LightboxOverlay
+          isOpen={true}
+          images={mockImages}
+          onClose={vi.fn()}
+          icons={{ close: <i data-testid="overlay-close" /> }}
+          renderControls={({ onClose }) => (
+            <>
+              <CloseButton onClick={onClose} />
+              <CloseButton
+                onClick={onClose}
+                className="own"
+                icon={<i data-testid="own-close" />}
+              />
+            </>
+          )}
+        />,
+      );
+
+      expect(
+        document.querySelector('.rk-lightbox-close')!.firstElementChild,
+      ).toBe(screen.getByTestId('overlay-close'));
+      expect(document.querySelector('.own')!.firstElementChild).toBe(
+        screen.getByTestId('own-close'),
+      );
     });
   });
 

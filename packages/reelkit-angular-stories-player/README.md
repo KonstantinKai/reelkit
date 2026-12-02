@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/angular-stories-player"><img src="https://img.shields.io/npm/v/@reelkit/angular-stories-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-34.0%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-34.8%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-92%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -13,14 +13,14 @@
 
 Instagram-style stories for Angular. Tap to move through a group, swipe or cube
 between groups, and an auto-advance timer drives the progress bar. Every region
-is replaceable through a template slot. ~34.0 kB gzip.
+is replaceable through a template slot. ~34.8 kB gzip.
 
 **[Live Demo](https://angular-demo.reelkit.dev/stories-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/angular-stories-player @reelkit/angular lucide-angular
+npm install @reelkit/angular-stories-player @reelkit/angular
 ```
 
 Register the stylesheet once, any of three equivalent ways:
@@ -88,6 +88,7 @@ export class FeedComponent {
 - Viewed state — resume each author on their first unseen story, and dim rings once watched to the end
 - Shareable URLs — `<rk-stories-url-overlay>` opens itself from the address bar
 - Template slots — eight `ng-template` directives to replace any region
+- Built-in icons — no icon library to install; `icons` replaces any of them by name with your own `ng-template`
 - Generic over your story type — extend `StoryItem` with your own fields
 - Themed through `--rk-stories-*` custom properties, shared with the React and Vue players
 
@@ -140,6 +141,7 @@ finds the same sound state the header button writes.
 | `tapZoneSplit`            | `number`                         | `0.3`              | Tap split (0–1); the left share goes back, the rest forward                                   |
 | `hideUIOnPause`           | `boolean`                        | `true`             | Hide the progress bar and header while paused by a long press                                 |
 | `enableKeyboard`          | `boolean`                        | `true`             | Arrow keys and Escape                                                                         |
+| `icons`                   | `StoriesIcons`                   | —                  | Replace default icons by name                                                                 |
 | `desktopLayout`           | `'single' \| 'carousel'`         | `'single'`         | Phones always show the story alone                                                            |
 | `chromePlacement`         | `'overlay' \| 'group'`           | `'overlay'`        | `'group'`: each group carries its own progress bar and header, turning with it like Instagram |
 | `viewed`                  | `StoriesViewedStateController`   | —                  | Resume and record; hand the same one to the ring list                                         |
@@ -195,14 +197,14 @@ then, so the URL, not this output, drives closing.
 The player builds itself from these; each is exported for a custom slot or a
 layout of your own.
 
-| Component                      | Selector                 | Inputs                                                                                                                                                                                                   | Outputs                                                                       |
-| ------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `RkStoriesRingComponent`       | `rk-stories-ring`        | `author: AuthorInfo`, `totalStories`, `viewedCount` (all required); `size` (`68`), `gradientColors: string[]` (built-in gradient), `viewedColor` (`'rgba(255,255,255,0.25)'`)                            | `clicked`                                                                     |
-| `RkStoryHeaderComponent`       | `rk-story-header`        | `author: AuthorInfo` (required); `createdAt: string \| Date`, `isPaused`, `isMuted`, `isVideo`, `isLoading`, `isError` (all `false`), `visible` (`true`), `showPauseButton`, `showSoundButton` (`false`) | `closed`, `pauseToggled`, `soundToggled`                                      |
-| `RkHeartAnimationComponent`    | `rk-heart-animation`     | none; pops and fades over 800ms                                                                                                                                                                          | `completed`, so the heart can be removed                                      |
-| `RkCanvasProgressBarComponent` | `rk-canvas-progress-bar` | `totalStories`, `activeIndex: CoreSignal<number>`, `progress: CoreSignal<number>` (all required); `gap` (`2`), `barHeight` (`2`), `minSegmentWidth` (`8`), `bgColor`, `fillColor`, `live` (`true`)       | none                                                                          |
-| `RkImageStorySlideComponent`   | `rk-image-story-slide`   | `src` (required), `aspectRatio`                                                                                                                                                                          | `loaded`, `failed`                                                            |
-| `RkVideoStorySlideComponent`   | `rk-video-story-slide`   | `src`, `groupIndex`, `storyIndex`, `activeGroupIndex: CoreSignal<number>`, `activeStoryIndex: CoreSignal<number>` (all required); `poster`                                                               | `durationReady: number`, `playbackStarted`, `buffering`, `finished`, `failed` |
+| Component                      | Selector                 | Inputs                                                                                                                                                                                                            | Outputs                                                                       |
+| ------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `RkStoriesRingComponent`       | `rk-stories-ring`        | `author: AuthorInfo`, `totalStories`, `viewedCount` (all required); `size` (`68`), `gradientColors: string[]` (built-in gradient), `viewedColor` (`'rgba(255,255,255,0.25)'`)                                     | `clicked`                                                                     |
+| `RkStoryHeaderComponent`       | `rk-story-header`        | `author: AuthorInfo` (required); `createdAt: string \| Date`, `isPaused`, `isMuted`, `isVideo`, `isLoading`, `isError` (all `false`), `visible` (`true`), `showPauseButton`, `showSoundButton` (`false`), `icons` | `closed`, `pauseToggled`, `soundToggled`                                      |
+| `RkHeartAnimationComponent`    | `rk-heart-animation`     | none; pops and fades over 800ms                                                                                                                                                                                   | `completed`, so the heart can be removed                                      |
+| `RkCanvasProgressBarComponent` | `rk-canvas-progress-bar` | `totalStories`, `activeIndex: CoreSignal<number>`, `progress: CoreSignal<number>` (all required); `gap` (`2`), `barHeight` (`2`), `minSegmentWidth` (`8`), `bgColor`, `fillColor`, `live` (`true`)                | none                                                                          |
+| `RkImageStorySlideComponent`   | `rk-image-story-slide`   | `src` (required), `aspectRatio`                                                                                                                                                                                   | `loaded`, `failed`                                                            |
+| `RkVideoStorySlideComponent`   | `rk-video-story-slide`   | `src`, `groupIndex`, `storyIndex`, `activeGroupIndex: CoreSignal<number>`, `activeStoryIndex: CoreSignal<number>` (all required); `poster`                                                                        | `durationReady: number`, `playbackStarted`, `buffering`, `finished`, `failed` |
 
 `attachViewedState(viewed)` attaches a `StoriesViewedStateController` for as
 long as the calling component lives — reading the store, following other tabs,
@@ -241,6 +243,29 @@ interface StoriesGroup<T extends StoryItem = StoryItem> {
   author: AuthorInfo;
   stories: T[];
 }
+
+type StoriesIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'soundOn'
+  | 'soundOff'
+  | 'play'
+  | 'pause'
+  | 'error';
+
+type StoriesIcons = Partial<Record<StoriesIconKey, TemplateRef<void>>>;
+```
+
+Icons are picked in this order: `rk-story-header`'s own `icons` (the
+`close`, `soundOn`, `soundOff`, `play` and `pause` subset), then the player's
+`icons` entry, then the default. A header inside an `rkStoriesHeader` template
+inherits the player's `icons`. Templates render as given, so size the icon
+inside them:
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<rk-stories-overlay [icons]="{ close: closeIcon }" … />
 ```
 
 ## Open state in the URL

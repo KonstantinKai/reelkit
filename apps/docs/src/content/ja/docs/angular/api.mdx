@@ -5,6 +5,8 @@ description: '@reelkit/angular の完全なリファレンスです。コンポ�
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ import packageExports from '../../../snippets/angular-api/package-exports.ts?raw
 | 出力 | 型 | 説明 |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | ドットがクリックされたときに発行され、ドットのインデックスを渡します |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+セレクター：`rk-overlay-icon`
+
+デフォルトのオーバーレイアイコンの 1 つを `currentColor` で色付けしたインラインの `<svg>` として描画します。Lightbox とプレイヤーがボタンに使っているものと同じです。独自のスライドやコントロールで見た目を揃えたいときに使ってください。ホストは `display: contents` でレイアウトされるため、`<svg>` が囲むボタンのフレックスアイテムになります。アイコンは装飾扱い（`aria-hidden`）なので、そのボタンには独自の `aria-label` を付けてください。
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### 入力 [#inputs]
+
+| 入力 | 型 | デフォルト | 説明 |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | 必須 | 24×24 の view box 上に描くパスデータ。パッケージが再エクスポートする `kIcon*` グリフ（`kIconX`、`kIconChevronUp` など）のいずれか、または独自の `d` 文字列のリスト |
+| `size` | `number` | 必須 | 幅と高さ（ピクセル） |
+| `strokeWidth` | `number` | 2 | 24×24 の view box 上でのストローク幅 |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+セレクター：`rk-overlay-icon-outlet`
+
+Lightbox とプレイヤーが提供するのと同じ上書きの仕組みで、オーバーレイアイコンを 1 つ描画します。`icon` に渡されたテンプレートがあればそれを、なければ `name` に対応する最も近いオーバーレイの `icons` エントリーを、それもなければ `rk-overlay-icon` を通して `fallback` を描画します。オーバーレイは、`providers` に `provideOverlayIcons(() => TheOverlayComponent)` を並べることで「最も近いオーバーレイ」になります。そのコンポーネントには `icons` 入力（`OverlayIconsSource`）が必要です。`OverlayIconDefaults<K>` はフォールバックの表の型で、名前ごとに 1 つの `OverlayIconDefault`（`glyph`、`size`、省略可能な `strokeWidth`）を持ちます。上書きは渡されたまま描画されるため、サイズは渡す側が決めます。ホストは `rk-overlay-icon` と同じく `display: contents` でレイアウトされます。
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### 入力 [#inputs]
+
+| 入力 | 型 | デフォルト | 説明 |
+| --- | --- | --- | --- |
+| `name` | `string` | 必須 | 最も近いオーバーレイの `icons` で検索するアイコン名 |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | コンポーネント自身に渡すテンプレート。オーバーレイのものより優先されます |
+| `fallback` | `OverlayIconDefault` | 必須 | 何もアイコンを上書きしないときに描画されるグリフ、サイズ、ストローク幅 |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

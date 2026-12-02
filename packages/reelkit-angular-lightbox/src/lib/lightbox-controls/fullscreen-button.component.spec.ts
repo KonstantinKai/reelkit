@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { kIconMaximize, kIconMinimize } from '@reelkit/angular';
 import { RkFullscreenButtonComponent } from './fullscreen-button.component';
+
+const drawnGlyphs = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('svg')).map((svg) =>
+    Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+  );
 
 describe('RkFullscreenButtonComponent', () => {
   let fixture: ComponentFixture<RkFullscreenButtonComponent>;
@@ -41,10 +47,8 @@ describe('RkFullscreenButtonComponent', () => {
       fixture.detectChanges();
     });
 
-    it('shows Maximize icon (not Minimize)', () => {
-      const icons = fixture.debugElement.queryAll(By.css('lucide-angular'));
-      // One icon rendered — check there is exactly one
-      expect(icons.length).toBe(1);
+    it('draws only the enter-fullscreen icon', () => {
+      expect(drawnGlyphs(fixture.nativeElement)).toEqual([[...kIconMaximize]]);
     });
 
     it('has title "Enter Fullscreen"', () => {
@@ -68,9 +72,8 @@ describe('RkFullscreenButtonComponent', () => {
       fixture.detectChanges();
     });
 
-    it('shows Minimize icon', () => {
-      const icons = fixture.debugElement.queryAll(By.css('lucide-angular'));
-      expect(icons.length).toBe(1);
+    it('draws only the exit-fullscreen icon', () => {
+      expect(drawnGlyphs(fixture.nativeElement)).toEqual([[...kIconMinimize]]);
     });
 
     it('has title "Exit Fullscreen"', () => {

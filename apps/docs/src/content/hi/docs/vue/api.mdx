@@ -13,6 +13,8 @@ import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurlada
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
 import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
+import overlayicon from '../../../snippets/vue-api/overlayicon.vue?raw';
+import createoverlayicons from '../../../snippets/vue-api/createoverlayicons.ts?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
 import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?raw';
@@ -162,6 +164,29 @@ template ref के ज़रिए मिलने वाला imperative API:
 टैग: `<SoundProvider>` — context provider, जो `SoundController` instance बनाता है और उसे `RK_SOUND_KEY` के ज़रिए descendants को देता है। अपना default slot बिना कुछ जोड़े रेंडर करता है।
 
 <CodeBlock code={soundprovider} language="vue" />
+
+## OverlayIcon [#overlayicon]
+
+टैग: `<OverlayIcon>` — डिफ़ॉल्ट overlay आइकन में से एक को `currentColor` से रंगे inline `<svg>` के रूप में बनाता है, वही जो lightbox और प्लेयर अपने बटनों पर इस्तेमाल करते हैं। उनके जैसा लुक पाने के लिए इसे कस्टम स्लाइड या कंट्रोल में इस्तेमाल करें। आइकन सिर्फ़ सजावटी है (`aria-hidden`), इसलिए आसपास के बटन को उसका अपना `aria-label` दें। `OverlayIconProps` इसके props का टाइप है।
+
+<CodeBlock code={overlayicon} language="vue" />
+
+| Prop | टाइप | डिफ़ॉल्ट | विवरण |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | ज़रूरी | 24 x 24 view box पर बनने वाला path data: पैकेज के re-export किए `kIcon*` glyphs में से एक (`kIconX`, `kIconChevronUp`, …), या `d` strings की आपकी अपनी सूची |
+| `size` | `number` | ज़रूरी | चौड़ाई और ऊँचाई, pixels में |
+| `strokeWidth` | `number` | `2` | 24 x 24 view box पर stroke width |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` किसी overlay के आइकन overrides बनाता है: lightbox और प्लेयर इसी पर बने हैं, और कस्टम overlay को भी इसी से वही `icons` prop मिलता है। `defaults` (`OverlayIconDefaults<K>`) हर आइकन नाम को उस glyph, साइज़ और stroke width से जोड़ता है जो तब बनते हैं जब कोई override न हो। यह एक `OverlayIconSet<K>` लौटाता है: overlay के `setup` में उसके `icons` prop के getter के साथ `provideIcons` कॉल करें, और हर बटन के `setup` में `useIcon`। `useIcon` जो renderer लौटाता है वह दिया गया हो तो बटन का अपना आइकन बनाता है, नहीं तो उस नाम के लिए सबसे नज़दीकी overlay की entry, नहीं तो डिफ़ॉल्ट; overrides जैसे दिए गए वैसे ही render होते हैं, इसलिए उनका साइज़ देने वाले पर निर्भर है। इसे module level पर एक बार कॉल करें।
+
+<CodeBlock code={createoverlayicons} language="typescript" />
+
+| सदस्य | टाइप | विवरण |
+| --- | --- | --- |
+| `provideIcons` | `(icons: () => Partial<Record<K, Component>> \| undefined) => void` | overlay के `icons` उसके अंदर render होने वाले हर बटन तक पहुँचाता है; `setup` में कॉल करें |
+| `useIcon` | `() => (name: K, own?: Component) => VNode` | किसी बटन के आइकनों का renderer लौटाता है; `setup` में कॉल करें |
 
 ## RK_REEL_KEY और useReelContext [#rk-reel-key-usereelcontext]
 

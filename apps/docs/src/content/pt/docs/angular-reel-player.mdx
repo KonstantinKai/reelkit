@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Player vertical de mídia em tela cheia no estilo Instagram/TikTok para Angular, construído sobre `@reelkit/angular-reel-player`.
 
@@ -97,7 +98,7 @@ Registre a folha de estilos uma única vez:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Ícones">
-  Os controles padrão usam `lucide-angular` para os ícones (fechar, som, setas de navegação). Se você prefere outra biblioteca de ícones, use os slots de template `rkPlayerControls` e `rkPlayerNavigation` para fornecer os seus.
+  Os ícones padrão vêm com o pacote. Substitua qualquer um deles pelo nome através do input `icons` (veja [Ícones](#icons)), ou troque controles inteiros pelos slots de template `rkPlayerControls` e `rkPlayerNavigation`.
 </Callout>
 
 ## Início rápido [#quick-start]
@@ -145,6 +146,22 @@ As peças com que o slide padrão é montado. Cada uma é um componente standalo
 ### Linha do tempo própria [#custom-timeline]
 
 O slot de template `rkPlayerTimeline` só é chamado quando as regras do overlay renderizariam a barra padrão (o mesmo modo `timeline` e o mesmo `timelineMinDurationSeconds`), então você não precisa reimplementá-las. Reaproveite a classe `.rk-reel-timeline` na sua raiz para herdar o posicionamento rente à base, o respiro da área segura e o espaço reservado em dispositivos de toque. Chame `state.bindInteractions(el)` na sua trilha de arrasto para ligar o arrasto por ponteiro e por teclado.
+
+## Ícones [#icons]
+
+Passe `icons` para substituir qualquer ícone padrão pelo nome. Cada valor é uma referência a um `ng-template`; os nomes que você omitir mantêm o padrão.
+
+<CodeBlock code={icons} language="typescript" />
+
+Chaves (`ReelPlayerIconKey`): `close`, `prev`, `next` (as setas verticais), `nestedPrev`, `nestedNext` (as setas do slider horizontal interno), `soundOn`, `soundOff`, `like` (o coração ao lado do número de curtidas), `error`. O tipo do mapa é `ReelPlayerIcons`, um record parcial dessas chaves para `TemplateRef<void>`.
+
+Um ícone é escolhido nesta ordem: o input de ícone do próprio componente, depois a entrada de `icons` do overlay mais próximo, depois o padrão. Os componentes colocados num template `rkPlayerControls`, `rkPlayerNavigation` ou `rkPlayerSlideOverlay` também pegam o `icons` do overlay, então um template próprio mantém os seus ícones sem que você precise passá-los de novo. Os templates são renderizados como estão, sem contexto e sem tamanho, então defina o tamanho do ícone dentro do template.
+
+| Componente | Seletor | Inputs de ícone | Chaves do overlay que eles substituem |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## Slider aninhado (itens com várias mídias) [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ Estenda `BaseContentItem` para usar o seu próprio modelo de domínio. O compone
 | `content` | `T[] (extends BaseContentItem)` | obrigatório | Array de itens de conteúdo a exibir no player |
 | `enableNavKeys` | `boolean` | true | Liga a navegação pelas setas do teclado |
 | `enableWheel` | `boolean` | true | Liga a navegação pela roda do mouse |
+| `icons` | `ReelPlayerIcons` | — | Templates que substituem os ícones padrão pelo nome. Veja [Ícones](#icons). |
 | `initialIndex` | `number` | 0 | Índice, começando em zero, do item visível no início |
 | `initialInnerIndex` | `number` | 0 | Índice da mídia interna em que abrir, apenas para o post visível no início — permite que uma URL de dois eixos aponte direto para uma imagem específica de um post com várias mídias. Ignorado assim que o leitor navega. |
 | `isOpen` | `boolean` | obrigatório | Controla a visibilidade do overlay; com false, o overlay sai do DOM |

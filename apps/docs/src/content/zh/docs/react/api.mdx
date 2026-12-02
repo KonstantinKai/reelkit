@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`。`() => ref.current` 这样的函数会在 ref 挂上后读取。不在文档中的元素会退回 `document.body`，并在控制台警告 |
 | `children` | `ReactNode` | 必填 | 浮层 |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` 以内联 `<svg>` 绘制一个默认浮层图标，颜色取自 `currentColor`，与 Lightbox 和播放器按钮上用的图标相同。在自定义幻灯片或控件中使用它，可以与它们的外观保持一致。该图标是装饰性的（`aria-hidden`），所以请给外层按钮设置自己的 `aria-label`。`OverlayIconProps` 是它的 props 类型。
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Prop | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | 必填 | 绘制在 24×24 view box 上的路径数据：本包重新导出的某个 `kIcon*` 图形（`kIconX`、`kIconChevronUp` 等），或你自己的 `d` 字符串列表 |
+| `size` | `number` | 必填 | 宽度和高度，单位为像素 |
+| `strokeWidth` | `number` | `2` | 在 24×24 view box 上的描边宽度 |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` 构建浮层的图标覆盖：Lightbox 和播放器都基于它实现，自定义浮层也可以借助它获得同样的 `icons` prop。`defaults`（`OverlayIconDefaults<K>`）把每个图标名映射到没有覆盖时绘制的 `OverlayIcon` props。它返回一个 `OverlayIconSet<K>`：把浮层的 `icons` 放进 `IconsContext`，并在浮层的按钮中渲染 `Icon`。`Icon` 传入了自己的 `icon` 时绘制它，否则绘制最近浮层中 `name` 对应的条目，再否则绘制默认图标；覆盖内容按原样渲染，因此其尺寸由传入方决定。请在模块顶层调用一次，不要在组件内调用。
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| 成员 | 类型 | 说明 |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | 用它在浮层渲染的全部内容外层提供浮层的 `icons` |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | 绘制一个图标：`icon`，否则浮层中 `name` 对应的条目，再否则默认图标 |
+
 ## Hooks [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ A `UrlAdapter` ，底层用 React Router。在带路由的应用里把它作为 
 ### 视频播放 [#video-playback]
 
 `playVideo(video)` 从 `@reelkit/react` 重新导出，供自定义视频幻灯片使用。在旧版 Safari 和 jsdom 中 `play()` 什么都不返回，`video.play().catch(...)` 会因此抛出错误；`playVideo` 始终返回一个 Promise，并把同步抛出的错误转为 reject，因此在任何环境下接上 `.catch` 都是安全的。参见核心 API 中的[视频工具](/docs/core/api#video-utilities)。
+
+### 浮层图标 [#overlay-icons]
+
+`kIcon*` 图形（`kIconX`、`kIconChevronLeft`、`kIconChevronRight`、`kIconChevronUp`、`kIconChevronDown`、`kIconVolume2`、`kIconVolumeX`、`kIconPlay`、`kIconPause`、`kIconMaximize`、`kIconMinimize`、`kIconDownload`、`kIconHeart`、`kIconImageOff`）从 `@reelkit/react` 重新导出，供 [`OverlayIcon`](#overlayicon) 使用。参见核心 API 中的[浮层图标](/docs/core/api#overlay-icons)。

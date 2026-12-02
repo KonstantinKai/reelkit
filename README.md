@@ -57,19 +57,19 @@
 | Package                                                                    | Description                       | JS (gzip) | CSS (gzip) |
 | -------------------------------------------------------------------------- | --------------------------------- | --------- | ---------- |
 | [@reelkit/core](packages/reelkit-core)                                     | Framework-agnostic slider engine  | 12.0 kB   | —          |
-| [@reelkit/react](packages/reelkit-react)                                   | React components and hooks        | 5.3 kB    | —          |
-| [@reelkit/react-reel-player](packages/reelkit-react-reel-player)           | Full-screen video reel player     | 5.5 kB    | 2.1 kB     |
-| [@reelkit/react-lightbox](packages/reelkit-react-lightbox)                 | Image & video gallery lightbox    | 4.1 kB    | 1.6 kB     |
+| [@reelkit/react](packages/reelkit-react)                                   | React components and hooks        | 5.5 kB    | —          |
+| [@reelkit/react-reel-player](packages/reelkit-react-reel-player)           | Full-screen video reel player     | 5.6 kB    | 2.1 kB     |
+| [@reelkit/react-lightbox](packages/reelkit-react-lightbox)                 | Image & video gallery lightbox    | 4.3 kB    | 1.6 kB     |
 | [@reelkit/stories-core](packages/reelkit-stories-core)                     | Framework-agnostic stories engine | 3.0 kB    | —          |
-| [@reelkit/react-stories-player](packages/reelkit-react-stories-player)     | Instagram-style stories player    | 7.5 kB    | 2.1 kB     |
-| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 15.9 kB   | —          |
-| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 24.4 kB   | 3.6 kB     |
-| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.1 kB   | 2.4 kB     |
-| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.0 kB   | 3.4 kB     |
-| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.5 kB    | —          |
-| [@reelkit/vue-reel-player](packages/reelkit-vue-reel-player)               | Full-screen video reel player     | 6.3 kB    | 2.1 kB     |
-| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 5.0 kB    | 1.4 kB     |
-| [@reelkit/vue-stories-player](packages/reelkit-vue-stories-player)         | Instagram-style stories player    | 8.0 kB    | 2.1 kB     |
+| [@reelkit/react-stories-player](packages/reelkit-react-stories-player)     | Instagram-style stories player    | 7.7 kB    | 2.1 kB     |
+| [@reelkit/angular](packages/reelkit-angular)                               | Angular standalone components     | 16.7 kB   | —          |
+| [@reelkit/angular-reel-player](packages/reelkit-angular-reel-player)       | Full-screen video reel player     | 25.1 kB   | 3.7 kB     |
+| [@reelkit/angular-lightbox](packages/reelkit-angular-lightbox)             | Image & video gallery lightbox    | 19.9 kB   | 2.5 kB     |
+| [@reelkit/angular-stories-player](packages/reelkit-angular-stories-player) | Instagram-style stories player    | 34.8 kB   | 3.4 kB     |
+| [@reelkit/vue](packages/reelkit-vue)                                       | Vue 3 components and composables  | 5.7 kB    | —          |
+| [@reelkit/vue-reel-player](packages/reelkit-vue-reel-player)               | Full-screen video reel player     | 6.5 kB    | 2.1 kB     |
+| [@reelkit/vue-lightbox](packages/reelkit-vue-lightbox)                     | Image & video gallery lightbox    | 5.3 kB    | 1.4 kB     |
+| [@reelkit/vue-stories-player](packages/reelkit-vue-stories-player)         | Instagram-style stories player    | 8.2 kB    | 2.1 kB     |
 
 Every overlay ships its stylesheet separately from the JavaScript — import the
 package CSS once, then theme it with `--rk-*` custom properties. Budget both

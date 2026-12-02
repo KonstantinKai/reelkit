@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 Повноекранний Lightbox-галерея зображень і відео для Angular на основі `@reelkit/angular-lightbox`.
 
@@ -116,7 +117,7 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-angular` for icons. If you prefer a different icon library, use the `rkLightboxControls` та `rkLightboxNavigation` щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через вхід `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через шаблонні слоти `rkLightboxControls` і `rkLightboxNavigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
@@ -232,6 +233,24 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | Кнопка завантаження, вимкнена, поки `downloading`. Стандартні елементи керування показують її з `showDownload`. |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | Перемикач звуку для відео-елементів. Стандартні елементи керування показують його на слайді-відео; розмістіть його у власному шаблоні `rkLightboxControls`, щоб зберегти. |
 
+## Іконки [#icons]
+
+Передайте `icons`, щоб замінити будь-яку стандартну іконку за назвою. Кожне значення — посилання на `ng-template`; назви, які ви не вказали, лишаються стандартними.
+
+<CodeBlock code={icons} language="typescript" />
+
+Ключі (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. Тип мапи — `LightboxIcons`, частковий запис цих ключів у `TemplateRef<void>`.
+
+Іконка обирається в такому порядку: власний вхід іконки кнопки, потім запис `icons` найближчого оверлея, потім стандартна. Компоненти керування, розміщені в шаблоні `rkLightboxControls` чи `rkLightboxNavigation`, теж підхоплюють `icons` оверлея, тож власна панель зберігає ваші іконки без повторного передавання. Шаблони рендеряться як є, без контексту й без розмірів, тож задавайте розмір іконки всередині шаблону.
+
+| Компонент | Входи іконок | Ключі оверлея, які вони перекривають |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## Входи RkLightboxUrlOverlayComponent [#rklightboxurloverlaycomponent-inputs]
 
 Приймає всі входи `rk-lightbox-overlay` except `isOpen`, replaced by a controller. Outputs are the same `closed` та `slideChange`; the URL drives closing, so `closed` тут радше сповіщення, ніж механізм.
@@ -262,6 +281,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `autoAdvanceInterval` | `number` | 5000 | Скільки кожне зображення лишається на екрані під час слайдшоу, у мілісекундах, з моменту його завантаження |
 | `showDownload` | `boolean` | false | Додає кнопку завантаження для активного елемента. Див. [Завантаження](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Доступна назва області діалогу |
+| `icons` | `LightboxIcons` | — | Шаблони, що замінюють стандартні іконки за назвою. Див. [Іконки](#icons). |
 
 Входи слайдера вище (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) типізує `ReelProxyProps`. Типізуйте ним компонент-обгортку, що передає їх у lightbox.
 

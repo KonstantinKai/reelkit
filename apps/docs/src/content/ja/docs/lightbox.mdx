@@ -40,6 +40,8 @@ import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
 import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
+import icons from '../../snippets/lightbox/icons.tsx?raw';
+import lightboxicons from '../../snippets/lightbox/lightboxicons.ts?raw';
 
 `@reelkit/react-lightbox` を使った、フルスクリーンの画像と動画のギャラリーのコンポーネントです。
 
@@ -134,7 +136,7 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコンに `lucide-react` を使います。別のアイコンライブラリを使いたい場合は、`renderControls` と `renderNavigation` で独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` prop で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`renderControls` と `renderNavigation` でコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -147,7 +149,6 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
   code={fullCode}
   title="LightboxPage.tsx"
   stackblitzDeps={['@reelkit/react-lightbox']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 ギャラリーをスライドショーとして再生し、各写真の元ファイルを保存する方法は[ギャラリーのスライドショーのレシピ](/docs/recipes/gallery-slideshow)を参照してください。
@@ -191,6 +192,24 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 `renderSlide` でスライドの内容を完全に独自のものにします。デフォルトの画像スライドに戻すには `null` を返します：
 
 <CodeBlock code={customSlide} language="tsx" />
+
+### アイコン [#icons]
+
+`icons` を渡すと、デフォルトのアイコンを名前を指定して差し替えられます。指定しなかった名前はデフォルトのままです。各値はそのまま描画されるので、アイコンのサイズは自分で指定してください。
+
+<CodeBlock code={icons} language="tsx" />
+
+キー（`LightboxIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`fullscreenEnter`、`fullscreenExit`、`download`、`error`。マップの型は `LightboxIcons` で、これらのキーから `ReactNode` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：コンポーネント自身のアイコン prop、次に最も近いオーバーレイの `icons` のエントリ、最後にデフォルト。`renderControls` や `renderNavigation` の中で描画したサブコンポーネントもオーバーレイの `icons` を引き継ぐので、独自のバーでもアイコンを渡し直す必要はありません。
+
+| コンポーネント | アイコンの props | 上書きするオーバーレイのキー |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `DownloadButton` | `icon` | `download` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `PlayPauseButton` | `playIcon`, `pauseIcon` | `play`, `pause` |
+| `FullscreenButton` | `enterIcon`, `exitIcon` | `fullscreenEnter`, `fullscreenExit` |
 
 ## コンテンツの読み込みとエラー処理 [#content-loading-error-handling]
 
@@ -312,6 +331,7 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 | `autoAdvanceInterval` | `number` | 5000 | スライドショーで各画像を表示しておく長さ（ミリ秒）。読み込みが終わった時点から数えます |
 | `showDownload` | `boolean` | false | アクティブなアイテムのダウンロードボタンを加えます。[ダウンロード](#download)を参照してください。 |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Reel の API にアクセスするための ref |
+| `icons` | `LightboxIcons` | - | デフォルトを名前で置き換えるアイコン。それぞれそのまま描画されるので、サイズは自分で指定してください。[アイコン](#icons)を参照してください。 |
 | `renderControls` | `(props: ControlsRenderProps) => ReactNode` | - | 独自のコントロール。デフォルトの閉じるボタン、カウンター、フルスクリーン切り替えを置き換えます |
 | `renderNavigation` | `(props: NavigationRenderProps) => ReactNode` | - | 独自のナビゲーション。デフォルトの前後の矢印を置き換えます |
 | `renderInfo` | `(props: InfoRenderProps) => ReactNode` | - | 独自の情報オーバーレイ。デフォルトのタイトルと説明のグラデーションを置き換えます。非表示にするには null を返します。 |
@@ -372,13 +392,19 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 
 <CodeBlock code={inforenderprops} language="typescript" />
 
+### LightboxIcons [#lightboxicons]
+
+`icons` のマップと、そのキーの型 `LightboxIconKey` です。[アイコン](#icons)を参照してください。
+
+<CodeBlock code={lightboxicons} language="typescript" />
+
 ## サブコンポーネント [#sub-components]
 
 `renderControls` で独自のコントロールを組み立てるための、再利用できるサブコンポーネントです。
 
 ### CloseButton [#closebutton]
 
-デフォルトの X の閉じるボタンです。Props（`CloseButtonProps`）は `onClick`、オプションの `className` と `style` です。
+デフォルトの X の閉じるボタンです。Props（`CloseButtonProps`）は `onClick`、オプションの `icon`、`className`、`style` です。`icon` は X を置き換え、オーバーレイの `icons.close` より優先されます。
 
 <CodeBlock code={closebutton} language="tsx" />
 
@@ -390,25 +416,25 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 
 ### FullscreenButton [#fullscreenbutton]
 
-フルスクリーンの切り替えボタンです（最大化／最小化のアイコン）。Props（`FullscreenButtonProps`）は `isFullscreen`、`onToggle`、オプションの `className` と `style` です。
+フルスクリーンの切り替えボタンです（最大化／最小化のアイコン）。Props（`FullscreenButtonProps`）は `isFullscreen`、`onToggle`、オプションの `enterIcon`、`exitIcon`、`className`、`style` です。`enterIcon` と `exitIcon` は、オーバーレイの `icons.fullscreenEnter` と `icons.fullscreenExit` より優先されます。
 
 <CodeBlock code={fullscreenbutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-動画スライド用のミュート切り替えボタンです（Volume2／VolumeX のアイコン）。`useVideoSlideRenderer` の `renderControls` には自動で含まれます。独自のコントロールの中で単独で使う場合は、`useSoundState` でサウンドの状態にアクセスしてください。Props（`SoundButtonProps`）は `isMuted`、`onToggle`、オプションの `className` と `style` です。
+動画スライド用のミュート切り替えボタンです（Volume2／VolumeX のアイコン）。`useVideoSlideRenderer` の `renderControls` には自動で含まれます。独自のコントロールの中で単独で使う場合は、`useSoundState` でサウンドの状態にアクセスしてください。Props（`SoundButtonProps`）は `isMuted`、`onToggle`、オプションの `soundOnIcon`、`soundOffIcon`、`className`、`style` です。アイコンの props は、オーバーレイの `icons.soundOn` と `icons.soundOff` より優先されます。
 
 <CodeBlock code={soundbutton} language="tsx" />
 
 ### PlayPauseButton [#playpausebutton]
 
-スライドショーの切り替えボタンです（Play／Pause のアイコン、再生中は `aria-pressed`）。Props（`PlayPauseButtonProps`）は `isPlaying`、`onToggle`、オプションの `className` と `style` です。デフォルトのコントロールは `autoAdvance` がオンのときに表示します。
+スライドショーの切り替えボタンです（Play／Pause のアイコン、再生中は `aria-pressed`）。Props（`PlayPauseButtonProps`）は `isPlaying`、`onToggle`、オプションの `playIcon`、`pauseIcon`、`className`、`style` です。アイコンの props は、オーバーレイの `icons.play` と `icons.pause` より優先されます。デフォルトのコントロールは `autoAdvance` がオンのときに表示します。
 
 <CodeBlock code={playpausebutton} language="tsx" />
 
 ### DownloadButton [#downloadbutton]
 
-ダウンロードボタンです（Download のアイコン）。`isDownloading` のあいだは無効になります。Props（`DownloadButtonProps`）は `isDownloading`、`onClick`、オプションの `className` と `style` です。デフォルトのコントロールは `showDownload` がオンのときに表示します。
+ダウンロードボタンです（Download のアイコン）。`isDownloading` のあいだは無効になります。Props（`DownloadButtonProps`）は `isDownloading`、`onClick`、オプションの `icon`、`className`、`style` です。`icon` はオーバーレイの `icons.download` より優先されます。デフォルトのコントロールは `showDownload` がオンのときに表示します。
 
 <CodeBlock code={downloadbutton} language="tsx" />
 

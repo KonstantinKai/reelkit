@@ -174,14 +174,15 @@
 }
 
 /*
- * Collapse the <lucide-angular> icon wrapper to its SVG content so flex
- * alignment centres the icon: without this, an unknown element with the
- * default `display: inline` can blockify unpredictably inside the box. Only
- * the wrapper is targeted, so the error panel's text keeps its own layout.
- * The other two Angular overlays carry the same rule.
+ * <rk-overlay-icon-outlet> lays itself out as `display: contents`, so the
+ * default <svg> is the box's flex item. An icon template's root may be a wrapper
+ * element such as an icon library's own tag; with the default
+ * `display: inline` it can blockify unpredictably and land off centre, so it
+ * is collapsed to its content. Its size is left alone, and only the icon is
+ * reached, so the error panel's text keeps its own layout. The header's
+ * buttons and the other two Angular overlays rely on the same rule.
  */
-.rk-stories-nav-btn > lucide-angular,
-.rk-stories-error > lucide-angular {
+rk-overlay-icon-outlet > * {
   display: inline-flex;
   align-items: center;
   justify-content: center;

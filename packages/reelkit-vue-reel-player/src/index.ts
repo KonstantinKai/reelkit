@@ -102,7 +102,8 @@ export { ImageSlide } from './lib/ImageSlide';
 export { VideoSlide } from './lib/VideoSlide';
 export { SlideOverlay } from './lib/SlideOverlay';
 export { LoadingIndicator } from './lib/LoadingIndicator';
-export { ErrorIndicator } from './lib/ErrorIndicator';
+export { ErrorIndicator, type ErrorIndicatorProps } from './lib/ErrorIndicator';
+export type { ReelPlayerIconKey, ReelPlayerIcons } from './lib/icons';
 export { useViewportSize } from './lib/useViewportSize';
 
 export {

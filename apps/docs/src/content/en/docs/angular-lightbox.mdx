@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 Full-screen image & video gallery lightbox for Angular, built on `@reelkit/angular-lightbox`.
 
@@ -116,7 +117,7 @@ Register the stylesheet once:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  The default controls use `lucide-angular` for icons. If you prefer a different icon library, use the `rkLightboxControls` and `rkLightboxNavigation` template slots to provide your own.
+  The default icons ship with the package. Replace any of them by name through the `icons` input (see [Icons](#icons)), or swap whole controls through the `rkLightboxControls` and `rkLightboxNavigation` template slots.
 </Callout>
 
 ## Quick Start [#quick-start]
@@ -232,6 +233,24 @@ A custom `rkLightboxControls` template receives `isDownloading` and, only when `
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | Download button, disabled while `downloading`. Shown by the default controls with `showDownload`. |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | Mute toggle for video items. Shown by the default controls on a video slide; place it in your own `rkLightboxControls` template to keep it. |
 
+## Icons [#icons]
+
+Pass `icons` to replace any default icon by name. Each value is an `ng-template` reference; names you leave out keep their default.
+
+<CodeBlock code={icons} language="typescript" />
+
+Keys (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. The map's type is `LightboxIcons`, a partial record of those keys to `TemplateRef<void>`.
+
+An icon is picked in this order: the button's own icon input, then the nearest overlay's `icons` entry, then the default. Control components placed in an `rkLightboxControls` or `rkLightboxNavigation` template pick up the overlay's `icons` too, so a custom bar keeps your icons without passing them again. Templates render as given, with no context and no sizing, so size the icon inside the template.
+
+| Component | Icon inputs | Overlay keys they override |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## RkLightboxUrlOverlayComponent Inputs [#rklightboxurloverlaycomponent-inputs]
 
 Takes every input of `rk-lightbox-overlay` except `isOpen`, replaced by a controller. Outputs are the same `closed` and `slideChange`; the URL drives closing, so `closed` is a notification rather than the mechanism.
@@ -262,6 +281,7 @@ Takes every input of `rk-lightbox-overlay` except `isOpen`, replaced by a contro
 | `autoAdvanceInterval` | `number` | 5000 | How long each image stays during a slideshow, in ms, counted once it has loaded |
 | `showDownload` | `boolean` | false | Add a download button for the active item. See [Download](#download). |
 | `ariaLabel` | `string` | 'Image gallery' | Accessible label for the dialog region |
+| `icons` | `LightboxIcons` | — | Templates that replace the default icons by name. See [Icons](#icons). |
 
 The slider inputs above (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) are typed by `ReelProxyProps`. Use it to type a wrapper component that forwards them to the lightbox.
 

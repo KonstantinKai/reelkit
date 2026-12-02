@@ -59,7 +59,6 @@ export default defineConfig(() => ({
         'react/jsx-runtime',
         '@reelkit/core',
         '@reelkit/react',
-        'lucide-react',
       ],
     },
   },

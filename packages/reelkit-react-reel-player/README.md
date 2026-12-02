@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react-reel-player"><img src="https://img.shields.io/npm/v/@reelkit/react-reel-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.5%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.6%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-95%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://react-demo.reelkit.dev/reel-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/reel.gif" width="240" alt="A full-screen reel player on a phone: a swipe up moves to a three-photo post, a swipe sideways shows its next photo, and a swipe down returns to the first post." /></a>
 </p>
 
-Drop-in Instagram Reels / TikTok-style video player for React. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~5.5 kB gzip.
+Drop-in Instagram Reels / TikTok-style video player for React. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~5.6 kB gzip.
 
 **[Live Demo](https://react-demo.reelkit.dev/reel-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/react-reel-player @reelkit/react lucide-react
+npm install @reelkit/react-reel-player @reelkit/react
 ```
 
 ## Quick Start
@@ -78,6 +78,7 @@ function App() {
 - Video position memory
 - Shareable URLs — `ReelPlayerUrlOverlay` opens itself from the address bar
 - Replaceable UI — a render prop for every part, or compose from the exported sub-components
+- Icons — defaults ship with the package; replace any of them by name through `icons`
 - Themeable — every visual value is a `--rk-reel-*` custom property
 
 ## API Reference
@@ -97,6 +98,7 @@ function App() {
 | `timeline`                   | `'auto' \| 'always' \| 'never'`              | `'auto'`         | When the built-in timeline bar renders                                                  |
 | `timelineMinDurationSeconds` | `number`                                     | `30`             | Under `'auto'`, videos shorter than this get no bar                                     |
 | `apiRef`                     | `MutableRefObject<ReelApi \| null>`          | -                | Ref to access the Reel API                                                              |
+| `icons`                      | `ReelPlayerIcons`                            | -                | Icons that replace the defaults by name, rendered as given — see [Icons](#icons)        |
 | `loop`                       | `boolean`                                    | `false`          | Enable infinite loop                                                                    |
 | `enableNavKeys`              | `boolean`                                    | `true`           | Enable keyboard navigation                                                              |
 | `enableWheel`                | `boolean`                                    | `true`           | Enable mouse wheel navigation                                                           |
@@ -164,6 +166,27 @@ A one-axis `urlIndexKey(() => content.length)` writes the post alone
 (`?reel=3.2`). The overlay reads which one it got from the position shape —
 there is no mode prop.
 
+### Icons
+
+Pass `icons` to replace any default icon by name. Each value is rendered as
+given, so size it yourself; names left out keep their default.
+
+```tsx
+<ReelPlayerOverlay
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  content={content}
+  icons={{ close: <MyCloseIcon size={24} />, like: <MyHeart size={16} /> }}
+/>
+```
+
+Keys (`ReelPlayerIconKey`): `close`, `prev`, `next` (the vertical feed
+arrows), `nestedPrev`, `nestedNext` (the arrows of a multi-media post),
+`soundOn`, `soundOff`, `like`, `error`. An icon is picked from the component's
+own icon prop first, then the nearest overlay's `icons`, then the default;
+sub-components you render inside `renderControls`, `renderNavigation` or
+`renderSlideOverlay` pick up the overlay's `icons` too.
+
 ### Sub-components
 
 For composing custom controls or slides rather than replacing the whole thing:
@@ -175,19 +198,22 @@ provider; `useTimelineStateOptional` returns `null` instead.
 
 **CloseButton**
 
-| Prop        | Type            | Default               | Description                         |
-| ----------- | --------------- | --------------------- | ----------------------------------- |
-| `onClick`   | `() => void`    | required              | Click handler                       |
-| `className` | `string`        | `'rk-reel-close-btn'` | Class, added after `rk-reel-button` |
-| `style`     | `CSSProperties` | -                     | Inline styles                       |
+| Prop        | Type            | Default               | Description                                           |
+| ----------- | --------------- | --------------------- | ----------------------------------------------------- |
+| `onClick`   | `() => void`    | required              | Click handler                                         |
+| `icon`      | `ReactNode`     | -                     | Replaces the X; wins over the overlay's `icons.close` |
+| `className` | `string`        | `'rk-reel-close-btn'` | Class, added after `rk-reel-button`                   |
+| `style`     | `CSSProperties` | -                     | Inline styles                                         |
 
 **SoundButton** — reads `useSoundState()`, renders nothing while `disabled.value` is `true`.
 
-| Prop        | Type            | Default               | Description                         |
-| ----------- | --------------- | --------------------- | ----------------------------------- |
-| `disabled`  | `boolean`       | `false`               | Dims the button and ignores clicks  |
-| `className` | `string`        | `'rk-reel-sound-btn'` | Class, added after `rk-reel-button` |
-| `style`     | `CSSProperties` | -                     | Inline styles                       |
+| Prop           | Type            | Default               | Description                                                      |
+| -------------- | --------------- | --------------------- | ---------------------------------------------------------------- |
+| `disabled`     | `boolean`       | `false`               | Dims the button and ignores clicks                               |
+| `soundOnIcon`  | `ReactNode`     | -                     | Shown while sound plays; wins over the overlay's `icons.soundOn` |
+| `soundOffIcon` | `ReactNode`     | -                     | Shown while muted; wins over the overlay's `icons.soundOff`      |
+| `className`    | `string`        | `'rk-reel-sound-btn'` | Class, added after `rk-reel-button`                              |
+| `style`        | `CSSProperties` | -                     | Inline styles                                                    |
 
 **ImageSlide**
 
@@ -221,11 +247,12 @@ provider; `useTimelineStateOptional` returns `null` instead.
 
 **SlideOverlay** — renders nothing when every prop is omitted.
 
-| Prop          | Type                               | Description                                  |
-| ------------- | ---------------------------------- | -------------------------------------------- |
-| `author`      | `{ name: string; avatar: string }` | Avatar and display name                      |
-| `description` | `string`                           | Description, clamped to two lines            |
-| `likes`       | `number`                           | Like count, formatted compactly (1.2K, 3.5M) |
+| Prop          | Type                               | Description                                              |
+| ------------- | ---------------------------------- | -------------------------------------------------------- |
+| `author`      | `{ name: string; avatar: string }` | Avatar and display name                                  |
+| `description` | `string`                           | Description, clamped to two lines                        |
+| `likes`       | `number`                           | Like count, formatted compactly (1.2K, 3.5M)             |
+| `likeIcon`    | `ReactNode`                        | Replaces the heart; wins over the overlay's `icons.like` |
 
 **TimelineBar** — reads the nearest `TimelineProvider`.
 
@@ -284,6 +311,7 @@ type TimelineMode = 'auto' | 'always' | 'never';
 | `ReelPlayerControlledProps`, `ReelPlayerUrlControlledProps`                                                           | The open-state halves of the two props types                                                                                       |
 | `ReelProxyProps`                                                                                                      | The `Reel` props forwarded: `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`, `transitionDuration`, `swipeDistanceFactor` |
 | `CloseButtonProps`, `SoundButtonProps`, `ImageSlideProps`, `VideoSlideProps`, `SlideOverlayProps`, `TimelineBarProps` | Sub-component props, as above                                                                                                      |
+| `ReelPlayerIcons`, `ReelPlayerIconKey`                                                                                | The `icons` map (`Partial<Record<ReelPlayerIconKey, ReactNode>>`) and its key names — see [Icons](#icons)                          |
 
 Re-exported from `@reelkit/react` for the URL-driven player: `urlIndexTwoAxisKey`
 and the types `UrlAdapter`, `UrlCodec`, `UrlLocator`, `TwoAxisPosition`.

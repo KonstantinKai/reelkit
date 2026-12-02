@@ -32,6 +32,7 @@ import {
 } from '../template-slots/stories-template-slots';
 import { attachViewedState } from '../viewed-state/attach-viewed-state';
 import type { ChromePlacement, DesktopLayout, StoriesApi } from '../types';
+import type { StoriesIcons } from '../stories-icons/stories-icons';
 
 /**
  * Stories player whose open state lives in the URL.
@@ -81,6 +82,7 @@ import type { ChromePlacement, DesktopLayout, StoriesApi } from '../types';
       [desktopLayout]="desktopLayout()"
       [chromePlacement]="chromePlacement()"
       [ariaLabel]="ariaLabel()"
+      [icons]="icons()"
       [viewed]="viewed()"
       [resumeStoryIndex]="resumeStoryIndex()"
       [slideTemplate]="slideSlot()?.templateRef"
@@ -128,6 +130,9 @@ export class RkStoriesUrlOverlayComponent<T extends StoryItem = StoryItem> {
   readonly desktopLayout = input<DesktopLayout>('single');
   readonly chromePlacement = input<ChromePlacement>('overlay');
   readonly ariaLabel = input('Stories player');
+
+  /** Templates that replace the default icons; see the controlled overlay. */
+  readonly icons = input<StoriesIcons>();
   readonly viewed = input<StoriesViewedStateController | undefined>(undefined);
   readonly resumeStoryIndex = input<
     ((groupIndex: number) => number) | undefined

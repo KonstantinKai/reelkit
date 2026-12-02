@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import { X, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
+import { StoriesIcon, type StoriesIcons } from './icons';
 import './StoryHeader.css';
 
 /** Props for the {@link StoryHeader} component. */
@@ -31,6 +31,16 @@ export interface StoryHeaderProps {
    * @default true
    */
   visible?: boolean;
+
+  /**
+   * Icons for the header's buttons (`close`, `soundOn`, `soundOff`, `play`,
+   * `pause`). Each wins over the overlay's `icons`; names left out fall back
+   * to the overlay's, then to the defaults.
+   */
+  icons?: Pick<
+    StoriesIcons,
+    'close' | 'soundOn' | 'soundOff' | 'play' | 'pause'
+  >;
 
   /** Required — the close button is always drawn, so it always needs a home. */
   onClose: () => void;
@@ -81,6 +91,7 @@ export const StoryHeader: FC<StoryHeaderProps> = ({
   isLoading,
   isError,
   visible = true,
+  icons,
 }) => (
   <div
     className={`rk-stories-header ${visible ? '' : 'rk-stories-header--hidden'}`}
@@ -103,7 +114,11 @@ export const StoryHeader: FC<StoryHeaderProps> = ({
           onClick={onToggleSound}
           aria-label={isMuted ? 'Unmute' : 'Mute'}
         >
-          {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+          {isMuted ? (
+            <StoriesIcon name="soundOff" icon={icons?.soundOff} />
+          ) : (
+            <StoriesIcon name="soundOn" icon={icons?.soundOn} />
+          )}
         </button>
       )}
       {onTogglePause && (
@@ -112,7 +127,11 @@ export const StoryHeader: FC<StoryHeaderProps> = ({
           onClick={onTogglePause}
           aria-label={isPaused ? 'Play' : 'Pause'}
         >
-          {isPaused ? <Play size={20} /> : <Pause size={20} />}
+          {isPaused ? (
+            <StoriesIcon name="play" icon={icons?.play} />
+          ) : (
+            <StoriesIcon name="pause" icon={icons?.pause} />
+          )}
         </button>
       )}
       <button
@@ -120,7 +139,7 @@ export const StoryHeader: FC<StoryHeaderProps> = ({
         onClick={onClose}
         aria-label="Close"
       >
-        <X size={24} />
+        <StoriesIcon name="close" icon={icons?.close} />
       </button>
     </div>
   </div>

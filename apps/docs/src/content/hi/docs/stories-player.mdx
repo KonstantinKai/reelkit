@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 `@reelkit/react-stories-player` से बना, React के लिए Instagram जैसा stories प्लेयर overlay।
 
@@ -138,7 +140,7 @@ styles import करना न भूलें:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट header आइकन के लिए `lucide-react` इस्तेमाल करता है। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो अपने देने के लिए `renderHeader` और `renderNavigation` इस्तेमाल करें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` prop के ज़रिए बदलें ([आइकन](#icons) देखें), या `renderHeader` और `renderNavigation` से पूरे कंट्रोल बदल दें।
 </Callout>
 
 ## क्विक स्टार्ट [#quick-start]
@@ -254,6 +256,7 @@ styles import करना न भूलें:
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | imperative StoriesApi तक पहुँचने के लिए ref |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | डेस्कटॉप layout। 'carousel' active story के बगल में पड़ोसी groups को preview कार्ड के रूप में दिखाता है और groups के बीच slide करता है। फ़ोन पर story हमेशा अकेली दिखती है। टाइप `DesktopLayout` नाम से export होता है। |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | प्रोग्रेस बार और header कहाँ रहते हैं। 'overlay' प्लेयर के ऊपर एक कॉपी बनाता है; 'group' हर ग्रुप की slide में एक बनाता है, जिससे दोनों ग्रुप के साथ घूमते हैं। टाइप `ChromePlacement` नाम से export होता है। |
+| `icons` | `StoriesIcons` | - | डिफ़ॉल्ट की जगह नाम से लगने वाले आइकन। हर एक जैसा दिया गया है वैसा ही रेंडर होता है, इसलिए उसका आकार ख़ुद तय करें। [आइकन](#icons) देखें। |
 | `viewed` | `StoriesViewedStateController` | - | दर्शक ने जो देखा है, createStoriesViewedStateController() से। group अपनी पहली न देखी गई story से दोबारा शुरू होते हैं, दिखाई गई हर story दर्ज होती है, और carousel कार्ड पूरे देखे गए group की ring फीकी कर देते हैं। वही कंट्रोलर StoriesRingList को भी दें। |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | कस्टम header renderer। लेखक, story और pause/mute स्टेट मिलती है। `chromePlacement="group"` के साथ header swipe क्षेत्र के अंदर होता है; देखें [हर ग्रुप का अपना प्रोग्रेस बार और header](/docs/stories-player#chrome-placement)। |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | कस्टम footer renderer। लेखक और story की जानकारी मिलती है। |
@@ -361,6 +364,16 @@ story कंटेंट के नीचे footer जोड़ें:
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## आइकन [#icons]
+
+किसी भी डिफ़ॉल्ट आइकन को नाम से बदलने के लिए `icons` पास करें; जिन नामों को आप छोड़ देते हैं, वे अपना डिफ़ॉल्ट रखते हैं। हर मान जैसा दिया गया है वैसा ही रेंडर होता है, इसलिए आइकन का आकार ख़ुद तय करें।
+
+<CodeBlock code={icons} language="tsx" />
+
+Keys (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`। map का टाइप `StoriesIcons` है, इन keys से `ReactNode` तक का एक partial record।
+
+आइकन इस क्रम में चुना जाता है: पहले कंपोनेंट का अपना आइकन prop, फिर सबसे नज़दीकी overlay की `icons` एंट्री, फिर डिफ़ॉल्ट। `renderHeader` के अंदर रेंडर किया गया `StoryHeader` भी overlay के `icons` ले लेता है, इसलिए कस्टम header उन्हें दोबारा पास किए बिना आपके आइकन रखता है। `StoryHeader` अपना `icons` prop भी लेता है, जिसमें `close`, `soundOn`, `soundOff`, `play` और `pause` एंट्री होती हैं।
+
 ## StoriesApi [#storiesapi]
 
 imperative नियंत्रण के लिए `apiRef` prop इस्तेमाल करें:
@@ -407,7 +420,7 @@ canvas पर आधारित तेज़ segmented प्रोग्रे
 
 ### StoryHeader [#storyheader]
 
-लेखक के avatar, नाम, verified बैज, सापेक्ष समय, pause/play टॉगल, mute/unmute टॉगल, लोडिंग spinner और बंद करने के बटन वाला डिफ़ॉल्ट header। `renderHeader` न देने पर अपने-आप इस्तेमाल होता है।
+लेखक के avatar, नाम, verified बैज, सापेक्ष समय, pause/play टॉगल, mute/unmute टॉगल, लोडिंग spinner और बंद करने के बटन वाला डिफ़ॉल्ट header। `renderHeader` न देने पर अपने-आप इस्तेमाल होता है। इसका `icons` prop `close`, `soundOn`, `soundOff`, `play` और `pause` एंट्री लेता है; हर एक overlay के `icons` पर भारी पड़ती है, और छोड़े गए नाम पहले overlay के, फिर डिफ़ॉल्ट आइकन पर लौटते हैं।
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Instagram जैसी gradient ring वाला गोल avatar। दो स
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+`icons` map और उसकी keys, `StoriesIconKey`। [आइकन](#icons) देखें।
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## कस्टम story टाइप [#custom-story-types]
 

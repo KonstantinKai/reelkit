@@ -16,7 +16,6 @@ import {
   type VNode,
 } from 'vue';
 import { slotAsRender } from './utils';
-import { ChevronUp, ChevronDown } from 'lucide-vue-next';
 import {
   Observe,
   Reel,
@@ -59,6 +58,7 @@ import PlayerControls from './PlayerControls';
 import SlideOverlay from './SlideOverlay';
 import LoadingIndicator from './LoadingIndicator';
 import ErrorIndicator from './ErrorIndicator';
+import { iconsProp, provideReelPlayerIcons, useReelPlayerIcon } from './icons';
 import { shared as sharedVideo } from './VideoSlide';
 import { TimelineProvider, useTimelineState } from './useTimelineState';
 import TimelineBar from './TimelineBar';
@@ -210,6 +210,20 @@ const reelPlayerSharedProps = {
     type: Number,
     default: _kDefaultTimelineMinDurationSeconds,
   },
+
+  /**
+   * Icon components that replace the defaults, by name (`close`, `prev`,
+   * `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`,
+   * `error`). Each is rendered without props, so size it yourself; names left
+   * out keep their default. Control components you render in the `controls`,
+   * `navigation` or `slideOverlay` slots pick them up too.
+   *
+   * @example
+   * ```vue
+   * <ReelPlayerOverlay :icons="{ close: MyCloseIcon }" … />
+   * ```
+   */
+  icons: iconsProp,
 };
 
 /** Props accepted by the public {@link ReelPlayerOverlay} component. */
@@ -252,6 +266,9 @@ const ReelPlayerContent = defineComponent({
   setup(props, { emit, slots, expose }) {
     const sliderRef = shallowRef<ReelExpose | null>(null);
     const innerSliderRef = shallowRef<ReelExpose | null>(null);
+
+    provideReelPlayerIcons(() => props.icons);
+    const icon = useReelPlayerIcon();
     let overlayEl: HTMLDivElement | null = null;
     let videoEl: HTMLVideoElement | null = null;
     let videoPausedOnDrag = false;
@@ -598,7 +615,7 @@ const ReelPlayerContent = defineComponent({
               'aria-disabled': prevDisabled,
               disabled: prevDisabled,
             },
-            [h(ChevronUp, { size: 28 })],
+            [icon('prev', props.icons?.prev)],
           ),
           h(
             'button',
@@ -609,7 +626,7 @@ const ReelPlayerContent = defineComponent({
               'aria-disabled': nextDisabled,
               disabled: nextDisabled,
             },
-            [h(ChevronDown, { size: 28 })],
+            [icon('next', props.icons?.next)],
           ),
         ]);
       };
@@ -1048,6 +1065,7 @@ export const ReelPlayerUrlOverlay = defineComponent(
             wheelDebounceMs: props.wheelDebounceMs,
             timeline: props.timeline,
             timelineMinDurationSeconds: props.timelineMinDurationSeconds,
+            icons: props.icons,
             onClose: requestClose,
             onSlideChange: (i: number) => {
               // One-axis writes the post index on outer nav. Two-axis leaves

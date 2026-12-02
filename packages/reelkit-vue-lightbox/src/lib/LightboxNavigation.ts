@@ -1,6 +1,6 @@
 import { defineComponent, Fragment, h } from 'vue';
 import type { ExtractPropTypes, PropType } from 'vue';
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { iconsProp, useLightboxIcon } from './icons';
 
 /**
  * Props for {@link LightboxNavigation}.
@@ -21,6 +21,12 @@ export const lightboxNavigationProps = {
    * @default false
    */
   loop: { type: Boolean, default: false },
+
+  /**
+   * Icons for the arrows (`prev`, `next`). Each wins over the overlay's
+   * `icons`; names left out fall back to the overlay's, then to the defaults.
+   */
+  icons: iconsProp,
 
   /** Navigate to the previous slide. */
   onPrev: {
@@ -47,6 +53,7 @@ export const LightboxNavigation = defineComponent({
   name: 'LightboxNavigation',
   props: lightboxNavigationProps,
   setup(props) {
+    const icon = useLightboxIcon();
     return () => {
       const prevVisible = props.loop || props.activeIndex > 0;
       const nextVisible = props.loop || props.activeIndex < props.count - 1;
@@ -61,7 +68,7 @@ export const LightboxNavigation = defineComponent({
                 'aria-label': 'Previous slide',
                 onClick: props.onPrev,
               },
-              [h(ChevronLeft, { size: 32 })],
+              [icon('prev', props.icons?.prev)],
             )
           : null,
         nextVisible
@@ -73,7 +80,7 @@ export const LightboxNavigation = defineComponent({
                 'aria-label': 'Next slide',
                 onClick: props.onNext,
               },
-              [h(ChevronRight, { size: 32 })],
+              [icon('next', props.icons?.next)],
             )
           : null,
       ]);

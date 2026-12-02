@@ -110,6 +110,8 @@ export {
   type LightboxNavigationProps,
 } from './lib/LightboxNavigation';
 
+export type { LightboxIconKey, LightboxIcons } from './lib/icons';
+
 export {
   LightboxOverlay,
   LightboxUrlOverlay,

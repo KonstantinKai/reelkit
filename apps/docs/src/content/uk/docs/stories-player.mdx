@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 Оверлей плеєра історій у стилі Instagram для React на основі `@reelkit/react-stories-player`.
 
@@ -138,7 +140,7 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартна шапка використовує `lucide-react` для іконок. Якщо ви віддаєте перевагу іншій бібліотеці іконок, скористайтеся `renderHeader` та `renderNavigation` , щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через `renderHeader` і `renderNavigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
@@ -254,6 +256,7 @@ The `StoriesOverlay` рендерить повноекранний плеєр і
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | Ref для доступу до імперативного StoriesApi |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | Макет на десктопі. 'carousel' показує сусідні групи картками поруч з активною історією й ковзає між групами. На телефонах історія завжди показується сама. Тип експортується як `DesktopLayout`. |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | Де живуть смуга прогресу й шапка. 'overlay' малює одну копію над плеєром; 'group' малює по одній у кожному слайді групи, тож обидві повертаються разом із групою. Тип експортується як `ChromePlacement`. |
+| `icons` | `StoriesIcons` | - | Іконки, що замінюють стандартні за назвою. Кожна рендериться як є, тож розмір задавайте самі. Див. [Іконки](#icons). |
 | `viewed` | `StoriesViewedStateController` | - | Що глядач уже бачив, із createStoriesViewedStateController(). Групи відновлюються на першій непереглянутій історії, кожну показану історію записано, а картки каруселі приглушують кільце групи, переглянутої до кінця. Передайте той самий контролер у StoriesRingList. |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | Власний рендерер шапки. Отримує автора, історію, стан паузи та звуку. З `chromePlacement="group"` шапка лежить в області свайпу; див. [Смуга прогресу й шапка в кожній групі](/docs/stories-player#chrome-placement). |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | Власний рендерер підвала. Отримує дані автора та історії. |
@@ -361,6 +364,16 @@ The `groupTransition` керує 3D-ефектом переходу під ча�
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## Іконки [#icons]
+
+Передайте `icons`, щоб замінити будь-яку стандартну іконку за назвою; назви, які ви не вказали, лишаються стандартними. Кожне значення рендериться як є, тож розмір іконки задавайте самі.
+
+<CodeBlock code={icons} language="tsx" />
+
+Ключі (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`. Тип мапи — `StoriesIcons`, частковий запис цих ключів у `ReactNode`.
+
+Іконка обирається в такому порядку: власний пропс іконки компонента, потім запис `icons` найближчого оверлея, потім стандартна. `StoryHeader`, який ви рендерите всередині `renderHeader`, теж підхоплює `icons` оверлея, тож власна шапка зберігає ваші іконки без повторного передавання. `StoryHeader` приймає власний пропс `icons` із записами `close`, `soundOn`, `soundOff`, `play` і `pause`.
+
 ## StoriesApi [#storiesapi]
 
 Скористайтеся пропсом `apiRef` для імперативного керування:
@@ -407,7 +420,7 @@ The `groupTransition` керує 3D-ефектом переходу під ча�
 
 ### StoryHeader [#storyheader]
 
-Стандартна шапка з аватаром автора, іменем, значком підтвердження, відносним часом, перемикачами паузи та звуку, індикатором завантаження й кнопкою закриття. Використовується автоматично, коли `renderHeader` не задано.
+Стандартна шапка з аватаром автора, іменем, значком підтвердження, відносним часом, перемикачами паузи та звуку, індикатором завантаження й кнопкою закриття. Використовується автоматично, коли `renderHeader` не задано. Її пропс `icons` приймає записи `close`, `soundOn`, `soundOff`, `play` і `pause`; кожен має пріоритет над `icons` оверлея, а для невказаних назв береться запис оверлея, а потім стандартна іконка.
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ The `groupTransition` керує 3D-ефектом переходу під ча�
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+Мапа `icons` та її ключі, `StoriesIconKey`. Див. [Іконки](#icons).
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## Власні типи Story [#custom-story-types]
 

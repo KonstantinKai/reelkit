@@ -1,7 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RkNestedSliderComponent } from './nested-slider.component';
-import { SoundStateService } from '@reelkit/angular';
+import {
+  SoundStateService,
+  kIconChevronRight,
+  provideOverlayIcons,
+} from '@reelkit/angular';
+import {
+  Component,
+  computed,
+  viewChild,
+  type TemplateRef,
+} from '@angular/core';
 import type { MediaItem } from '../types';
 import type { ReelApi } from '@reelkit/angular';
 
@@ -82,6 +92,21 @@ jest.mock('@reelkit/angular', () => {
       playbackPositions: new Map(),
     })),
     captureFrame: jest.fn().mockReturnValue(null),
+    // The real icons, so the slider draws its actual default glyphs.
+    ...Object.fromEntries(
+      Object.entries(jest.requireActual('@reelkit/core')).filter(([name]) =>
+        name.startsWith('kIcon'),
+      ),
+    ),
+    OverlayIconComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon.component',
+    ).OverlayIconComponent,
+    OverlayIconOutletComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).OverlayIconOutletComponent,
+    provideOverlayIcons: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).provideOverlayIcons,
   };
 });
 
@@ -229,6 +254,50 @@ describe('RkNestedSliderComponent', () => {
       By.css('.rk-reel-nested-nav-prev'),
     );
     expect(prevBtn).toBeNull();
+  });
+
+  it('draws the default next arrow at 24px', () => {
+    const fixture = createFixture(makeMedia(3));
+    const next = (fixture.nativeElement as HTMLElement).querySelector(
+      '.rk-reel-nested-nav-next',
+    )!;
+
+    expect(next.querySelector('svg')!.getAttribute('width')).toBe('24');
+    expect(
+      Array.from(next.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+    ).toEqual([...kIconChevronRight]);
+  });
+
+  it('draws the overlay’s nestedNext icon', () => {
+    @Component({
+      template: `
+        <ng-template #nestedNext>
+          <i data-testid="nested-next"></i>
+        </ng-template>
+        <rk-nested-slider
+          [media]="media"
+          slideKey="parent-slide"
+          [isActive]="false"
+        />
+      `,
+      imports: [RkNestedSliderComponent],
+      providers: [provideOverlayIcons(() => NestedHost)],
+    })
+    class NestedHost {
+      media = makeMedia(3);
+      private readonly _tpl = viewChild<TemplateRef<void>>('nestedNext');
+      readonly icons = computed(() => ({ nestedNext: this._tpl() }));
+    }
+
+    const host = TestBed.createComponent(NestedHost);
+    host.detectChanges();
+    host.detectChanges();
+
+    expect(
+      (host.nativeElement as HTMLElement).querySelector(
+        '.rk-reel-nested-nav-next [data-testid="nested-next"]',
+      ),
+    ).not.toBeNull();
   });
 
   it('shows next button when not at last slide', () => {

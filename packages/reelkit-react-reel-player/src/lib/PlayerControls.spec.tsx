@@ -1,7 +1,13 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { SoundProvider } from '@reelkit/react';
-import PlayerControls from './PlayerControls';
+import {
+  SoundProvider,
+  kIconVolume2,
+  kIconVolumeX,
+  kIconX,
+} from '@reelkit/react';
+import PlayerControls, { CloseButton, SoundButton } from './PlayerControls';
+import { ReelPlayerIconsContext } from './icons';
 
 const renderWithSound = (props: {
   showSound?: boolean;
@@ -96,5 +102,75 @@ describe('PlayerControls', () => {
       const soundBtn = screen.getByLabelText('Unmute');
       expect(soundBtn.getAttribute('aria-disabled')).toBe('true');
     });
+  });
+});
+
+describe('control icons', () => {
+  const drawnGlyph = (root: Element) =>
+    Array.from(root.querySelectorAll('svg path')).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  it('draws the default close and sound icons at their usual sizes', () => {
+    renderWithSound({ onClose: vi.fn(), showSound: true });
+
+    const close = screen.getByLabelText('Close');
+    expect(drawnGlyph(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+    expect(close.querySelector('svg')!.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+
+    const sound = screen.getByLabelText('Unmute');
+    expect(drawnGlyph(sound)).toEqual([...kIconVolumeX]);
+    expect(sound.querySelector('svg')!.getAttribute('width')).toBe('22');
+    fireEvent.click(sound);
+    expect(drawnGlyph(screen.getByLabelText('Mute'))).toEqual([
+      ...kIconVolume2,
+    ]);
+  });
+
+  it('swaps the sound icon per state, keeping the default for the state not overridden', () => {
+    render(
+      <SoundProvider>
+        <SoundButton soundOffIcon={<i data-testid="muted" />} />
+      </SoundProvider>,
+    );
+
+    expect(screen.getByLabelText('Unmute').firstElementChild).toBe(
+      screen.getByTestId('muted'),
+    );
+    fireEvent.click(screen.getByLabelText('Unmute'));
+    expect(screen.queryByTestId('muted')).toBeNull();
+    expect(drawnGlyph(screen.getByLabelText('Mute'))).toEqual([
+      ...kIconVolume2,
+    ]);
+  });
+
+  it('inherits icons from the surrounding overlay, with the button’s own icon winning', () => {
+    render(
+      <ReelPlayerIconsContext.Provider
+        value={{
+          close: <i data-testid="overlay-close" />,
+          soundOff: <i data-testid="overlay-muted" />,
+        }}
+      >
+        <SoundProvider>
+          <CloseButton onClick={vi.fn()} />
+          <CloseButton
+            onClick={vi.fn()}
+            className="own"
+            icon={<i data-testid="own-close" />}
+          />
+          <SoundButton />
+        </SoundProvider>
+      </ReelPlayerIconsContext.Provider>,
+    );
+
+    expect(screen.getByTestId('overlay-close')).toBeTruthy();
+    expect(document.querySelector('.own')!.firstElementChild).toBe(
+      screen.getByTestId('own-close'),
+    );
+    expect(screen.getByTestId('overlay-muted')).toBeTruthy();
   });
 });

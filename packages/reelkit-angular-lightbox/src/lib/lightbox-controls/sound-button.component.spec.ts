@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { kIconVolume2, kIconVolumeX } from '@reelkit/angular';
 import { RkSoundButtonComponent } from './sound-button.component';
+
+const drawnGlyphs = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('svg')).map((svg) =>
+    Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+  );
 
 describe('RkSoundButtonComponent', () => {
   let fixture: ComponentFixture<RkSoundButtonComponent>;
@@ -41,9 +47,8 @@ describe('RkSoundButtonComponent', () => {
       fixture.detectChanges();
     });
 
-    it('shows VolumeX icon (one icon rendered)', () => {
-      const icons = fixture.debugElement.queryAll(By.css('lucide-angular'));
-      expect(icons.length).toBe(1);
+    it('draws only the muted speaker icon', () => {
+      expect(drawnGlyphs(fixture.nativeElement)).toEqual([[...kIconVolumeX]]);
     });
 
     it('has title "Unmute"', () => {
@@ -63,9 +68,8 @@ describe('RkSoundButtonComponent', () => {
       fixture.detectChanges();
     });
 
-    it('shows Volume2 icon (one icon rendered)', () => {
-      const icons = fixture.debugElement.queryAll(By.css('lucide-angular'));
-      expect(icons.length).toBe(1);
+    it('draws only the speaker icon', () => {
+      expect(drawnGlyphs(fixture.nativeElement)).toEqual([[...kIconVolume2]]);
     });
 
     it('has title "Mute"', () => {

@@ -358,6 +358,27 @@ Framework-agnostic utils for shared video playback across slides. Used internall
 | `playVideo`          | `(video: HTMLMediaElement) => Promise<void>`         | Start playback, always return a promise so `.catch` chains safely. Resolve when `play()` returns nothing (older Safari, jsdom); reject instead of throwing when `play()` throws synchronously.                                                                                             |
 | `syncVideoObjectFit` | `(video, fallbackIsVertical) => Disposer`            | Keep `video.style.objectFit` synced to real orientation. Apply fallback (from declared aspect ratio) immediately, then on `loadedmetadata` read actual `videoWidth` / `videoHeight` and switch to `'cover'` for portrait, `'contain'` for landscape. Resilient to wrong declared metadata. |
 
+## Overlay Icons
+
+Path data of the default lightbox + player icons, copied from Lucide (ISC, portions from Feather under MIT; notices in the package `LICENSE`). Each export: `readonly string[]` of `<path d>` values on a 24×24 view box, stroked `currentColor`, width 2, round caps + joins. One export per glyph = tree-shakable. Bindings re-export them; draw one with the binding's `OverlayIcon` (`rk-overlay-icon` in Angular).
+
+| Export              | Lucide glyph    | Default use                      |
+| ------------------- | --------------- | -------------------------------- |
+| `kIconX`            | `x`             | Close                            |
+| `kIconChevronLeft`  | `chevron-left`  | Previous item                    |
+| `kIconChevronRight` | `chevron-right` | Next item                        |
+| `kIconChevronUp`    | `chevron-up`    | Previous item in a vertical feed |
+| `kIconChevronDown`  | `chevron-down`  | Next item in a vertical feed     |
+| `kIconVolume2`      | `volume-2`      | Sound is on                      |
+| `kIconVolumeX`      | `volume-x`      | Sound is off                     |
+| `kIconPlay`         | `play`          | Play                             |
+| `kIconPause`        | `pause`         | Pause                            |
+| `kIconMaximize`     | `maximize`      | Enter fullscreen                 |
+| `kIconMinimize`     | `minimize`      | Exit fullscreen                  |
+| `kIconDownload`     | `download`      | Download                         |
+| `kIconHeart`        | `heart`         | Like                             |
+| `kIconImageOff`     | `image-off`     | Media failed to load             |
+
 ## URL State
 
 | Export                     | Type                                                                                                      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |

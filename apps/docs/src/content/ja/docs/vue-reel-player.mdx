@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import icons from '../../snippets/vue-reel-player/icons.vue?raw';
 import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 `@reelkit/vue-reel-player` で作られた、Vue 3 用の Instagram／TikTok 風のフルスクリーン縦型メディアプレイヤーです。
@@ -107,7 +108,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコン（閉じる、サウンド、ナビゲーションの矢印）に `lucide-vue-next` を使います。別のアイコンライブラリを使いたい場合は、スコープ付きスロットの `#controls` と `#navigation` で独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` prop で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、スコープ付きスロットの `#controls` と `#navigation` でコントロールごと差し替えてください。
 </Callout>
 
 <Callout type="info" title="Vue 3.3 以降">
@@ -118,7 +119,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 サムネイルのグリッドを描画し、クリックしたインデックスでオーバーレイを開きます。`v-model:is-open` をバインドすると、ユーザーがボタン、ジェスチャー、Escape でプレイヤーを閉じたときにも、親の `ref` が同期されます。
 
-<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} />
 
 ## スコープ付きスロット [#scoped-slots]
 
@@ -143,6 +144,29 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 `#timeline` スロットで、組み込みの再生バーを独自のシーク UI に置き換えます。スロットが呼ばれるのは、オーバーレイの表示条件がデフォルトのバーを描画する場合（同じ `timeline` モードと `timelineMinDurationSeconds`）だけなので、それを実装し直す必要はありません。ルート要素で `.rk-reel-timeline` クラスを使えば、下端に沿った配置、セーフエリアの余白、タッチ端末での間隔を引き継げます。
 
 <CodeBlock code={customTimeline} language="vue" />
+
+## アイコン [#icons]
+
+デフォルトのアイコンは `currentColor` で描くインライン SVG としてパッケージに同梱されているので、ボタンとエラーの色トークンで色が付きます。`icons` を渡すと、どのアイコンも名前を指定して差し替えられます。各値は props なしで描画される Vue コンポーネントなので、サイズは自分で指定してください。指定しなかった名前はデフォルトのままです。
+
+<CodeBlock code={icons} language="vue" />
+
+| キー | 表示される場所 |
+| --- | --- |
+| `close` | 閉じるボタン |
+| `prev` / `next` | デスクトップでの縦フィードの矢印 |
+| `nestedPrev` / `nestedNext` | マルチメディア投稿の内側のスライダーの矢印 |
+| `soundOn` / `soundOff` | サウンド切り替え（音声再生中／ミュート中） |
+| `like` | `SlideOverlay` のいいね数の横のハート |
+| `error` | メディアの読み込みに失敗したときに表示する `ErrorIndicator` |
+
+コントロールが描くアイコンは、最初に一致したものが使われます：
+
+1. コンポーネント自身のアイコン prop（`CloseButton` と `ErrorIndicator` の `icon`、`SoundButton` の `soundOnIcon` / `soundOffIcon`、`SlideOverlay` の `likeIcon`、`PlayerControls` の `icons`）。
+2. オーバーレイの `icons` のエントリ。`#controls`、`#navigation`、`#slideOverlay`、`#error` スロットの中で描画したコンポーネントもこれを引き継ぎます。
+3. デフォルト。
+
+型も公開されています：`ReelPlayerIcons` は `Partial<Record<ReelPlayerIconKey, Component>>`、`ReelPlayerIconKey` は上の名前のユニオンです。React と Angular のプレイヤーも同じ名前を使います。
 
 ## 独自のコンテンツ型 [#custom-content-types]
 
@@ -224,6 +248,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 | `content` | `T[] (extends BaseContentItem)` | `必須` | プレイヤーに表示するコンテンツアイテムの配列 |
 | `enableNavKeys` | `boolean` | `true` | キーボードの矢印キーによる操作を有効にします |
 | `enableWheel` | `boolean` | `true` | マウスホイールでの操作を有効にします |
+| `icons` | `ReelPlayerIcons` | — | デフォルトを名前で置き換えるアイコンのコンポーネント。`#controls`、`#navigation`、`#slideOverlay`、`#error` スロットの中のコンポーネントもこれを引き継ぎます。[アイコン](#icons)を参照してください。 |
 | `initialIndex` | `number` | `0` | 最初に表示するアイテムの 0 始まりのインデックス |
 | `initialInnerIndex` | `number` | `0` | 最初に表示する投稿でだけ使う、内側のメディアのインデックス。二軸の URL で、複数メディアの投稿の特定の画像へ直接リンクできます。ユーザーが移動したあとは無視されます。 |
 | `isOpen` | `boolean` | `必須` | オーバーレイの表示を制御します。false のときオーバーレイは DOM から取り除かれます |
@@ -238,7 +263,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 <Signature>ReelPlayerUrlOverlayProps\<T></Signature>
 
-上の props をすべて受け取りますが、`is-open` の代わりに `controller` を使います。`initial-index` は無視されます。スライドはコントローラーの位置で決まるので、一緒に渡した値は開くたびに上書きされます。
+上の props を `is-open` 以外すべて（`icons` も含めて）受け取り、`is-open` の代わりに `controller` を使います。`initial-index` は無視されます。スライドはコントローラーの位置で決まるので、一緒に渡した値は開くたびに上書きされます。
 
 | Prop | 型 | デフォルト | 説明 |
 | --- | --- | --- | --- |
@@ -296,6 +321,8 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 | --- | --- | --- |
 | `MediaType` | `'image' \| 'video'` | `MediaItem` の種類。スライドが `ImageSlide` と `VideoSlide` のどちらを描画するかを決めます。 |
 | `TimelineMode` | `'auto' \| 'always' \| 'never'` | `timeline` プロップの値。`'auto'` は `timelineMinDurationSeconds` より長い動画でバーを表示し、`'always'` はすべての動画で表示し、`'never'` は隠します。 |
+| `ReelPlayerIconKey` | `'close' \| 'prev' \| 'next' \| 'nestedPrev' \| 'nestedNext' \| 'soundOn' \| 'soundOff' \| 'like' \| 'error'` | プレイヤーが描くアイコンの名前。[アイコン](#icons)を参照してください。 |
+| `ReelPlayerIcons` | `Partial<Record<ReelPlayerIconKey, Component>>` | `icons` プロップの値。 |
 
 ## サブコンポーネント [#sub-components]
 
@@ -303,23 +330,28 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 ### CloseButton [#closebutton]
 
-デフォルトのプレイヤーのスタイルを持つ、単独の円形の閉じるボタンです。`#controls` の中で使います。
+デフォルトのプレイヤーのスタイルを持つ、単独の円形の閉じるボタンです。`#controls` の中で使います。X の代わりに独自のコンポーネントを描くには `icon` を渡します。
 
 <CodeBlock code={closebutton} language="vue" />
 
 ### SoundButton [#soundbutton]
 
-ミュートの切り替えボタンです。`SoundProvider` の中に描画してください（`ReelPlayerOverlay` が用意します）。アクティブなスライドに動画がないときは非表示です。
+ミュートの切り替えボタンです。`SoundProvider` の中に描画してください（`ReelPlayerOverlay` が用意します）。アクティブなスライドに動画がないときは非表示です。状態ごとに独自のアイコンを描くには `soundOnIcon` と `soundOffIcon` を渡します。
 
 <CodeBlock code={soundbutton} language="vue" />
 
 ### PlayerControls [#playercontrols]
 
-`#controls` スロットがないときにオーバーレイが描画するデフォルトのコントロールです。`CloseButton` と、`show-sound` のときは `SoundButton` を表示します。Props は `showSound`、`soundDisabled`（サウンドボタンを薄くします）、`onClose` です。追加のボタンの横で組み込みの見た目を保つには、独自の `#controls` スロットの中に置きます。
+`#controls` スロットがないときにオーバーレイが描画するデフォルトのコントロールです。`CloseButton` と、`show-sound` のときは `SoundButton` を表示します。Props は `showSound`、`soundDisabled`（サウンドボタンを薄くします）、`icons`（`close`、`soundOn`、`soundOff`。2 つのボタンに渡されます）、`onClose` です。追加のボタンの横で組み込みの見た目を保つには、独自の `#controls` スロットの中に置きます。
 
 ### LoadingIndicator と ErrorIndicator [#loading-and-error-indicators]
 
-`LoadingIndicator` はメディアのバッファー中に表示するスライド全体の波のローダー、`ErrorIndicator` はメディアの読み込みに失敗したときに表示するデフォルトのメッセージです。どちらも props を取りません。追加の中身の周りで組み込みの見た目を保つには、独自の `#loading` や `#error` スロットから描画します。
+`LoadingIndicator` はメディアのバッファー中に表示するスライド全体の波のローダーで、props を取りません。`ErrorIndicator` はメディアの読み込みに失敗したときに表示する、デフォルトの壊れた画像のアイコンと「Content unavailable」のテキストです。props の型は `ErrorIndicatorProps` で、壊れた画像のアイコンを置き換えるオプションの `icon` だけを持ちます。追加の中身の周りで組み込みの見た目を保つには、独自の `#loading` や `#error` スロットから描画します。
+
+| コンポーネント | Props | 説明 |
+| --- | --- | --- |
+| `LoadingIndicator` | なし | スライド全体の波のローダー |
+| `ErrorIndicator` | `ErrorIndicatorProps`: `icon?` | 壊れた画像のアイコン付きのエラーメッセージ。`icon` がなければオーバーレイの `icons.error`、次にデフォルトにフォールバックします。 |
 
 ### TimelineBar [#timelinebar]
 
@@ -329,7 +361,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 ### SlideOverlay [#slideoverlay]
 
-作者、説明、いいねを表示するデフォルトのグラデーションのオーバーレイです。コンテンツにそれらのフィールドがあると描画されます。置き換えるか非表示にするには `#slideOverlay` スロットを使います。
+作者、説明、いいねを表示するデフォルトのグラデーションのオーバーレイです。コンテンツにそれらのフィールドがあると描画されます。置き換えるか非表示にするには `#slideOverlay` スロットを使います。ハートの代わりに独自のコンポーネントを描くには `likeIcon` を渡します。
 
 <CodeBlock code={slideoverlay} language="vue" />
 

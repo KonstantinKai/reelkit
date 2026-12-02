@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import icons from '../../snippets/vue-reel-player/icons.vue?raw';
 import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Vue 3 के लिए फ़ुलस्क्रीन, Instagram/TikTok जैसा वर्टिकल मीडिया प्लेयर, जो `@reelkit/vue-reel-player` पर बना है।
@@ -107,7 +108,7 @@ stylesheet को अपने ऐप के entry (या किसी भी �
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट कंट्रोल आइकन (बंद, साउंड, नेविगेशन तीर) के लिए `lucide-vue-next` इस्तेमाल करते हैं। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो अपने देने के लिए `#controls` और `#navigation` scoped slots इस्तेमाल करें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` prop के ज़रिए बदलें ([आइकन](#icons) देखें), या `#controls` और `#navigation` scoped slots से पूरे कंट्रोल बदल दें।
 </Callout>
 
 <Callout type="info" title="Vue 3.3 या नया">
@@ -118,7 +119,7 @@ stylesheet को अपने ऐप के entry (या किसी भी �
 
 थंबनेल का grid रेंडर करें और क्लिक किए index पर overlay खोलें। `v-model:is-open` bind करने का मतलब है कि यूज़र बटन, जेस्चर या Escape से प्लेयर बंद करे, तो parent का `ref` भी साथ में बदल जाता है।
 
-<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} />
 
 ## Scoped slots [#scoped-slots]
 
@@ -143,6 +144,29 @@ stylesheet को अपने ऐप के entry (या किसी भी �
 `#timeline` slot के ज़रिए बिल्ट-इन प्लेबैक बार की जगह अपना scrub UI लगाएँ। Slot सिर्फ़ तब चलता है जब overlay के नियम डिफ़ॉल्ट बार रेंडर करते (वही `timeline` मोड + `timelineMinDurationSeconds`), इसलिए आपको इसे दोबारा नहीं लिखना पड़ता। नीचे से सटी स्थिति, safe-area padding और टच डिवाइस पर दूरी पाने के लिए अपने root पर `.rk-reel-timeline` class दोबारा इस्तेमाल करें।
 
 <CodeBlock code={customTimeline} language="vue" />
+
+## आइकन [#icons]
+
+डिफ़ॉल्ट आइकन पैकेज के साथ `currentColor` में बने inline SVG के रूप में आते हैं, इसलिए बटन और error के रंग वाले tokens उन्हें रंग देते हैं। इनमें से किसी को भी नाम से बदलने के लिए `icons` पास करें। हर मान एक Vue कंपोनेंट है जो बिना props के रेंडर होता है, इसलिए उसका आकार ख़ुद तय करें; जो नाम आप छोड़ देते हैं, वह डिफ़ॉल्ट रखता है।
+
+<CodeBlock code={icons} language="vue" />
+
+| Key | कहाँ दिखता है |
+| --- | --- |
+| `close` | बंद करने का बटन |
+| `prev` / `next` | डेस्कटॉप पर वर्टिकल फ़ीड के तीर |
+| `nestedPrev` / `nestedNext` | multi-media पोस्ट के अंदरूनी स्लाइडर के तीर |
+| `soundOn` / `soundOff` | साउंड टॉगल, आवाज़ चलते समय / mute होने पर |
+| `like` | `SlideOverlay` में लाइक की गिनती के पास का दिल |
+| `error` | `ErrorIndicator`, मीडिया लोड न होने पर दिखता है |
+
+कोई कंट्रोल कौन-सा आइकन बनाता है, इसमें पहला मेल जीतता है:
+
+1. कंपोनेंट का अपना आइकन prop (`CloseButton` और `ErrorIndicator` पर `icon`, `SoundButton` पर `soundOnIcon` / `soundOffIcon`, `SlideOverlay` पर `likeIcon`, `PlayerControls` पर `icons`)।
+2. overlay की `icons` एंट्री। `#controls`, `#navigation`, `#slideOverlay` और `#error` slots के अंदर रेंडर किए आपके कंपोनेंट भी इसे इनहेरिट करते हैं।
+3. डिफ़ॉल्ट।
+
+टाइप export होते हैं: `ReelPlayerIcons` का मतलब `Partial<Record<ReelPlayerIconKey, Component>>` है, और `ReelPlayerIconKey` ऊपर के नामों का union है। React और Angular प्लेयर भी यही नाम इस्तेमाल करते हैं।
 
 ## कस्टम कंटेंट टाइप [#custom-content-types]
 
@@ -224,6 +248,7 @@ URL में id को base64url में encode करने के लिए
 | `content` | `T[] (extends BaseContentItem)` | `required` | प्लेयर में दिखाए जाने वाले कंटेंट आइटम का array |
 | `enableNavKeys` | `boolean` | `true` | कीबोर्ड की तीर वाली कुंजियों से नेविगेशन चालू करता है |
 | `enableWheel` | `boolean` | `true` | माउस व्हील से नेविगेशन चालू करता है |
+| `icons` | `ReelPlayerIcons` | — | डिफ़ॉल्ट की जगह नाम से लगने वाले आइकन कंपोनेंट; `#controls`, `#navigation`, `#slideOverlay` और `#error` slots के कंपोनेंट इन्हें इनहेरिट करते हैं। [आइकन](#icons) देखें। |
 | `initialIndex` | `number` | `0` | शुरू में दिखने वाले आइटम का शून्य से शुरू होने वाला index |
 | `initialInnerIndex` | `number` | `0` | अंदरूनी मीडिया index जिस पर खोलना है, सिर्फ़ शुरू में दिखने वाली पोस्ट के लिए — इससे दो-अक्ष वाला URL मल्टी-मीडिया पोस्ट की किसी खास इमेज पर सीधे ले जा सकता है। यूज़र के नेविगेट करने के बाद अनदेखा होता है। |
 | `isOpen` | `boolean` | `required` | overlay का दिखना नियंत्रित करता है; false होने पर overlay DOM से हट जाता है |
@@ -238,7 +263,7 @@ URL में id को base64url में encode करने के लिए
 
 <Signature>ReelPlayerUrlOverlayProps\<T></Signature>
 
-ऊपर के सारे props लेता है, सिवाय `is-open` के, जिसकी जगह `controller` है। `initial-index` अनदेखा होता है — स्लाइड कंट्रोलर की स्थिति चुनती है, इसलिए साथ में दी गई value हर बार खुलने पर बदल दी जाती है।
+ऊपर के सारे props लेता है, `icons` समेत, सिवाय `is-open` के, जिसकी जगह `controller` है। `initial-index` अनदेखा होता है — स्लाइड कंट्रोलर की स्थिति चुनती है, इसलिए साथ में दी गई value हर बार खुलने पर बदल दी जाती है।
 
 | Prop | टाइप | डिफ़ॉल्ट | विवरण |
 | --- | --- | --- | --- |
@@ -296,6 +321,8 @@ URL में id को base64url में encode करने के लिए
 | --- | --- | --- |
 | `MediaType` | `'image' \| 'video'` | किसी `MediaItem` का प्रकार; तय करता है कि स्लाइड `ImageSlide` रेंडर करे या `VideoSlide`। |
 | `TimelineMode` | `'auto' \| 'always' \| 'never'` | `timeline` prop का मान: `'auto'` `timelineMinDurationSeconds` से लंबे वीडियो पर बार दिखाता है, `'always'` हर वीडियो पर, `'never'` उसे छिपाता है। |
+| `ReelPlayerIconKey` | `'close' \| 'prev' \| 'next' \| 'nestedPrev' \| 'nestedNext' \| 'soundOn' \| 'soundOff' \| 'like' \| 'error'` | प्लेयर जो आइकन बनाता है, उनके नाम। [आइकन](#icons) देखें। |
+| `ReelPlayerIcons` | `Partial<Record<ReelPlayerIconKey, Component>>` | `icons` prop का मान। |
 
 ## सब-कंपोनेंट [#sub-components]
 
@@ -303,23 +330,28 @@ URL में id को base64url में encode करने के लिए
 
 ### CloseButton [#closebutton]
 
-reel प्लेयर की डिफ़ॉल्ट styling वाला अलग गोल बंद करने का बटन। `#controls` के अंदर इस्तेमाल करें।
+reel प्लेयर की डिफ़ॉल्ट styling वाला अलग गोल बंद करने का बटन। `#controls` के अंदर इस्तेमाल करें। X की जगह अपना कंपोनेंट बनाने के लिए `icon` पास करें।
 
 <CodeBlock code={closebutton} language="vue" />
 
 ### SoundButton [#soundbutton]
 
-Mute/unmute टॉगल। इसे `SoundProvider` के अंदर रेंडर करें (`ReelPlayerOverlay` एक देता है)। सक्रिय स्लाइड में वीडियो न हो तो छिपा रहता है।
+Mute/unmute टॉगल। इसे `SoundProvider` के अंदर रेंडर करें (`ReelPlayerOverlay` एक देता है)। सक्रिय स्लाइड में वीडियो न हो तो छिपा रहता है। हर स्थिति के लिए अपने आइकन बनाने के लिए `soundOnIcon` और `soundOffIcon` पास करें।
 
 <CodeBlock code={soundbutton} language="vue" />
 
 ### PlayerControls [#playercontrols]
 
-`#controls` slot न दिए जाने पर overlay जो डिफ़ॉल्ट कंट्रोल रेंडर करता है: एक `CloseButton` और, `show-sound` के साथ, एक `SoundButton`। Props: `showSound`, `soundDisabled` (साउंड बटन को धुंधला करता है) और `onClose`। अतिरिक्त बटनों के साथ बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#controls` slot के अंदर रखें।
+`#controls` slot न दिए जाने पर overlay जो डिफ़ॉल्ट कंट्रोल रेंडर करता है: एक `CloseButton` और, `show-sound` के साथ, एक `SoundButton`। Props: `showSound`, `soundDisabled` (साउंड बटन को धुंधला करता है), `icons` (`close`, `soundOn`, `soundOff`, दोनों बटनों को दिए जाते हैं) और `onClose`। अतिरिक्त बटनों के साथ बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#controls` slot के अंदर रखें।
 
 ### LoadingIndicator और ErrorIndicator [#loading-and-error-indicators]
 
-`LoadingIndicator` मीडिया buffer होते समय दिखने वाला पूरी स्लाइड का wave loader है; `ErrorIndicator` मीडिया लोड न होने पर दिखने वाला डिफ़ॉल्ट संदेश है। कोई भी props नहीं लेता। अतिरिक्त कंटेंट के आसपास बिल्ट-इन रूप बनाए रखने के लिए इन्हें अपने `#loading` या `#error` slot से रेंडर करें।
+`LoadingIndicator` मीडिया buffer होते समय दिखने वाला पूरी स्लाइड का wave loader है और कोई props नहीं लेता। `ErrorIndicator` मीडिया लोड न होने पर दिखने वाला डिफ़ॉल्ट टूटी इमेज का आइकन और "Content unavailable" टेक्स्ट है; इसके props, जिनका टाइप `ErrorIndicatorProps` है, सिर्फ़ एक वैकल्पिक `icon` है जो टूटी इमेज के आइकन की जगह लेता है। अतिरिक्त कंटेंट के आसपास बिल्ट-इन रूप बनाए रखने के लिए इन्हें अपने `#loading` या `#error` slot से रेंडर करें।
+
+| कंपोनेंट | Props | विवरण |
+| --- | --- | --- |
+| `LoadingIndicator` | none | पूरी स्लाइड का wave loader |
+| `ErrorIndicator` | `ErrorIndicatorProps`: `icon?` | टूटी इमेज के आइकन के साथ error संदेश। `icon` न हो तो overlay के `icons.error` पर, फिर डिफ़ॉल्ट पर लौटता है। |
 
 ### TimelineBar [#timelinebar]
 
@@ -329,7 +361,7 @@ Mute/unmute टॉगल। इसे `SoundProvider` के अंदर रे
 
 ### SlideOverlay [#slideoverlay]
 
-लेखक, विवरण और लाइक दिखाने वाला डिफ़ॉल्ट gradient overlay। कंटेंट में ये fields होने पर रेंडर होता है। `#slideOverlay` slot से इसे बदलें या छिपाएँ।
+लेखक, विवरण और लाइक दिखाने वाला डिफ़ॉल्ट gradient overlay। कंटेंट में ये fields होने पर रेंडर होता है। `#slideOverlay` slot से इसे बदलें या छिपाएँ। दिल की जगह अपना कंपोनेंट बनाने के लिए `likeIcon` पास करें।
 
 <CodeBlock code={slideoverlay} language="vue" />
 

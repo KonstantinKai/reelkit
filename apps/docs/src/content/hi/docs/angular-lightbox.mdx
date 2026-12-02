@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 Angular के लिए फ़ुलस्क्रीन इमेज और वीडियो गैलरी lightbox, जो `@reelkit/angular-lightbox` पर बना है।
 
@@ -116,7 +117,7 @@ Angular के लिए फ़ुलस्क्रीन इमेज और �
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट कंट्रोल आइकन के लिए `lucide-angular` इस्तेमाल करते हैं। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो अपने देने के लिए `rkLightboxControls` और `rkLightboxNavigation` template slots इस्तेमाल करें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` input के ज़रिए बदलें ([आइकन](#icons) देखें), या `rkLightboxControls` और `rkLightboxNavigation` template slots से पूरे कंट्रोल बदल दें।
 </Callout>
 
 ## क्विक स्टार्ट [#quick-start]
@@ -232,6 +233,24 @@ URL में id को base64url में encode करने के लिए
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | डाउनलोड बटन, `downloading` के दौरान disabled। `showDownload` के साथ डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं। |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | वीडियो आइटम के लिए mute टॉगल। वीडियो स्लाइड पर डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं; इसे बनाए रखने के लिए अपने `rkLightboxControls` template में रखें। |
 
+## आइकन [#icons]
+
+किसी भी डिफ़ॉल्ट आइकन को नाम से बदलने के लिए `icons` पास करें। हर मान एक `ng-template` reference है; जिन नामों को आप छोड़ देते हैं, वे अपना डिफ़ॉल्ट रखते हैं।
+
+<CodeBlock code={icons} language="typescript" />
+
+Keys (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`। map का टाइप `LightboxIcons` है, इन keys से `TemplateRef<void>` तक का एक partial record।
+
+आइकन इस क्रम में चुना जाता है: पहले बटन का अपना आइकन input, फिर सबसे नज़दीकी overlay की `icons` एंट्री, फिर डिफ़ॉल्ट। `rkLightboxControls` या `rkLightboxNavigation` template में रखे गए कंट्रोल कंपोनेंट भी overlay के `icons` ले लेते हैं, इसलिए कस्टम बार उन्हें दोबारा पास किए बिना आपके आइकन रखता है। Templates जैसे दिए गए हैं वैसे ही रेंडर होते हैं, बिना context और बिना sizing के, इसलिए आइकन का आकार template के अंदर ही तय करें।
+
+| कंपोनेंट | आइकन inputs | जिन overlay keys को ये बदलते हैं |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## RkLightboxUrlOverlayComponent के inputs [#rklightboxurloverlaycomponent-inputs]
 
 `rk-lightbox-overlay` के सारे inputs लेता है, सिवाय `isOpen` के, जिसकी जगह कंट्रोलर है। Outputs वही `closed` और `slideChange` हैं; बंद करना URL चलाता है, इसलिए `closed` तरीका नहीं, बस सूचना है।
@@ -262,6 +281,7 @@ URL में id को base64url में encode करने के लिए
 | `autoAdvanceInterval` | `number` | 5000 | स्लाइडशो के दौरान हर इमेज कितनी देर रहती है, ms में, लोड होने के बाद से गिना जाता है |
 | `showDownload` | `boolean` | false | सक्रिय आइटम के लिए डाउनलोड बटन जोड़ें। [डाउनलोड](#download) देखें। |
 | `ariaLabel` | `string` | 'Image gallery' | dialog क्षेत्र का सुलभ लेबल |
+| `icons` | `LightboxIcons` | — | डिफ़ॉल्ट आइकन की जगह नाम से लगने वाले templates। [आइकन](#icons) देखें। |
 
 ऊपर के स्लाइडर inputs (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) `ReelProxyProps` से टाइप होते हैं। इन्हें lightbox तक आगे भेजने वाले wrapper कंपोनेंट को टाइप करने के लिए इसका इस्तेमाल करें।
 

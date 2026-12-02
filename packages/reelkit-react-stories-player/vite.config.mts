@@ -60,7 +60,6 @@ export default defineConfig(() => ({
         '@reelkit/core',
         '@reelkit/react',
         '@reelkit/stories-core',
-        'lucide-react',
       ],
     },
   },

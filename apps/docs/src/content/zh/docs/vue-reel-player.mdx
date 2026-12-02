@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import icons from '../../snippets/vue-reel-player/icons.vue?raw';
 import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 面向 Vue 3 的全屏 Instagram / TikTok 风格竖向媒体播放器，基于 `@reelkit/vue-reel-player`.
@@ -107,7 +108,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认控件使用 `lucide-vue-next` 作为图标（关闭、声音、导航箭头）。如果你想换一套图标库，可以用 `#controls` 和 `#navigation` 作用域插槽提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 属性按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `#controls` 和 `#navigation` 作用域插槽替换整组控件。
 </Callout>
 
 <Callout type="info" title="Vue 3.3 或更高版本">
@@ -118,7 +119,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 渲染一个缩略图网格，点击后在对应索引打开浮层。绑定 `v-model:is-open` 意味着当用户通过按钮、手势或 Escape 关闭播放器时，父级的 `ref` 会保持同步。
 
-<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} />
 
 ## 作用域插槽 [#scoped-slots]
 
@@ -143,6 +144,29 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 用你自己的拖动界面替换内置的播放条，方式是 `#timeline` 插槽。只有在浮层的门控规则会渲染默认条时插槽才会触发（同样是 `timeline` 模式 + `timelineMinDurationSeconds`），所以不必自己重写一遍。在你的根元素上复用 `.rk-reel-timeline` 类，即可继承贴底定位、安全区内边距和触摸设备上的留白。
 
 <CodeBlock code={customTimeline} language="vue" />
+
+## 图标 [#icons]
+
+默认图标随包一起提供，是以 `currentColor` 绘制的内联 SVG，因此由按钮和错误状态的颜色变量决定其颜色。传入 `icons` 即可按名称替换其中任意一个。每个值都是一个不带 props 渲染的 Vue 组件，所以请自行设置尺寸；未列出的名称保留默认图标。
+
+<CodeBlock code={icons} language="vue" />
+
+| 键名 | 显示位置 |
+| --- | --- |
+| `close` | 关闭按钮 |
+| `prev` / `next` | 桌面端竖向信息流的箭头 |
+| `nestedPrev` / `nestedNext` | 多媒体帖子内层滑块的箭头 |
+| `soundOn` / `soundOff` | 声音开关，分别对应有声播放 / 静音时 |
+| `like` | `SlideOverlay` 中点赞数旁边的爱心 |
+| `error` | 媒体加载失败时显示的 `ErrorIndicator` |
+
+控件绘制哪个图标，按以下顺序取第一个匹配项：
+
+1. 组件自身的图标属性（`CloseButton` 和 `ErrorIndicator` 上的 `icon`、`SoundButton` 上的 `soundOnIcon` / `soundOffIcon`、`SlideOverlay` 上的 `likeIcon`、`PlayerControls` 上的 `icons`）。
+2. 浮层的 `icons` 条目。在 `#controls`、`#navigation`、`#slideOverlay` 和 `#error` 插槽中渲染的组件同样会继承它。
+3. 默认图标。
+
+相关类型均已导出：`ReelPlayerIcons` 是 `Partial<Record<ReelPlayerIconKey, Component>>`，`ReelPlayerIconKey` 是上述名称的联合类型。React 和 Angular 的播放器使用相同的名称。
 
 ## 自定义内容类型 [#custom-content-types]
 
@@ -224,6 +248,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 | `content` | `T[] (extends BaseContentItem)` | `必填` | 播放器中要展示的内容条目数组 |
 | `enableNavKeys` | `boolean` | `true` | 启用键盘方向键导航 |
 | `enableWheel` | `boolean` | `true` | 启用鼠标滚轮导航 |
+| `icons` | `ReelPlayerIcons` | — | 按名称替换默认图标的图标组件；`#controls`、`#navigation`、`#slideOverlay` 和 `#error` 插槽中的组件会继承它们。见[图标](#icons)。 |
 | `initialIndex` | `number` | `0` | 初始可见条目的索引（从 0 开始） |
 | `initialInnerIndex` | `number` | `0` | 打开时定位的内层媒体索引，只对最初可见的那条帖子生效 —— 让双轴 URL 能直达多媒体帖子里的某一张图。用户一开始导航就会忽略它。 |
 | `isOpen` | `boolean` | `必填` | 控制浮层显示；为 false 时浮层会从 DOM 中移除 |
@@ -238,7 +263,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 <Signature>ReelPlayerUrlOverlayProps\<T></Signature>
 
-接受上面所有属性，除了 `is-open`，它被 `controller`. `initial-index` 会被忽略 —— 由控制器的 position 决定打开哪一张，所以同时传入的值每次打开都会被覆盖。
+接受上面除 `is-open` 以外的所有属性（包括 `icons`），`is-open` 被替换为 `controller`。`initial-index` 会被忽略 —— 由控制器的 position 决定打开哪一张，所以同时传入的值每次打开都会被覆盖。
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -296,6 +321,8 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 | --- | --- | --- |
 | `MediaType` | `'image' \| 'video'` | `MediaItem` 的种类，决定幻灯片渲染 `ImageSlide` 还是 `VideoSlide`。 |
 | `TimelineMode` | `'auto' \| 'always' \| 'never'` | `timeline` 属性的取值：`'auto'` 只为时长超过 `timelineMinDurationSeconds` 的视频显示进度条，`'always'` 为所有视频显示，`'never'` 隐藏它。 |
+| `ReelPlayerIconKey` | `'close' \| 'prev' \| 'next' \| 'nestedPrev' \| 'nestedNext' \| 'soundOn' \| 'soundOff' \| 'like' \| 'error'` | 播放器所绘制图标的名称。见[图标](#icons)。 |
+| `ReelPlayerIcons` | `Partial<Record<ReelPlayerIconKey, Component>>` | `icons` 属性的取值。 |
 
 ## 子组件 [#sub-components]
 
@@ -303,23 +330,28 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 ### CloseButton [#closebutton]
 
-带默认播放器样式的独立圆形关闭按钮。在 `#controls`.
+带默认播放器样式的独立圆形关闭按钮。在 `#controls` 中使用。传入 `icon` 可用你自己的组件替换 ✕。
 
 <CodeBlock code={closebutton} language="vue" />
 
 ### SoundButton [#soundbutton]
 
-静音开关。请把它渲染在 `SoundProvider` (`ReelPlayerOverlay` 会自动提供一个）。当前幻灯片没有视频时会隐藏。
+静音开关。请把它渲染在 `SoundProvider` (`ReelPlayerOverlay` 会自动提供一个）。当前幻灯片没有视频时会隐藏。传入 `soundOnIcon` 和 `soundOffIcon` 可为两种状态分别绘制你自己的图标。
 
 <CodeBlock code={soundbutton} language="vue" />
 
 ### PlayerControls [#playercontrols]
 
-未提供 `#controls` 插槽时浮层渲染的默认控件：一个 `CloseButton`，开启 `show-sound` 时再加一个 `SoundButton`。属性：`showSound`、`soundDisabled`（让声音按钮变暗）和 `onClose`。放进你自己的 `#controls` 插槽，即可在额外按钮旁保留内置外观。
+未提供 `#controls` 插槽时浮层渲染的默认控件：一个 `CloseButton`，开启 `show-sound` 时再加一个 `SoundButton`。属性：`showSound`、`soundDisabled`（让声音按钮变暗）、`icons`（`close`、`soundOn`、`soundOff`，交给这两个按钮）和 `onClose`。放进你自己的 `#controls` 插槽，即可在额外按钮旁保留内置外观。
 
 ### LoadingIndicator 与 ErrorIndicator [#loading-and-error-indicators]
 
-`LoadingIndicator` 是媒体缓冲时显示的全幻灯片波浪加载动画；`ErrorIndicator` 是媒体加载失败时显示的默认提示。两者都不接收属性。在你自己的 `#loading` 或 `#error` 插槽里渲染它们，即可在额外内容周围保留内置外观。
+`LoadingIndicator` 是媒体缓冲时显示的全幻灯片波浪加载动画，不接收属性。`ErrorIndicator` 是媒体加载失败时显示的默认图片损坏图标和 "Content unavailable" 文字；它的属性类型为 `ErrorIndicatorProps`，只有一个可选的 `icon`，用于替换图片损坏图标。在你自己的 `#loading` 或 `#error` 插槽里渲染它们，即可在额外内容周围保留内置外观。
+
+| 组件 | 属性 | 说明 |
+| --- | --- | --- |
+| `LoadingIndicator` | 无 | 全幻灯片波浪加载动画 |
+| `ErrorIndicator` | `ErrorIndicatorProps`: `icon?` | 带图片损坏图标的错误提示。`icon` 先回退到浮层的 `icons.error`，再回退到默认图标。 |
 
 ### TimelineBar [#timelinebar]
 
@@ -329,7 +361,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 ### SlideOverlay [#slideoverlay]
 
-默认的渐变浮层，显示作者、描述和点赞。内容带有这些字段时才渲染。可通过 `#slideOverlay` 插槽替换。
+默认的渐变浮层，显示作者、描述和点赞。内容带有这些字段时才渲染。可通过 `#slideOverlay` 插槽替换或隐藏。传入 `likeIcon` 可用你自己的组件替换爱心图标。
 
 <CodeBlock code={slideoverlay} language="vue" />
 

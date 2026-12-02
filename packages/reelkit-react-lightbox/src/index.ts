@@ -107,6 +107,8 @@ export type {
   ReelProxyProps,
 } from './lib/LightboxOverlay';
 
+export type { LightboxIconKey, LightboxIcons } from './lib/icons';
+
 export type {
   LightboxItem,
   ControlsRenderProps,

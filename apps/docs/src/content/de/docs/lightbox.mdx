@@ -40,6 +40,8 @@ import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
 import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
+import icons from '../../snippets/lightbox/icons.tsx?raw';
+import lightboxicons from '../../snippets/lightbox/lightboxicons.ts?raw';
 
 Eine Komponente für Bild- und Videogalerien im Vollbild, die Lightbox aus `@reelkit/react-lightbox`.
 
@@ -134,7 +136,7 @@ Vergiss nicht, die Styles zu importieren:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Die Standard-Controls nutzen `lucide-react` für die Icons. Wenn du eine andere Icon-Bibliothek bevorzugst, gib mit `renderControls` und `renderNavigation` deine eigenen vor.
+  Die Standard-Icons liefert das Paket selbst mit. Über die Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst mit `renderControls` und `renderNavigation` ganze Controls aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -147,7 +149,6 @@ Die Komponente `LightboxOverlay` zeigt Bilder im Vollbild an. Übergib ein Array
   code={fullCode}
   title="LightboxPage.tsx"
   stackblitzDeps={['@reelkit/react-lightbox']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 Wie du eine Galerie als Diashow abspielst und das Original jedes Fotos speicherst, zeigt das [Rezept „Galerie als Diashow“](/docs/recipes/gallery-slideshow).
@@ -191,6 +192,24 @@ Mit `renderNavigation` ersetzt du die Standard-Pfeile für zurück und weiter:
 Mit `renderSlide` gestaltest du den Inhalt einer Slide komplett selbst. Gib `null` zurück, um auf die Standard-Bild-Slide zurückzufallen:
 
 <CodeBlock code={customSlide} language="tsx" />
+
+### Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen; Namen, die du weglässt, behalten ihren Standard. Jeder Wert wird so gerendert, wie er ist, die Größe des Icons legst du also selbst fest.
+
+<CodeBlock code={icons} language="tsx" />
+
+Schlüssel (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. Der Typ der Map ist `LightboxIcons`, ein partieller Record dieser Schlüssel auf `ReactNode`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: die eigene Icon-Prop der Komponente, dann der Eintrag in `icons` des nächstgelegenen Overlays, dann der Standard. Unterkomponenten, die du in `renderControls` oder `renderNavigation` renderst, übernehmen die `icons` des Overlays ebenfalls, sodass eine eigene Leiste deine Icons behält, ohne dass du sie erneut übergeben musst.
+
+| Komponente | Icon-Props | Overlay-Schlüssel, die sie überschreiben |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `DownloadButton` | `icon` | `download` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `PlayPauseButton` | `playIcon`, `pauseIcon` | `play`, `pause` |
+| `FullscreenButton` | `enterIcon`, `exitIcon` | `fullscreenEnter`, `fullscreenExit` |
 
 ## Laden von Inhalten und Fehlerbehandlung [#content-loading-error-handling]
 
@@ -312,6 +331,7 @@ Ein eigenes `renderControls` bekommt `isDownloading` und, nur wenn `showDownload
 | `autoAdvanceInterval` | `number` | 5000 | Wie lange jedes Bild in einer Diashow stehen bleibt, in Millisekunden, gezählt ab dem Laden |
 | `showDownload` | `boolean` | false | Fügt einen Download-Button für das aktive Element hinzu. Siehe [Download](#download). |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | Ref für den Zugriff auf die Reel-API |
+| `icons` | `LightboxIcons` | - | Icons, die die Standard-Icons per Name ersetzen. Jedes wird so gerendert, wie es ist, die Größe legst du also selbst fest. Siehe [Icons](#icons). |
 | `renderControls` | `(props: ControlsRenderProps) => ReactNode` | - | Eigene Controls, ersetzt den Standard-Schließen-Button, den Zähler und den Vollbild-Schalter |
 | `renderNavigation` | `(props: NavigationRenderProps) => ReactNode` | - | Eigene Navigation, ersetzt die Standard-Pfeile für zurück und weiter |
 | `renderInfo` | `(props: InfoRenderProps) => ReactNode` | - | Eigenes Info-Overlay, ersetzt den Standard-Verlauf mit Titel und Beschreibung. Gib null zurück, um es auszublenden. |
@@ -372,13 +392,19 @@ Diese Props werden an die zugrunde liegende Komponente [Reel](/docs/react/api#re
 
 <CodeBlock code={inforenderprops} language="typescript" />
 
+### LightboxIcons [#lightboxicons]
+
+Die Map `icons` und ihre Schlüssel, `LightboxIconKey`. Siehe [Icons](#icons).
+
+<CodeBlock code={lightboxicons} language="typescript" />
+
 ## Unterkomponenten [#sub-components]
 
 Wiederverwendbare Unterkomponenten, mit denen du über `renderControls` eigene Controls zusammenstellst.
 
 ### CloseButton [#closebutton]
 
-Standard-Schließen-Button mit X. Props (`CloseButtonProps`): `onClick`, optional `className` und `style`.
+Standard-Schließen-Button mit X. Props (`CloseButtonProps`): `onClick`, optional `icon`, `className` und `style`. `icon` ersetzt das X und hat Vorrang vor `icons.close` des Overlays.
 
 <CodeBlock code={closebutton} language="tsx" />
 
@@ -390,25 +416,25 @@ Zähler für die Bilder als Pille, zeigt "1 / 3". Props (`CounterProps`): `curre
 
 ### FullscreenButton [#fullscreenbutton]
 
-Schalter für das Vollbild (Icon Maximize/Minimize). Props (`FullscreenButtonProps`): `isFullscreen`, `onToggle`, optional `className` und `style`.
+Schalter für das Vollbild (Icon Maximize/Minimize). Props (`FullscreenButtonProps`): `isFullscreen`, `onToggle`, optional `enterIcon`, `exitIcon`, `className` und `style`. `enterIcon` und `exitIcon` haben Vorrang vor `icons.fullscreenEnter` und `icons.fullscreenExit` des Overlays.
 
 <CodeBlock code={fullscreenbutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Schalter für den Ton auf Video-Slides (Icon Volume2/VolumeX). Ist in `renderControls` aus `useVideoSlideRenderer` automatisch enthalten. Für den eigenständigen Einsatz in eigenen Controls greifst du über `useSoundState` auf den Tonzustand zu. Props (`SoundButtonProps`): `isMuted`, `onToggle`, optional `className` und `style`.
+Schalter für den Ton auf Video-Slides (Icon Volume2/VolumeX). Ist in `renderControls` aus `useVideoSlideRenderer` automatisch enthalten. Für den eigenständigen Einsatz in eigenen Controls greifst du über `useSoundState` auf den Tonzustand zu. Props (`SoundButtonProps`): `isMuted`, `onToggle`, optional `soundOnIcon`, `soundOffIcon`, `className` und `style`. Die Icon-Props haben Vorrang vor `icons.soundOn` und `icons.soundOff` des Overlays.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
 ### PlayPauseButton [#playpausebutton]
 
-Schalter für die Diashow (Icon Play/Pause, `aria-pressed` während der Wiedergabe). Props (`PlayPauseButtonProps`): `isPlaying`, `onToggle`, optional `className` und `style`. Die Standard-Controls zeigen ihn, wenn `autoAdvance` an ist.
+Schalter für die Diashow (Icon Play/Pause, `aria-pressed` während der Wiedergabe). Props (`PlayPauseButtonProps`): `isPlaying`, `onToggle`, optional `playIcon`, `pauseIcon`, `className` und `style`. Die Icon-Props haben Vorrang vor `icons.play` und `icons.pause` des Overlays. Die Standard-Controls zeigen ihn, wenn `autoAdvance` an ist.
 
 <CodeBlock code={playpausebutton} language="tsx" />
 
 ### DownloadButton [#downloadbutton]
 
-Download-Button (Icon Download), deaktiviert während `isDownloading`. Props (`DownloadButtonProps`): `isDownloading`, `onClick`, optional `className` und `style`. Die Standard-Controls zeigen ihn, wenn `showDownload` an ist.
+Download-Button (Icon Download), deaktiviert während `isDownloading`. Props (`DownloadButtonProps`): `isDownloading`, `onClick`, optional `icon`, `className` und `style`. `icon` hat Vorrang vor `icons.download` des Overlays. Die Standard-Controls zeigen ihn, wenn `showDownload` an ist.
 
 <CodeBlock code={downloadbutton} language="tsx" />
 

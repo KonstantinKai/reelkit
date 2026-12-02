@@ -8,7 +8,6 @@ import {
   type PropType,
   type VNode,
 } from 'vue';
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import {
   Reel,
   ReelIndicator,
@@ -23,6 +22,7 @@ import type {
   NestedSlideSlotScope,
 } from './types';
 import ImageSlide from './ImageSlide';
+import { useReelPlayerIcon } from './icons';
 import VideoSlide from './VideoSlide';
 import './NestedSlider.css';
 
@@ -145,6 +145,7 @@ export const NestedSlider = defineComponent({
   name: 'RkNestedSlider',
   props: nestedSliderProps,
   setup(props) {
+    const icon = useReelPlayerIcon();
     let localSlider: ReelExpose | null = null;
     let videoEl: HTMLVideoElement | null = null;
 
@@ -372,7 +373,7 @@ export const NestedSlider = defineComponent({
                           onClick: handlePrev,
                           'aria-label': 'Previous',
                         },
-                        [h(ChevronLeft, { size: 24 })],
+                        [icon('nestedPrev')],
                       )
                     : null,
                   innerIndex.value < items.length - 1
@@ -383,7 +384,7 @@ export const NestedSlider = defineComponent({
                           onClick: handleNext,
                           'aria-label': 'Next',
                         },
-                        [h(ChevronRight, { size: 24 })],
+                        [icon('nestedNext')],
                       )
                     : null,
                 ]

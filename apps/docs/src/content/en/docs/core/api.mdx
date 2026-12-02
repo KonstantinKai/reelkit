@@ -344,6 +344,27 @@ Framework-agnostic utilities for shared video playback across slides. Used inter
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Starts playback and always returns a promise, so `.catch` can be chained safely. Resolves when `play()` returns nothing (older Safari, jsdom) and rejects instead of throwing when `play()` throws synchronously. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Keeps `video.style.objectFit` in sync with the video's real orientation. Applies the fallback (from the declared aspect ratio) immediately, then on `loadedmetadata` reads actual `videoWidth` / `videoHeight` and switches to `'cover'` for portrait, `'contain'` for landscape. Resilient to wrong declared metadata. |
 
+## Overlay Icons [#overlay-icons]
+
+Path data of the default icons the lightbox and the players draw, copied from Lucide (ISC, with portions from Feather under MIT; both notices ship in this package's `LICENSE`). Each export is a `readonly string[]` of `d` attributes for `<path>` elements on a 24 by 24 view box, stroked with `currentColor`, stroke width 2 and round caps and joins. One export per glyph keeps them tree-shakable. Each binding re-exports them and draws one with its `OverlayIcon` component (`rk-overlay-icon` in Angular).
+
+| Export | Lucide glyph | Default use |
+| --- | --- | --- |
+| `kIconX` | `x` | Close |
+| `kIconChevronLeft` | `chevron-left` | Previous item |
+| `kIconChevronRight` | `chevron-right` | Next item |
+| `kIconChevronUp` | `chevron-up` | Previous item in a vertical feed |
+| `kIconChevronDown` | `chevron-down` | Next item in a vertical feed |
+| `kIconVolume2` | `volume-2` | Sound is on |
+| `kIconVolumeX` | `volume-x` | Sound is off |
+| `kIconPlay` | `play` | Play |
+| `kIconPause` | `pause` | Pause |
+| `kIconMaximize` | `maximize` | Enter fullscreen |
+| `kIconMinimize` | `minimize` | Exit fullscreen |
+| `kIconDownload` | `download` | Download |
+| `kIconHeart` | `heart` | Like |
+| `kIconImageOff` | `image-off` | Media failed to load |
+
 ## URL State [#url-state]
 
 Mirror one query parameter into a signal and back. Two axes, each one job: a `codec` is the wire (param text ↔ a stable identity), a `locator` is the lookup (where that identity sits in the collection).

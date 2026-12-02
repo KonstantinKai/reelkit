@@ -1,7 +1,12 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { MediaItem } from './types';
-import type { ReelApi, ReelProps } from '@reelkit/react';
+import {
+  kIconChevronLeft,
+  kIconChevronRight,
+  type ReelApi,
+  type ReelProps,
+} from '@reelkit/react';
 import React from 'react';
 
 // Track the most recent Reel props
@@ -96,6 +101,8 @@ vi.mock('./VideoSlide', () => ({
 
 // eslint-disable-next-line import/first
 import NestedSlider from './NestedSlider';
+// eslint-disable-next-line import/first
+import { ReelPlayerIconsContext } from './icons';
 
 const imageMedia: MediaItem[] = [
   { id: 'm1', type: 'image', src: 'photo1.jpg', aspectRatio: 1.5 },
@@ -1210,6 +1217,65 @@ describe('NestedSlider', () => {
       );
 
       expect(onActiveMediaTypeChange).not.toHaveBeenCalled();
+    });
+  });
+  describe('arrow icons', () => {
+    const renderAtSecond = () =>
+      render(
+        <NestedSlider
+          media={imageMedia}
+          isParentActive={true}
+          size={_kSize}
+          contentItem={mockContentItem}
+          contentId="c1"
+          innerSliderRef={innerSliderRef}
+          initialIndex={1}
+        />,
+      );
+
+    it('draws the default chevrons at 24px', () => {
+      renderAtSecond();
+
+      const prev = screen.getByLabelText('Previous');
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('24');
+      expect(
+        Array.from(prev.querySelectorAll('path')).map((p) =>
+          p.getAttribute('d'),
+        ),
+      ).toEqual([...kIconChevronLeft]);
+      expect(
+        Array.from(screen.getByLabelText('Next').querySelectorAll('path')).map(
+          (p) => p.getAttribute('d'),
+        ),
+      ).toEqual([...kIconChevronRight]);
+    });
+
+    it('draws the overlay’s nestedPrev and nestedNext icons', () => {
+      render(
+        <ReelPlayerIconsContext.Provider
+          value={{
+            nestedPrev: <i data-testid="nested-prev" />,
+            nestedNext: <i data-testid="nested-next" />,
+          }}
+        >
+          <NestedSlider
+            media={imageMedia}
+            isParentActive={true}
+            size={_kSize}
+            contentItem={mockContentItem}
+            contentId="c1"
+            innerSliderRef={innerSliderRef}
+            initialIndex={1}
+          />
+        </ReelPlayerIconsContext.Provider>,
+      );
+
+      expect(screen.getByLabelText('Previous').firstElementChild).toBe(
+        screen.getByTestId('nested-prev'),
+      );
+      expect(screen.getByLabelText('Next').firstElementChild).toBe(
+        screen.getByTestId('nested-next'),
+      );
     });
   });
 });

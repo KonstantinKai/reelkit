@@ -344,6 +344,27 @@ URL からファイルを保存します。別オリジンのものも含みま�
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | 再生を開始し、常に Promise を返すので `.catch` を安全につなげられます。`play()` が何も返さない場合（古い Safari、jsdom）は解決し、`play()` が同期的に例外を投げた場合は投げずに拒否します。 |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | `video.style.objectFit` を動画の実際の向きに合わせ続けます。宣言されたアスペクト比からのフォールバックをすぐ適用し、`loadedmetadata` で実際の `videoWidth`／`videoHeight` を読んで、縦長なら `'cover'`、横長なら `'contain'` に切り替えます。宣言されたメタデータが間違っていても正しく動きます。 |
 
+## オーバーレイのアイコン [#overlay-icons]
+
+Lightbox とプレイヤーが描画するデフォルトアイコンのパスデータで、Lucide からコピーしたものです（ISC ライセンス。一部は Feather 由来で MIT ライセンス。どちらの告知もこのパッケージの `LICENSE` に含まれています）。各エクスポートは 24×24 の view box 上の `<path>` 要素に渡す `d` 属性の `readonly string[]` で、`currentColor` のストローク、ストローク幅 2、端と角は丸めて描きます。グリフごとに 1 つずつエクスポートしているので、tree-shaking が効きます。各バインディングはこれらを再エクスポートし、`OverlayIcon` コンポーネント（Angular では `rk-overlay-icon`）で描画します。
+
+| エクスポート | Lucide のグリフ | デフォルトの用途 |
+| --- | --- | --- |
+| `kIconX` | `x` | 閉じる |
+| `kIconChevronLeft` | `chevron-left` | 前のアイテム |
+| `kIconChevronRight` | `chevron-right` | 次のアイテム |
+| `kIconChevronUp` | `chevron-up` | 縦フィードの前のアイテム |
+| `kIconChevronDown` | `chevron-down` | 縦フィードの次のアイテム |
+| `kIconVolume2` | `volume-2` | サウンドオン |
+| `kIconVolumeX` | `volume-x` | サウンドオフ |
+| `kIconPlay` | `play` | 再生 |
+| `kIconPause` | `pause` | 一時停止 |
+| `kIconMaximize` | `maximize` | フルスクリーンに入る |
+| `kIconMinimize` | `minimize` | フルスクリーンを終了 |
+| `kIconDownload` | `download` | ダウンロード |
+| `kIconHeart` | `heart` | いいね |
+| `kIconImageOff` | `image-off` | メディアの読み込み失敗 |
+
 ## URL の状態 [#url-state]
 
 1 つのクエリパラメーターをシグナルに映し、書き戻します。2 つの軸にそれぞれ 1 つの役割があります。`codec` は通信形式（パラメーターの文字列 ↔ 安定した識別子）、`locator` は検索（その識別子がコレクションのどこにあるか）です。

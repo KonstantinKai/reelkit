@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 Galeria de imagens e vídeos em tela cheia para Vue 3, construída sobre `@reelkit/vue-lightbox`.
 
@@ -117,14 +118,14 @@ Não esqueça de importar os estilos:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Ícones">
-  Os controles padrão usam `lucide-vue-next` para os ícones. Se você prefere outra biblioteca de ícones, use os slots com escopo `#controls` e `#navigation` para fornecer os seus.
+  Os ícones padrão vêm com o pacote. Substitua qualquer um deles pelo nome através da prop `icons` (veja [Ícones](#icons)), ou troque controles inteiros pelos slots com escopo `#controls` e `#navigation`.
 </Callout>
 
 ## Início rápido [#quick-start]
 
 Importe a folha de estilo e o componente `LightboxOverlay`, e comande a abertura e o fechamento com `v-model:is-open`.
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## Slots com escopo [#scoped-slots]
 
@@ -232,12 +233,14 @@ Um slot `#controls` próprio recebe `isDownloading` e, só quando `show-download
 
 | Componente | Props | Descrição |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | Alternador da apresentação (ícone Play/Pause, `aria-pressed` enquanto toca). Mostrado pelos controles padrão com `auto-advance`. |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | Botão de download, desativado enquanto `isDownloading`. Mostrado pelos controles padrão com `show-download`. |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | Botão de fechar padrão que a barra de controles renderiza; coloque-o dentro do seu próprio slot `#controls` para manter o visual embutido. |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | Alternador da apresentação (ícone Play/Pause, `aria-pressed` enquanto toca). Mostrado pelos controles padrão com `auto-advance`. |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | Botão de download, desativado enquanto `isDownloading`. Mostrado pelos controles padrão com `show-download`. |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | Botão de fechar padrão que a barra de controles renderiza; coloque-o dentro do seu próprio slot `#controls` para manter o visual embutido. |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | Chip contador "3 / 10" padrão; coloque-o dentro do seu próprio slot `#controls` para manter o visual embutido. |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | Botão de tela cheia padrão; o ícone acompanha `isFullscreen`. |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | Botão de mudo padrão para itens de vídeo; o ícone acompanha `isMuted`. |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | Botão de tela cheia padrão; o ícone acompanha `isFullscreen`. |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | Botão de mudo padrão para itens de vídeo; o ícone acompanha `isMuted`. |
+
+As props de ícone recebem um componente Vue e têm prioridade sobre o `icons` do overlay; veja [Ícones](#icons).
 
 ### Peças de slide e de navegação [#slide-parts]
 
@@ -245,7 +248,31 @@ Um slot `#controls` próprio recebe `isDownloading` e, só quando `show-download
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | Slide de imagem padrão que o overlay renderiza; coloque-o dentro do seu próprio slot `#slide` para manter o visual embutido nos itens de imagem. |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Slide de vídeo padrão, que toca pelo elemento `<video>` compartilhado; `useVideoSlideRenderer` o renderiza para você. |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | Setas padrão de anterior e próximo; coloque-o dentro do seu próprio slot `#navigation` para manter o visual embutido. |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | Setas padrão de anterior e próximo; coloque-o dentro do seu próprio slot `#navigation` para manter o visual embutido. `icons` aceita `prev` e `next`. |
+
+## Ícones [#icons]
+
+Os ícones padrão vêm com o pacote como SVG inline desenhado em `currentColor`, então `--rk-lightbox-btn-fg` define a cor deles. Passe `icons` para substituir qualquer um deles pelo nome. Cada valor é um componente Vue renderizado sem props, então defina o tamanho dele você mesmo; um nome que você omitir mantém o padrão.
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| Chave | Onde aparece |
+| --- | --- |
+| `close` | Botão de fechar |
+| `prev` / `next` | Setas de navegação |
+| `soundOn` / `soundOff` | Botão de som nos itens de vídeo, com som / no mudo |
+| `play` / `pause` | Alternador da apresentação, parada / rodando |
+| `fullscreenEnter` / `fullscreenExit` | Botão de tela cheia, em janela / em tela cheia |
+| `download` | Botão de download |
+| `error` | Estado de erro padrão de um slide que não carregou |
+
+Qual ícone um controle desenha, vale a primeira correspondência:
+
+1. A prop de ícone do próprio controle (`icon`, `soundOnIcon`, `enterIcon`, o `icons` de `LightboxNavigation` e assim por diante).
+2. A entrada de `icons` do overlay. Controles que você renderiza dentro dos slots `#controls` e `#navigation` também a herdam.
+3. O padrão.
+
+Os tipos são exportados: `LightboxIcons` é `Partial<Record<LightboxIconKey, Component>>`, e `LightboxIconKey` é a união dos nomes acima. Os lightboxes de React e Angular usam os mesmos nomes.
 
 ## Referência da API [#api-reference]
 
@@ -272,6 +299,7 @@ Um slot `#controls` próprio recebe `isDownloading` e, só quando `show-download
 | `autoAdvance` | `boolean` | false | Toca a galeria como uma apresentação. Veja [Avanço automático](#auto-advance). |
 | `autoAdvanceInterval` | `number` | 5000 | Quanto tempo cada imagem fica durante a apresentação, em ms, contado a partir do momento em que carregou |
 | `showDownload` | `boolean` | false | Acrescenta um botão de download para o item ativo. Veja [Download](#download). |
+| `icons` | `LightboxIcons` | — | Componentes de ícone que substituem os padrões pelo nome; os controles nos slots `#controls` e `#navigation` os herdam. Veja [Ícones](#icons). |
 | `ariaLabel` | `string` | 'Image gallery' | Rótulo acessível da região do diálogo |
 | `teleportTo` | `string \| HTMLElement` | 'body' | Seletor ou elemento para onde o overlay é teletransportado; buscado quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 
@@ -279,7 +307,7 @@ Um slot `#controls` próprio recebe `isDownloading` e, só quando `show-download
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-Aceita todas as props visuais e de comportamento acima, menos `is-open`, substituída por `controller`. Emite `close`, `slide-change` e `api-ready`, mas nenhum `update:is-open`. `initial-index` é ignorada aqui — quem escolhe o slide é a posição do controlador, então um valor passado ao lado dela seria sobrescrito a cada abertura.
+Aceita todas as props visuais e de comportamento acima, `icons` inclusive, menos `is-open`, substituída por `controller`. Emite `close`, `slide-change` e `api-ready`, mas nenhum `update:is-open`. `initial-index` é ignorada aqui — quem escolhe o slide é a posição do controlador, então um valor passado ao lado dela seria sobrescrito a cada abertura.
 
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ Use o slot `#loading` para substituir o girador padrão.
 
 ### Slot de erro próprio [#custom-error-slot]
 
-Use o slot `#error` para substituir o ícone padrão de imagem quebrada.
+Use o slot `#error` para substituir o ícone padrão de imagem quebrada. Para trocar só o ícone e manter o texto, passe `icons.error`.
 
 <CodeBlock code={customErrorCode} language="vue" />
 

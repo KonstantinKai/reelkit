@@ -21,6 +21,8 @@ import { LightboxOverlay } from '@reelkit/vue-lightbox';
 import '@reelkit/vue-lightbox/styles.css';
 ```
 
+Default icons ship with the package; replace any by name via `icons` (see Icons), or whole controls via `#controls` / `#navigation` slots.
+
 ## Quick Start
 
 ```vue
@@ -269,24 +271,73 @@ Full `useOverlayUrlState` options (`param`, `adapter`, `codec`, `locator`): see 
 
 ### Control buttons
 
-| Component          | Props                                                            | Description                                                 |
-| ------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------- |
-| `PlayPauseButton`  | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`     | Slideshow toggle, `aria-pressed` while playing              |
-| `DownloadButton`   | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`  | Download button, disabled while downloading                 |
-| `CloseButton`      | `CloseButtonProps`: `onPress`, `className?`                      | Default close button; reuse inside own `#controls`          |
-| `Counter`          | `CounterProps`: `currentIndex`, `count`, `className?`            | Default "3 / 10" counter chip; reuse inside own `#controls` |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | Default fullscreen toggle, icon follows `isFullscreen`      |
-| `SoundButton`      | `SoundButtonProps`: `isMuted`, `onPress`, `className?`           | Default mute toggle for video items, icon follows `isMuted` |
+| Component          | Props                                                                                       | Description                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `PlayPauseButton`  | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?`     | Slideshow toggle, `aria-pressed` while playing              |
+| `DownloadButton`   | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?`                    | Download button, disabled while downloading                 |
+| `CloseButton`      | `CloseButtonProps`: `onPress`, `className?`, `icon?`                                        | Default close button; reuse inside own `#controls`          |
+| `Counter`          | `CounterProps`: `currentIndex`, `count`, `className?`                                       | Default "3 / 10" counter chip; reuse inside own `#controls` |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | Default fullscreen toggle, icon follows `isFullscreen`      |
+| `SoundButton`      | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?`     | Default mute toggle for video items, icon follows `isMuted` |
+
+Icon props take a Vue component; win over overlay `icons` (see Icons).
 
 ### Slide and navigation parts
 
-| Component            | Props                                                                                                                            | Description                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `ImageSlide`         | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?`                                                         | Default image slide; reuse inside own `#slide` for image items                  |
-| `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Default video slide on the shared `<video>`; `useVideoSlideRenderer` renders it |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`                                                   | Default prev/next arrows; reuse inside own `#navigation`                        |
+| Component            | Props                                                                                                                            | Description                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ImageSlide`         | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?`                                                         | Default image slide; reuse inside own `#slide` for image items                          |
+| `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Default video slide on the shared `<video>`; `useVideoSlideRenderer` renders it         |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?`                                         | Default prev/next arrows; reuse inside own `#navigation`; `icons` takes `prev` / `next` |
 
 Classes `.rk-lightbox-play-pause`, `.rk-lightbox-download` (with `.rk-lightbox-btn`); token `--rk-lightbox-btn-disabled-opacity` (`0.5`).
+
+## Icons
+
+Defaults = inline SVG in `currentColor` (colour via `--rk-lightbox-btn-fg`), shipped with the package. `icons` replaces any by name. Value = Vue component rendered without props → size it yourself; omitted names keep default.
+
+```vue
+<script setup lang="ts">
+import { h } from 'vue';
+import { ArrowLeft, ArrowRight, X } from 'lucide-vue-next';
+import {
+  CloseButton,
+  Counter,
+  LightboxOverlay,
+  type LightboxIcons,
+} from '@reelkit/vue-lightbox';
+
+const icons: LightboxIcons = {
+  close: () => h(X, { size: 24 }),
+  prev: () => h(ArrowLeft, { size: 32 }),
+  next: () => h(ArrowRight, { size: 32 }),
+};
+const BoldClose = () => h(X, { size: 24, strokeWidth: 3 });
+</script>
+
+<template>
+  <LightboxOverlay v-model:is-open="open" :items="items" :icons="icons">
+    <template #controls="{ activeIndex, count, onClose }">
+      <Counter :current-index="activeIndex" :count="count" />
+      <CloseButton :on-press="onClose" :icon="BoldClose" />
+    </template>
+  </LightboxOverlay>
+</template>
+```
+
+| Key                                  | Where                                    |
+| ------------------------------------ | ---------------------------------------- |
+| `close`                              | Close button                             |
+| `prev` / `next`                      | Nav arrows                               |
+| `soundOn` / `soundOff`               | Video sound toggle, sound on / muted     |
+| `play` / `pause`                     | Slideshow toggle, stopped / running      |
+| `fullscreenEnter` / `fullscreenExit` | Fullscreen toggle, windowed / fullscreen |
+| `download`                           | Download button                          |
+| `error`                              | Default error state of a failed slide    |
+
+Precedence: control's own icon prop (`icon`, `soundOnIcon`, `enterIcon`, `LightboxNavigation` `icons`, …) > overlay `icons` entry (inherited by controls in `#controls` / `#navigation` slots) > default.
+
+Types: `LightboxIcons = Partial<Record<LightboxIconKey, Component>>`; `LightboxIconKey` = union of keys above. Same names in React + Angular lightboxes.
 
 ## LightboxOverlay Props
 
@@ -311,12 +362,13 @@ Type: `LightboxOverlayProps`
 | `autoAdvance`           | `boolean`               | `false`           | Slideshow (see Auto-advance)                                                                                                                                             |
 | `autoAdvanceInterval`   | `number`                | `5000`            | Image time during slideshow, ms, from load                                                                                                                               |
 | `showDownload`          | `boolean`               | `false`           | Download button (see Download)                                                                                                                                           |
+| `icons`                 | `LightboxIcons`         | —                 | Icon components replacing defaults by name; controls in `#controls` / `#navigation` slots inherit them (see Icons)                                                       |
 | `ariaLabel`             | `string`                | `'Image gallery'` | Accessible label dialog region                                                                                                                                           |
 | `teleportTo`            | `string \| HTMLElement` | `'body'`          | Selector or element the lightbox teleports to, looked up on open; unusable target → `body` + one console warning                                                         |
 
 ## RkLightboxUrlOverlay Props
 
-Takes every visual/behaviour prop above except `is-open`, replaced by a `controller`. Emits `close`, `slide-change`, `api-ready` — but no `update:is-open`. `initial-index` is ignored — the controller's position picks the slide.
+Takes every visual/behaviour prop above except `is-open` (`icons` included), replaced by a `controller`. Emits `close`, `slide-change`, `api-ready` — but no `update:is-open`. `initial-index` is ignored — the controller's position picks the slide.
 
 Type: `LightboxUrlOverlayProps`
 

@@ -262,6 +262,7 @@ protected readonly reel = createOverlayUrlState({
 | `aspectRatio`                | `number \| undefined`                            | `undefined` (defaults to `9/16`) | Width/height ratio for desktop container. ≤768px wide = full viewport. Zero/negative/non-finite → 9/16.                                                                  |
 | `enableNavKeys`              | `boolean`                                        | `true`                           | Keyboard arrow key navigation                                                                                                                                            |
 | `enableWheel`                | `boolean`                                        | `true`                           | Mouse wheel navigation                                                                                                                                                   |
+| `icons`                      | `ReelPlayerIcons`                                | —                                | Templates replacing default icons by name (see Icons)                                                                                                                    |
 | `initialIndex`               | `number`                                         | `0`                              | Zero-based index of initially visible item                                                                                                                               |
 | `initialInnerIndex`          | `number`                                         | `0`                              | Inner media index to open at, for the initially visible post only — two-axis URL deep-link into a specific image of a multi-media post. Ignored once the user navigates. |
 | `loop`                       | `boolean`                                        | `false`                          | Infinite loop between slides                                                                                                                                             |
@@ -339,6 +340,32 @@ Standalone components to compose inside an `rkPlayerControls` template. Import e
   <rk-close-button (click)="onClose()" />
 </ng-template>
 ```
+
+### Icons
+
+Default icons ship with the package. `icons: ReelPlayerIcons` (`Partial<Record<ReelPlayerIconKey, TemplateRef<void>>>`) replaces any by name; omitted names keep the default.
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<ng-template #likeIcon><my-icon name="star" [size]="16" /></ng-template>
+
+<rk-reel-player-overlay
+  [isOpen]="isOpen()"
+  [content]="items"
+  [icons]="{ close: closeIcon, like: likeIcon }"
+  (closed)="isOpen.set(false)"
+/>
+```
+
+`ReelPlayerIconKey`: `close | prev | next | nestedPrev | nestedNext | soundOn | soundOff | like | error` (`prev`/`next` = vertical arrows, `nestedPrev`/`nestedNext` = inner horizontal slider arrows, `like` = heart beside the like count).
+
+Precedence: component's own icon input > nearest overlay's `icons` entry > default. Components inside `rkPlayerControls` / `rkPlayerNavigation` / `rkPlayerSlideOverlay` templates inherit the overlay's `icons`. Templates render as given (no context, no sizing) — size the icon yourself.
+
+| Component          | Icon inputs                       | Overrides key         |
+| ------------------ | --------------------------------- | --------------------- |
+| `rk-close-button`  | `[icon]`                          | `close`               |
+| `rk-sound-button`  | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-slide-overlay` | `[likeIcon]`                      | `like`                |
 
 ### Slot Context Types
 

@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 Overlay de stories no estilo Instagram para Vue 3, com `@reelkit/vue-stories-player`. Ele usa o mesmo motor `@reelkit/stories-core` do player React, então o comportamento, as classes CSS e os tokens de tema são os mesmos.
 
@@ -119,7 +120,7 @@ Importe a folha de estilos uma vez no ponto de entrada do app (ou em qualquer co
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Ícones">
-  O cabeçalho padrão e as setas de navegação usam ícones do `lucide-vue-next`. Se você prefere outra biblioteca de ícones, substitua-os pelos slots com escopo `#header` e `#navigation`.
+  Os ícones padrão vêm com o pacote. Substitua qualquer um deles pelo nome através da prop `icons` (veja [Ícones](#icons)), ou troque o cabeçalho e as setas inteiros pelos slots com escopo `#header` e `#navigation`.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 ou mais recente">
@@ -219,6 +220,7 @@ Por padrão, uma barra de progresso e um cabeçalho ficam acima do player e pass
 | `groups` | `StoriesGroup<T>[]` | `required` | Grupos de stories a exibir. Grupos ou stories acrescentados com o player aberto são detectados, tanto ao trocar o array quanto ao acrescentar nele. |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | Transição do slider externo (de grupos). Ignorada enquanto o carrossel do desktop está visível, que desliza em vez disso. |
 | `hide-ui-on-pause` | `boolean` | `true` | Esconde a barra de progresso e o cabeçalho enquanto a pausa por toque longo dura |
+| `icons` | `StoriesIcons` | — | Componentes de ícone que substituem os padrões pelo nome; um `StoryHeader` no slot `#header` os herda. Veja [Ícones](#icons). |
 | `initial-group-index` | `number` | `0` | Índice do grupo visível no início, começando em zero |
 | `initial-story-index` | `number` | retomada, senão `0` | Índice do story visível no início, começando em zero. Nomear um vence qualquer coisa lembrada; deixe de fora e o grupo de abertura retoma como todos os outros. |
 | `inner-transition-duration` | `number` | `200` | Duração do fade entre stories, em milissegundos |
@@ -232,7 +234,7 @@ Por padrão, uma barra de progresso e um cabeçalho ficam acima do player e pass
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-Aceita todas as props acima, menos o trio do estado de abertura — `is-open`, `initial-group-index`, `initial-story-index` —, que vem do controlador.
+Aceita todas as props acima, `icons` inclusive, menos o trio do estado de abertura — `is-open`, `initial-group-index`, `initial-story-index` —, que vem do controlador.
 
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ O escopo carrega sinais do core em vez de números simples, então o timer move 
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## Ícones [#icons]
+
+Os ícones padrão vêm com o pacote como SVG inline desenhado em `currentColor`, então os tokens de cor do cabeçalho, da navegação e do erro definem a cor deles. Passe `icons` para substituir qualquer um deles pelo nome. Cada valor é um componente Vue renderizado sem props, então defina o tamanho dele você mesmo; um nome que você omitir mantém o padrão.
+
+<CodeBlock code={icons} language="vue" />
+
+| Chave | Onde aparece |
+| --- | --- |
+| `close` | Botão de fechar do cabeçalho |
+| `prev` / `next` | Setas de navegação no desktop |
+| `soundOn` / `soundOff` | Botão de som do cabeçalho nas stories de vídeo, com som / no mudo |
+| `play` / `pause` | Botão de pausa do cabeçalho, pausado / tocando |
+| `error` | Painel padrão "Content unavailable" de uma story que não carregou |
+
+Qual ícone um controle desenha, vale a primeira correspondência:
+
+1. A prop `icons` de um `StoryHeader` que você renderiza por conta própria. Ela aceita `close`, `soundOn`, `soundOff`, `play` e `pause`.
+2. A entrada de `icons` do overlay. Um `StoryHeader` dentro do slot `#header` também a herda.
+3. O padrão.
+
+Os tipos são exportados: `StoriesIcons` é `Partial<Record<StoriesIconKey, Component>>`, e `StoriesIconKey` é a união dos nomes acima. Os players de stories de React e Angular usam os mesmos nomes.
+
 ## Transições [#transitions]
 
 `group-transition` controla o efeito 3D ao trocar de autor. Importe as funções de transição de `@reelkit/vue`:
@@ -363,7 +387,7 @@ Blocos exportados, para compor dentro dos slots ou usar sozinhos: `StoriesRing`,
 | `ImageStorySlide` | Slide de imagem em tela cheia com `object-fit: cover`, relatando carga e erro por callbacks. |
 | `StoriesRing` | Avatar circular com o anel em gradiente. Dois estados: com algo por ver ele gira, visto até o fim fica liso. Emite `click`. |
 | `StoriesRingList` | Fileira horizontal de anéis com o nome do autor, um por grupo. Emite `select` com o índice do grupo. |
-| `StoryHeader` | O cabeçalho padrão: avatar, nome, selo de verificado, tempo relativo, pausa, som, fechar e o indicador de carregamento. |
+| `StoryHeader` | O cabeçalho padrão: avatar, nome, selo de verificado, tempo relativo, pausa, som, fechar e o indicador de carregamento. A sua prop `icons` aceita `close`, `soundOn`, `soundOff`, `play` e `pause`, e cada um tem prioridade sobre o `icons` do overlay. |
 | `VideoStorySlide` | Slide de vídeo apoiado no único elemento `<video>` compartilhado, para continuidade de som no iOS. Cuida da reprodução automática, dos quadros de poster e do relato de duração. |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ O tipo de props de cada componente também é exportado: `StoriesOverlayProps`, 
 Todo tipo de escopo é exportado, então dá para anotar um slot onde o compilador não consegue inferir — `HeaderSlotScope`, `FooterSlotScope`, `SlideSlotScope`, `NavigationSlotScope`, `ProgressBarSlotScope`, `LoadingSlotScope`, `ErrorSlotScope` e `GroupPreviewSlotScope`, ao lado de `StoriesApi`:
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### Tipos dos ícones [#icon-types]
+
+| Tipo | Definição | Descrição |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | Nomes dos ícones que o player desenha. Veja [Ícones](#icons). |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | Valor da prop `icons`. |
 
 ## Tipos de story personalizados [#custom-story-types]
 

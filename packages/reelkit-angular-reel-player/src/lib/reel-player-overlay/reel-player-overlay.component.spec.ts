@@ -13,7 +13,16 @@ import type { ContentItem } from '../types';
 import {
   captureFocusForReturn as mockedCaptureFocus,
   createFocusTrap as mockedCreateFocusTrap,
+  kIconChevronDown,
+  kIconChevronUp,
+  kIconImageOff,
+  kIconVolume2,
+  kIconX,
 } from '@reelkit/angular';
+import { Component } from '@angular/core';
+import { RkPlayerControlsDirective } from '../template-slots/player-template-slots';
+import { RkCloseButtonComponent } from '../player-controls/close-button.component';
+import { RkSoundButtonComponent } from '../player-controls/sound-button.component';
 
 jest.mock('@reelkit/angular', () => {
   const { Component, Directive, EventEmitter, Injectable, Input, Output } =
@@ -217,6 +226,19 @@ jest.mock('@reelkit/angular', () => {
     getViewportSize: core.getViewportSize,
     observeViewportSize: core.observeViewportSize,
     fitAspectRatio: core.fitAspectRatio,
+    // The real icons, so the player draws its actual default glyphs.
+    ...Object.fromEntries(
+      Object.entries(core).filter(([name]) => name.startsWith('kIcon')),
+    ),
+    OverlayIconComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon.component',
+    ).OverlayIconComponent,
+    OverlayIconOutletComponent: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).OverlayIconOutletComponent,
+    provideOverlayIcons: jest.requireActual(
+      '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+    ).provideOverlayIcons,
   };
 });
 
@@ -851,6 +873,125 @@ describe('RkReelPlayerOverlayComponent', () => {
       const loader = fixture.debugElement.query(By.css('.rk-reel-loader'));
       expect(loader).toBeTruthy();
     });
+  });
+});
+
+describe('RkReelPlayerOverlayComponent icons', () => {
+  const glyphOf = (root: Element | null) =>
+    Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [RkReelPlayerOverlayComponent],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('draws the default arrows, close and error icons at their usual sizes', () => {
+    const fixture = createFixture();
+    (
+      fixture.componentInstance as unknown as {
+        isError: { set: (v: boolean) => void };
+      }
+    ).isError.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const prev = root.querySelector('[aria-label="Previous slide"]')!;
+    expect(glyphOf(prev)).toEqual([...kIconChevronUp]);
+    expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+    expect(glyphOf(root.querySelector('[aria-label="Next slide"]'))).toEqual([
+      ...kIconChevronDown,
+    ]);
+
+    const close = root.querySelector('.rk-reel-close-btn')!;
+    expect(glyphOf(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+
+    const error = root.querySelector('.rk-reel-media-error svg')!;
+    expect(glyphOf(error.parentElement)).toEqual([...kIconImageOff]);
+    expect(error.getAttribute('width')).toBe('48');
+    expect(error.getAttribute('stroke-width')).toBe('1.5');
+    expect(error.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('draws the templates passed in `icons` and keeps the defaults for the rest', () => {
+    @Component({
+      template: `
+        <ng-template #close><i data-testid="my-close"></i></ng-template>
+        <ng-template #next><i data-testid="my-next"></i></ng-template>
+        <rk-reel-player-overlay
+          [isOpen]="true"
+          [content]="content"
+          [icons]="{ close: close, next: next }"
+        />
+      `,
+      imports: [RkReelPlayerOverlayComponent],
+    })
+    class IconsHost {
+      content = makeItems(3);
+    }
+
+    const host = TestBed.createComponent(IconsHost);
+    host.detectChanges();
+    const root = host.nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('.rk-reel-close-btn [data-testid="my-close"]'),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('[aria-label="Next slide"] [data-testid="my-next"]'),
+    ).not.toBeNull();
+    expect(
+      glyphOf(root.querySelector('[aria-label="Previous slide"]')),
+    ).toEqual([...kIconChevronUp]);
+  });
+
+  it('hands its icons to controls in a custom template, with their own icons winning', () => {
+    @Component({
+      template: `
+        <ng-template #overlayClose>
+          <i data-testid="overlay-close"></i>
+        </ng-template>
+        <ng-template #ownMuted><i data-testid="own-muted"></i></ng-template>
+        <rk-reel-player-overlay
+          [isOpen]="true"
+          [content]="content"
+          [icons]="{ close: overlayClose }"
+        >
+          <ng-template rkPlayerControls>
+            <rk-close-button />
+            <rk-sound-button [soundOffIcon]="ownMuted" />
+          </ng-template>
+        </rk-reel-player-overlay>
+      `,
+      imports: [
+        RkReelPlayerOverlayComponent,
+        RkPlayerControlsDirective,
+        RkCloseButtonComponent,
+        RkSoundButtonComponent,
+      ],
+    })
+    class InheritHost {
+      content = makeItems(3);
+    }
+
+    const host = TestBed.createComponent(InheritHost);
+    host.detectChanges();
+    const root = host.nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('.rk-reel-close-btn [data-testid="overlay-close"]'),
+    ).not.toBeNull();
+    const sound = root.querySelector('.rk-reel-sound-btn')!;
+    expect(sound.getAttribute('aria-label')).toBe('Unmute');
+    expect(sound.querySelector('[data-testid="own-muted"]')).not.toBeNull();
+    expect(glyphOf(sound)).not.toEqual([...kIconVolume2]);
   });
 });
 
