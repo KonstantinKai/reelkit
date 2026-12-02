@@ -140,6 +140,23 @@ export {
   type ContentPreloaderConfig,
 } from './lib/media';
 
+export {
+  kIconChevronDown,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconChevronUp,
+  kIconDownload,
+  kIconHeart,
+  kIconImageOff,
+  kIconMaximize,
+  kIconMinimize,
+  kIconPause,
+  kIconPlay,
+  kIconVolume2,
+  kIconVolumeX,
+  kIconX,
+} from './lib/icons';
+
 // DOM
 export { observeDomEvent } from './lib/dom';
 

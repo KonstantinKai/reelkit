@@ -7,4 +7,14 @@ describe('core re-exports', () => {
   it('re-exports playVideo from core', () => {
     expect(binding.playVideo).toBe(core.playVideo);
   });
+
+  it('re-exports every default icon glyph from core', () => {
+    const glyphs = Object.keys(core).filter((name) => name.startsWith('kIcon'));
+    expect(glyphs.length).toBeGreaterThan(0);
+    for (const name of glyphs) {
+      expect(binding[name as keyof typeof binding]).toBe(
+        core[name as keyof typeof core],
+      );
+    }
+  });
 });
