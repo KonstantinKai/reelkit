@@ -28,6 +28,7 @@ import {
 } from '@reelkit/core';
 import { AnimatedObserve, Observe } from './Observe';
 import { ReelContext, type ReelContextValue } from './ReelContext';
+import { kInertProps } from './inert';
 
 /**
  * Props for the {@link Reel} virtualized one-item slider component.
@@ -392,7 +393,7 @@ const Element = ({
           key={keyExtractor!(i, indexInRange)}
           data-index={i}
           role="tabpanel"
-          {...(!isActive ? { inert: '' } : {})}
+          {...(!isActive ? kInertProps : {})}
         >
           {itemBuilder(i, indexInRange, size!)}
         </div>

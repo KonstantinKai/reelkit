@@ -1,5 +1,6 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import dts from 'vite-plugin-dts';
 import * as path from 'path';
@@ -65,15 +66,41 @@ export default defineConfig(() => ({
     },
   },
   test: {
-    name: 'reelkit-react',
     watch: false,
     globals: true,
     environment: 'jsdom',
-    include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/packages/reelkit-react',
       provider: 'v8' as const,
     },
+    projects: [
+      {
+        extends: true as const,
+        test: {
+          name: 'reelkit-react',
+          include: [
+            '{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+          ],
+          exclude: [...configDefaults.exclude, 'src/test-react19/**'],
+        },
+      },
+      {
+        // The workspace runs React 18; this project renders the same source
+        // under React 19, installed beside it as `react-19`/`react-dom-19`.
+        extends: true as const,
+        resolve: {
+          alias: [
+            { find: /^react-dom(\/.*)?$/, replacement: 'react-dom-19$1' },
+            { find: /^react(\/.*)?$/, replacement: 'react-19$1' },
+          ],
+        },
+        test: {
+          name: 'reelkit-react-react19',
+          include: ['src/test-react19/**/*.spec.tsx'],
+          setupFiles: ['src/test-react19/setup.ts'],
+        },
+      },
+    ],
   },
 }));

@@ -115,6 +115,7 @@ import type { ReelApi } from './reel.types';
               [attr.aria-roledescription]="'slide'"
               [attr.aria-label]="'Slide ' + (idx + 1) + ' of ' + count()"
               [attr.aria-hidden]="idx !== indexSignal() ? 'true' : null"
+              [attr.inert]="idx !== indexSignal() ? '' : null"
               [attr.tabindex]="idx === indexSignal() ? '0' : null"
               [attr.data-index]="idx"
               [style.position]="'absolute'"

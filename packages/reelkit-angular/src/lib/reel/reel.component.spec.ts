@@ -624,6 +624,36 @@ describe('ReelComponent', () => {
       });
     }));
 
+    it('makes inactive slides inert and keeps the active slide focusable', fakeAsync(() => {
+      const fixture = createBasicFixture();
+      const slides = getSlides(fixture).map(
+        (s) => s.nativeElement as HTMLElement,
+      );
+      const active = slides.find((s) => s.dataset['index'] === '0');
+      const inactive = slides.filter((s) => s.dataset['index'] !== '0');
+
+      expect(active?.hasAttribute('inert')).toBe(false);
+      expect(active?.getAttribute('tabindex')).toBe('0');
+      expect(inactive.length).toBeGreaterThan(0);
+      inactive.forEach((s) => {
+        expect(s.getAttribute('inert')).toBe('');
+        expect(s.hasAttribute('tabindex')).toBe(false);
+      });
+    }));
+
+    it('moves inert to the previous slide when the index changes', fakeAsync(() => {
+      const fixture = createBasicFixture();
+      fixture.componentInstance.api!.goTo(1, false);
+      fixture.detectChanges();
+
+      const slideAt = (index: string) =>
+        getSlides(fixture)
+          .map((s) => s.nativeElement as HTMLElement)
+          .find((s) => s.dataset['index'] === index);
+      expect(slideAt('0')?.getAttribute('inert')).toBe('');
+      expect(slideAt('1')?.hasAttribute('inert')).toBe(false);
+    }));
+
     it('aria-busy is "true" before measurement and absent after', fakeAsync(() => {
       // Use explicit size so we can check initial vs post state cleanly.
       TestBed.configureTestingModule({ imports: [ExplicitSizeHostComponent] });

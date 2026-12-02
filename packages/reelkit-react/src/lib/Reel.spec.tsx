@@ -4,6 +4,8 @@ import {
   installResizeObserverStub,
   type ResizeObserverStub,
 } from '@reelkit/core/testing';
+import { noop } from '@reelkit/core';
+import { renderToString } from 'react-dom/server';
 import { Reel, type ReelApi } from './Reel';
 import { useReelContext } from './ReelContext';
 import React from 'react';
@@ -874,6 +876,59 @@ describe('Reel', () => {
 
       const inactive = container.querySelector('[data-index="1"]');
       expect(inactive?.getAttribute('inert')).toBe('');
+    });
+
+    it('renders inert slides without a React warning', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(noop);
+      try {
+        render(
+          <Reel count={3} size={[400, 600]} itemBuilder={defaultItemBuilder} />,
+        );
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        errorSpy.mockRestore();
+      }
+    });
+
+    it('marks inactive slides inert in server-rendered markup', () => {
+      // React 18 warns that `useLayoutEffect` does nothing on the server; that
+      // warning concerns the slider's measuring, not the markup checked here.
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(noop);
+      const html = renderToString(
+        <Reel count={3} size={[400, 600]} itemBuilder={defaultItemBuilder} />,
+      );
+      errorSpy.mockRestore();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+
+      expect(doc.querySelector('[data-index="0"]')?.hasAttribute('inert')).toBe(
+        false,
+      );
+      expect(doc.querySelector('[data-index="1"]')?.getAttribute('inert')).toBe(
+        '',
+      );
+    });
+
+    it('moves inert to the previous slide when the index changes, keeping the nodes', async () => {
+      let api: ReelApi | null = null;
+      const { container } = render(
+        <Reel
+          count={3}
+          size={[400, 600]}
+          apiRef={(ref: ReelApi) => {
+            api = ref;
+          }}
+          itemBuilder={defaultItemBuilder}
+        />,
+      );
+      const first = container.querySelector('[data-index="0"]');
+      const second = container.querySelector('[data-index="1"]');
+
+      await act(() => api!.goTo(1, false));
+
+      expect(container.querySelector('[data-index="0"]')).toBe(first);
+      expect(container.querySelector('[data-index="1"]')).toBe(second);
+      expect(first?.getAttribute('inert')).toBe('');
+      expect(second?.hasAttribute('inert')).toBe(false);
     });
 
     it('has aria-live region', () => {
