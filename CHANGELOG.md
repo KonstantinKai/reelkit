@@ -1,3 +1,256 @@
+## @reelkit/react-reel-player@0.7.0 (2026-12-02)
+
+### 🚀 Features
+
+- The player draws its own default icons, so `lucide-react` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`); control components rendered in `renderControls`, `renderNavigation` or `renderSlideOverlay` pick the overrides up too
+- `CloseButton` takes an `icon` prop, `SoundButton` takes `soundOnIcon` and `soundOffIcon`, and `SlideOverlay` takes `likeIcon`
+- New `ReelPlayerIcons` and `ReelPlayerIconKey` types
+- New `portalContainer` prop renders the player into an element of your choice instead of `document.body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes; pass a function like `() => ref.current` to read a ref when the player opens
+- New `--rk-reel-font-family` token sets the player font; left unset, the player keeps inheriting the font of wherever it renders
+- A `portalContainer` element that is not in the document falls back to `document.body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/react to 0.11.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/vue-reel-player@0.6.0 (2026-12-02)
+
+### 🚀 Features
+
+- The player draws its own default icons, so `lucide-vue-next` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`) with a component of your own; control components rendered in the player's slots pick the overrides up too
+- Each control component takes its own icon props as well, which win over the player's `icons`
+- `ErrorIndicator` and its `ErrorIndicatorProps` type are exported, for custom slides that show the player's load-error state
+- New `ReelPlayerIcons` and `ReelPlayerIconKey` types
+- New `teleportTo` prop teleports the player to a selector or element of your choice instead of `body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes
+- New `--rk-reel-font-family` token sets the player font; left unset, the player keeps inheriting the font of wherever it renders
+- A `teleportTo` target that is not in the document falls back to `body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/core to 0.10.0
+- Updated @reelkit/vue to 0.10.0
+
+## @reelkit/angular-reel-player@0.7.0 (2026-12-02)
+
+### 🚀 Features
+
+- The player draws its own default icons, so `lucide-angular` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` input replaces any default icon by name (`close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`) with an `ng-template` of your own; components in the player's slot templates pick the overrides up too
+- The close button takes an `icon` input, the sound button `soundOnIcon` and `soundOffIcon`, and the slide overlay `likeIcon`
+- New `ReelPlayerIcons` and `ReelPlayerIconKey` types
+- New `--rk-reel-font-family` token sets the player font when it has to differ from the font the player inherits from where it is placed
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/angular to 0.10.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/react-stories-player@0.8.0 (2026-12-02)
+
+### 🚀 Features
+
+- The stories player draws its own default icons, so `lucide-react` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`); a `StoryHeader` rendered in `renderHeader` picks the overrides up too
+- `StoryHeader` takes an `icons` prop for its own close, sound and play/pause buttons
+- New `StoriesIcons` and `StoriesIconKey` types
+- New `portalContainer` prop renders the stories player into an element of your choice instead of `document.body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes; pass a function like `() => ref.current` to read a ref when the player opens
+- New `--rk-stories-font-family` token sets the player font; left unset, the player keeps inheriting the font of wherever it renders
+- A `portalContainer` element that is not in the document falls back to `document.body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/stories-core to 0.8.2
+- Updated @reelkit/react to 0.11.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/vue-stories-player@0.5.0 (2026-12-02)
+
+### 🚀 Features
+
+- The stories player draws its own default icons, so `lucide-vue-next` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`) with a component of your own; a `StoryHeader` rendered in the `#header` slot picks the overrides up too
+- `StoryHeader` takes an `icons` prop for its own close, sound and play/pause buttons
+- New `StoriesIcons` and `StoriesIconKey` types
+- New `teleportTo` prop teleports the stories player to a selector or element of your choice instead of `body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes
+- New `--rk-stories-font-family` token sets the player font; left unset, the player keeps inheriting the font of wherever it renders
+- A `teleportTo` target that is not in the document falls back to `body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/stories-core to 0.8.2
+- Updated @reelkit/core to 0.10.0
+- Updated @reelkit/vue to 0.10.0
+
+## @reelkit/angular-stories-player@0.4.0 (2026-12-02)
+
+### 🚀 Features
+
+- The stories player draws its own default icons, so `lucide-angular` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` input replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`) with an `ng-template` of your own; a story header in the `rkStoriesHeader` template picks the overrides up too
+- `rk-story-header` takes an `icons` input for its own close, sound and play/pause buttons
+- New `StoriesIcons` and `StoriesIconKey` types
+- New `--rk-stories-font-family` token sets the player font when it has to differ from the font the player inherits from where it is placed
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/stories-core to 0.8.2
+- Updated @reelkit/angular to 0.10.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/react-lightbox@0.8.0 (2026-12-02)
+
+### 🚀 Features
+
+- The lightbox draws its own default icons, so `lucide-react` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`); control components rendered in `renderControls` or `renderNavigation` pick the overrides up too
+- `CloseButton` and `DownloadButton` take an `icon` prop, `SoundButton` takes `soundOnIcon` and `soundOffIcon`, `PlayPauseButton` takes `playIcon` and `pauseIcon`, and `FullscreenButton` takes `enterIcon` and `exitIcon`
+- New `LightboxIcons` and `LightboxIconKey` types
+- New `portalContainer` prop renders the lightbox into an element of your choice instead of `document.body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes; pass a function like `() => ref.current` to read a ref when the lightbox opens
+- New `--rk-lightbox-font-family` token sets the lightbox font; left unset, the lightbox keeps inheriting the font of wherever it renders
+- A `portalContainer` element that is not in the document falls back to `document.body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/react to 0.11.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/vue-lightbox@0.5.0 (2026-12-02)
+
+### 🚀 Features
+
+- The lightbox draws its own default icons, so `lucide-vue-next` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` prop replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`) with a component of your own; control components rendered in the `#controls` or `#navigation` slots pick the overrides up too
+- Each control component takes its own icon props as well, which win over the lightbox's `icons`
+- New `LightboxIcons` and `LightboxIconKey` types
+- New `teleportTo` prop teleports the lightbox to a selector or element of your choice instead of `body`, so it picks up the font and theme variables set on a wrapper such as Radix Themes
+- New `--rk-lightbox-font-family` token sets the lightbox font; left unset, the lightbox keeps inheriting the font of wherever it renders
+- A `teleportTo` target that is not in the document falls back to `body` with a console warning
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/vue to 0.10.0
+
+## @reelkit/angular-lightbox@0.8.0 (2026-12-02)
+
+### 🚀 Features
+
+- The lightbox draws its own default icons, so `lucide-angular` is no longer a peer dependency; uninstall it if nothing else in your app uses it
+- New `icons` input replaces any default icon by name (`close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`) with an `ng-template` of your own; buttons in the `rkLightboxControls` and `rkLightboxNavigation` templates pick the overrides up too
+- The close and download buttons take an `icon` input, the sound button `soundOnIcon` and `soundOffIcon`, the play/pause button `playIcon` and `pauseIcon`, and the fullscreen button `enterIcon` and `exitIcon`
+- New `LightboxIcons` and `LightboxIconKey` types
+- New `--rk-lightbox-font-family` token sets the lightbox font when it has to differ from the font the lightbox inherits from where it is placed
+
+### 🩹 Fixes
+
+- Video slides no longer crash in older Safari and in jsdom-based tests, where `play()` returns nothing instead of a promise
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/angular to 0.10.0
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/stories-core@0.8.2 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/react@0.11.0 (2026-12-02)
+
+### 🚀 Features
+
+- New `OverlayIcon` component draws one of the default overlay icons as an inline svg coloured by `currentColor`, so a custom slide or control can match the lightbox and the players; pass a glyph such as `kIconX` and a `size`
+- Re-exports the `kIcon*` glyphs from `@reelkit/core`, so `OverlayIcon` and its glyphs come from one import
+- New `createOverlayIcons(defaults)` gives a custom overlay the same `icons` prop the lightbox and the players take: it returns a context the overlay fills with its `icons` and an `Icon` component its buttons render, which draws the button's own icon, else the overlay's, else the default
+- New `OverlayPortal` component portals a custom overlay into `document.body` or into a themed wrapper, so it inherits the wrapper's font and theme variables; its `container` prop also takes a function like `() => ref.current`
+- `OverlayPortal` mounts the overlay only once the container is known, so focus and measuring effects already run in its final place
+- A `container` that is not in the document falls back to `document.body` with a console warning
+- Re-exports `playVideo`, so a custom video slide can start playback and chain `.catch` safely even where `play()` returns nothing (older Safari, jsdom)
+
+### 🩹 Fixes
+
+- Inactive slides are inert under React 19 too, so off-screen slides are no longer focusable or read by screen readers; React 19 had been reading the old empty-string value as false and warning about it
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/vue@0.10.0 (2026-12-02)
+
+### 🚀 Features
+
+- New `OverlayIcon` component draws one of the default overlay icons as an inline svg coloured by `currentColor`, so a custom slide or control can match the lightbox and the players; pass a glyph such as `kIconX` and a `size`
+- Re-exports the `kIcon*` glyphs from `@reelkit/core`, so `OverlayIcon` and its glyphs come from one import
+- New `createOverlayIcons(defaults)` gives a custom overlay the same `icons` prop the lightbox and the players take: `provideIcons` hands the overlay's `icons` to its buttons, and `useIcon` returns a renderer that draws the button's own icon, else the overlay's, else the default
+- New `useTeleportTarget` composable resolves where a custom overlay teleports, from a selector or an element, so it can render inside a themed wrapper and inherit its font and theme variables
+- `useTeleportTarget` falls back to `body` with a console warning when the target is not in the document
+- It gives focus back to the overlay when the target changes while the overlay is open
+- Re-exports `playVideo`, so a custom video slide can start playback and chain `.catch` safely even where `play()` returns nothing (older Safari, jsdom)
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/angular@0.10.0 (2026-12-02)
+
+### 🚀 Features
+
+- New `rk-overlay-icon` component (`OverlayIconComponent`) draws one of the default overlay icons as an inline svg coloured by `currentColor`, so a custom slide or control can match the lightbox and the players; pass a glyph such as `kIconX` and a `size`
+- Re-exports the `kIcon*` glyphs from `@reelkit/core`, so `rk-overlay-icon` and its glyphs come from one import
+- New `rk-overlay-icon-outlet` component (`OverlayIconOutletComponent`) and `provideOverlayIcons` give a custom overlay the same `icons` input the lightbox and the players take: the outlet draws its own `icon` template, else the nearest overlay's, else its `fallback`
+- Re-exports `playVideo`, so a custom video slide can start playback and chain `.catch` safely even where `play()` returns nothing (older Safari, jsdom)
+
+### 🩹 Fixes
+
+- Inactive slides are now inert, so the Tab key no longer moves focus into off-screen slides; before, they were only hidden from screen readers
+
+### 🧱 Updated Dependencies
+
+- Updated @reelkit/core to 0.10.0
+
+## @reelkit/core@0.10.0 (2026-12-02)
+
+### 🚀 Features
+
+- New `kIcon*` exports hold the path data of the default overlay icons the lightbox and the players draw in every framework (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`); each is tree-shakable and draws on a 24 by 24 view box
+- The package now carries the ISC and MIT license notices of the Lucide and Feather icon sets those glyphs come from
+- New `playVideo(video)` starts playback and always returns a promise: it resolves where `play()` returns nothing (older Safari, jsdom) and rejects instead of throwing when `play()` throws synchronously
+
 ## @reelkit/react-reel-player@0.6.7 (2026-11-20)
 
 ### 🩹 Fixes
