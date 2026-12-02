@@ -5,12 +5,16 @@ import {
   SwipeToClose,
   SoundProvider,
   Observe,
+  OverlayIcon,
 } from '@reelkit/vue';
 
 // Types
 import type {
   ReelExpose,
   ReelContextValue,
+  OverlayIconProps,
+  OverlayIconDefaults,
+  OverlayIconSet,
   SwipeToCloseDirection,
   SwipeToCloseProps,
   TeleportTarget,
@@ -28,6 +32,7 @@ import {
   useSoundState,
   toVueRef,
   useTeleportTarget,
+  createOverlayIcons,
 } from '@reelkit/vue';
 
 // Generic components
@@ -76,6 +81,11 @@ import {
 
   // Video
   captureFrame, createSharedVideo, playVideo,
+
+  // Overlay icons (glyphs for OverlayIcon)
+  kIconX, kIconChevronLeft, kIconChevronRight, kIconChevronUp,
+  kIconChevronDown, kIconVolume2, kIconVolumeX, kIconPlay, kIconPause,
+  kIconMaximize, kIconMinimize, kIconDownload, kIconHeart, kIconImageOff,
 
   // Animation
   animate,

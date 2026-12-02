@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Повноекранний вертикальний медіаплеєр у стилі Instagram чи TikTok для Angular на основі `@reelkit/angular-reel-player`.
 
@@ -105,7 +106,7 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-angular` для іконок (закриття, звук, стрілки навігації). Якщо ви віддаєте перевагу іншій бібліотеці іконок, скористайтеся слотами `rkPlayerControls` та `rkPlayerNavigation` щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через вхід `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через шаблонні слоти `rkPlayerControls` і `rkPlayerNavigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
@@ -153,6 +154,22 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 ### Власний таймлайн [#custom-timeline]
 
 The `rkPlayerTimeline` викликається лише тоді, коли за правилами показу оверлей вивів би стандартну смугу (та сама логіка `timeline` плюс `timelineMinDurationSeconds`), so you don't re-implement it. Reuse the `.rk-reel-timeline` на своєму корені, щоб успадкувати притиснення до низу, відступи безпечної зони та проміжок на дотикових пристроях. Викличте `state.bindInteractions(el)` на своїй доріжці перемотування, щоб підключити перемотування вказівником і клавіатурою.
+
+## Іконки [#icons]
+
+Передайте `icons`, щоб замінити будь-яку стандартну іконку за назвою. Кожне значення — посилання на `ng-template`; назви, які ви не вказали, лишаються стандартними.
+
+<CodeBlock code={icons} language="typescript" />
+
+Ключі (`ReelPlayerIconKey`): `close`, `prev`, `next` (вертикальні стрілки), `nestedPrev`, `nestedNext` (стрілки внутрішнього горизонтального слайдера), `soundOn`, `soundOff`, `like` (сердечко біля кількості лайків), `error`. Тип мапи — `ReelPlayerIcons`, частковий запис цих ключів у `TemplateRef<void>`.
+
+Іконка обирається в такому порядку: власний вхід іконки компонента, потім запис `icons` найближчого оверлея, потім стандартна. Компоненти, розміщені в шаблоні `rkPlayerControls`, `rkPlayerNavigation` чи `rkPlayerSlideOverlay`, теж підхоплюють `icons` оверлея, тож власний шаблон зберігає ваші іконки без повторного передавання. Шаблони рендеряться як є, без контексту й без розмірів, тож задавайте розмір іконки всередині шаблону.
+
+| Компонент | Селектор | Входи іконок | Ключі оверлея, які вони перекривають |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## Вкладений слайдер (мультимедійні елементи) [#nested-slider-multi-media-items]
 
@@ -281,6 +298,7 @@ Extend `BaseContentItem` щоб узяти власну доменну моде�
 | `content` | `T[] (extends BaseContentItem)` | required | Масив елементів вмісту для показу в плеєрі |
 | `enableNavKeys` | `boolean` | true | Вмикає навігацію стрілками клавіатури |
 | `enableWheel` | `boolean` | true | Вмикає навігацію колесом миші |
+| `icons` | `ReelPlayerIcons` | — | Шаблони, що замінюють стандартні іконки за назвою. Див. [Іконки](#icons). |
 | `initialIndex` | `number` | 0 | Індекс початково видимого елемента, від нуля |
 | `initialInnerIndex` | `number` | 0 | Індекс внутрішнього медіа, з якого відкриватися, лише для початково видимого допису — дає змогу двовісному URL вести просто до потрібного зображення мультимедійного допису. Ігнорується, щойно користувач починає гортати. |
 | `isOpen` | `boolean` | required | Керує видимістю оверлея; якщо false, оверлей прибирається з DOM |

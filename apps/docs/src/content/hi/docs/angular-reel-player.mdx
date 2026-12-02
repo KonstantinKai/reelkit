@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Angular के लिए फ़ुलस्क्रीन, Instagram/TikTok जैसा वर्टिकल मीडिया प्लेयर, जो `@reelkit/angular-reel-player` पर बना है।
 
@@ -97,7 +98,7 @@ Angular के लिए फ़ुलस्क्रीन, Instagram/TikTok ज
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट कंट्रोल आइकन (बंद, साउंड, नेविगेशन तीर) के लिए `lucide-angular` इस्तेमाल करते हैं। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो अपने देने के लिए `rkPlayerControls` और `rkPlayerNavigation` template slots इस्तेमाल करें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` input के ज़रिए बदलें ([आइकन](#icons) देखें), या `rkPlayerControls` और `rkPlayerNavigation` template slots से पूरे कंट्रोल बदल दें।
 </Callout>
 
 ## क्विक स्टार्ट [#quick-start]
@@ -145,6 +146,22 @@ stylesheet और standalone `RkReelPlayerOverlayComponent` को अपने 
 ### कस्टम टाइमलाइन [#custom-timeline]
 
 `rkPlayerTimeline` template slot सिर्फ़ तब चलता है जब overlay के नियम डिफ़ॉल्ट बार रेंडर करते (वही `timeline` मोड + `timelineMinDurationSeconds`), इसलिए आपको इसे दोबारा नहीं लिखना पड़ता। नीचे से सटी स्थिति, safe-area padding और टच डिवाइस पर दूरी पाने के लिए अपने root पर `.rk-reel-timeline` class दोबारा इस्तेमाल करें। pointer + कीबोर्ड scrubbing जोड़ने के लिए अपने scrub track पर `state.bindInteractions(el)` कॉल करें।
+
+## आइकन [#icons]
+
+किसी भी डिफ़ॉल्ट आइकन को नाम से बदलने के लिए `icons` पास करें। हर मान एक `ng-template` reference है; जिन नामों को आप छोड़ देते हैं, वे अपना डिफ़ॉल्ट रखते हैं।
+
+<CodeBlock code={icons} language="typescript" />
+
+Keys (`ReelPlayerIconKey`): `close`, `prev`, `next` (वर्टिकल तीर), `nestedPrev`, `nestedNext` (अंदरूनी हॉरिज़ॉन्टल स्लाइडर के तीर), `soundOn`, `soundOff`, `like` (लाइक की गिनती के पास का दिल), `error`। map का टाइप `ReelPlayerIcons` है, इन keys से `TemplateRef<void>` तक का एक partial record।
+
+आइकन इस क्रम में चुना जाता है: पहले कंपोनेंट का अपना आइकन input, फिर सबसे नज़दीकी overlay की `icons` एंट्री, फिर डिफ़ॉल्ट। `rkPlayerControls`, `rkPlayerNavigation` या `rkPlayerSlideOverlay` template में रखे गए कंपोनेंट भी overlay के `icons` ले लेते हैं, इसलिए कस्टम template उन्हें दोबारा पास किए बिना आपके आइकन रखता है। Templates जैसे दिए गए हैं वैसे ही रेंडर होते हैं, बिना context और बिना sizing के, इसलिए आइकन का आकार template के अंदर ही तय करें।
+
+| कंपोनेंट | Selector | आइकन inputs | जिन overlay keys को ये बदलते हैं |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## नेस्टेड स्लाइडर (कई मीडिया वाले आइटम) [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ URL में id को base64url में encode करने के लिए
 | `content` | `T[] (extends BaseContentItem)` | ज़रूरी | प्लेयर में दिखाए जाने वाले कंटेंट आइटम का array |
 | `enableNavKeys` | `boolean` | true | कीबोर्ड की तीर वाली कुंजियों से नेविगेशन चालू करता है |
 | `enableWheel` | `boolean` | true | माउस व्हील से नेविगेशन चालू करता है |
+| `icons` | `ReelPlayerIcons` | — | डिफ़ॉल्ट आइकन की जगह नाम से लगने वाले templates। [आइकन](#icons) देखें। |
 | `initialIndex` | `number` | 0 | शुरू में दिखने वाले आइटम का शून्य से शुरू होने वाला index |
 | `initialInnerIndex` | `number` | 0 | अंदरूनी मीडिया index जिस पर खोलना है, सिर्फ़ शुरू में दिखने वाली पोस्ट के लिए — इससे दो-अक्ष वाला URL मल्टी-मीडिया पोस्ट की किसी खास इमेज पर सीधे ले जा सकता है। यूज़र के नेविगेट करने के बाद अनदेखा होता है। |
 | `isOpen` | `boolean` | ज़रूरी | overlay का दिखना नियंत्रित करता है; false होने पर overlay DOM से हट जाता है |

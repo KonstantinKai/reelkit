@@ -24,10 +24,10 @@ Instagram-style stories player overlay for React. Two-level nav (groups + storie
 ## Installation
 
 ```bash
-npm install @reelkit/react-stories-player @reelkit/react lucide-react
+npm install @reelkit/react-stories-player @reelkit/react
 ```
 
-Peers: `@reelkit/react`, `react` and `react-dom` 18+, `lucide-react` (icons of the default header and navigation; replace them with `renderHeader` / `renderNavigation` to use another icon set).
+Peers: `@reelkit/react`, `react` and `react-dom` 18+. Default icons ship with the package; replace them by name via `icons` (see Icons), or swap whole controls via `renderHeader` / `renderNavigation`.
 
 ```ts
 import { StoriesOverlay } from '@reelkit/react-stories-player';
@@ -298,6 +298,7 @@ Default: one progress bar and header above the player, switching to the new grou
 | `apiRef`                  | `MutableRefObject<StoriesApi \| null>`       | -                                               | Ref for imperative StoriesApi                                                                                                                                                                                  |
 | `desktopLayout`           | `'single' \| 'carousel'`                     | `'single'`                                      | Desktop layout; `'carousel'` = neighbouring group cards + slide. Phones: single. Type exported as `DesktopLayout`                                                                                              |
 | `chromePlacement`         | `'overlay' \| 'group'`                       | `'overlay'`                                     | Where progress bar + header live; `'group'` = one per group slide, turning with it. Type exported as `ChromePlacement`                                                                                         |
+| `icons`                   | `StoriesIcons`                               | -                                               | Replace default icons by name; rendered as given, size them yourself (see Icons)                                                                                                                               |
 | `viewed`                  | `StoriesViewedStateController`               | -                                               | From `createStoriesViewedStateController()`: groups resume on the first unseen story, every story shown is recorded, carousel cards mute a watched group's ring. Hand the same controller to `StoriesRingList` |
 
 ### Slot renderers
@@ -409,6 +410,50 @@ Every UI element can be replaced by a render prop (table under API Reference); e
 />
 ```
 
+## Icons
+
+Replace any default icon by name via `icons`; names left out keep default. Keys (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`. Map type `StoriesIcons` = partial record of those keys to `ReactNode`.
+
+```tsx
+import { StoriesOverlay, StoryHeader } from '@reelkit/react-stories-player';
+import { Cross, Pause, Play } from './my-icons';
+
+// Rendered as given: size each icon yourself
+<StoriesOverlay
+  isOpen={isOpen}
+  groups={groups}
+  onClose={handleClose}
+  icons={{
+    close: <Cross size={24} />,
+    play: <Play size={20} />,
+    pause: <Pause size={20} />,
+  }}
+/>;
+
+// A StoryHeader in renderHeader picks up the overlay's `icons`;
+// its own `icons` prop wins over them
+<StoriesOverlay
+  isOpen={isOpen}
+  groups={groups}
+  onClose={handleClose}
+  icons={{ play: <Play size={20} />, pause: <Pause size={20} /> }}
+  renderHeader={({ author, story, isPaused, onTogglePause, onClose }) => (
+    <StoryHeader
+      author={author}
+      createdAt={story.createdAt}
+      isPaused={isPaused}
+      onTogglePause={onTogglePause}
+      onClose={onClose}
+      icons={{ close: <Cross size={28} /> }}
+    />
+  )}
+/>;
+```
+
+- Precedence: component's own icon prop → nearest overlay's `icons` entry → default.
+- A `StoryHeader` inside `renderHeader` picks up the overlay's `icons` through context; its own `icons` prop takes `close`, `soundOn`, `soundOff`, `play`, `pause`.
+- Each value rendered as given → consumer sizes it.
+
 ## StoriesApi (via apiRef)
 
 ```tsx
@@ -464,15 +509,15 @@ Speed: `--rk-stories-heart-duration`. Color, size, or hiding it: target `.rk-sto
 
 Reusable building blocks exported for composition in custom render props. Each one's props type is exported beside it: `CanvasProgressBarProps`, `StoryHeaderProps`, `ImageStorySlideProps`, `VideoStorySlideProps`, `StoriesRingProps`, `StoriesRingListProps`, `HeartAnimationProps`.
 
-| Component           | Description                                                                                                                                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CanvasProgressBar` | Canvas-based segmented progress bar. Renders one segment per story and animates the active segment fill via `requestAnimationFrame`. Supports a sliding window for groups with many stories. `live={false}`: draws only on signal change or resize, no animation loop. |
-| `StoryHeader`       | Default header with author avatar, name, verified badge, relative timestamp, pause/play toggle, mute/unmute toggle, loading spinner, and close button. Used when `renderHeader` is not provided.                                                                       |
-| `ImageStorySlide`   | Full-bleed image slide with `object-fit: cover`. Reports load/error via callbacks for lifecycle tracking.                                                                                                                                                              |
-| `VideoStorySlide`   | Video slide using a shared `<video>` element for iOS sound continuity. Handles autoplay, poster frames, sound sync, and reports duration and playback lifecycle events.                                                                                                |
-| `StoriesRing`       | Circular avatar with an Instagram-style gradient ring. Two states: a group with stories left to watch gets the rotating gradient, a fully watched one gets a flat muted ring.                                                                                          |
-| `StoriesRingList`   | Horizontal scrollable row of `StoriesRing` components with author names. One ring per group.                                                                                                                                                                           |
-| `HeartAnimation`    | Animated heart overlay triggered on double-tap. Scales up and fades out over 800ms. Customise via CSS.                                                                                                                                                                 |
+| Component           | Description                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CanvasProgressBar` | Canvas-based segmented progress bar. Renders one segment per story and animates the active segment fill via `requestAnimationFrame`. Supports a sliding window for groups with many stories. `live={false}`: draws only on signal change or resize, no animation loop.                                                                      |
+| `StoryHeader`       | Default header with author avatar, name, verified badge, relative timestamp, pause/play toggle, mute/unmute toggle, loading spinner, and close button. Used when `renderHeader` is not provided. `icons?` (`close`, `soundOn`, `soundOff`, `play`, `pause`) wins over overlay `icons`; missing names fall back to overlay's, then defaults. |
+| `ImageStorySlide`   | Full-bleed image slide with `object-fit: cover`. Reports load/error via callbacks for lifecycle tracking.                                                                                                                                                                                                                                   |
+| `VideoStorySlide`   | Video slide using a shared `<video>` element for iOS sound continuity. Handles autoplay, poster frames, sound sync, and reports duration and playback lifecycle events.                                                                                                                                                                     |
+| `StoriesRing`       | Circular avatar with an Instagram-style gradient ring. Two states: a group with stories left to watch gets the rotating gradient, a fully watched one gets a flat muted ring.                                                                                                                                                               |
+| `StoriesRingList`   | Horizontal scrollable row of `StoriesRing` components with author names. One ring per group.                                                                                                                                                                                                                                                |
+| `HeartAnimation`    | Animated heart overlay triggered on double-tap. Scales up and fades out over 800ms. Customise via CSS.                                                                                                                                                                                                                                      |
 
 ```tsx
 import {
@@ -527,6 +572,18 @@ interface StoriesGroup<T extends StoryItem = StoryItem> {
   author: AuthorInfo;
   stories: T[];
 }
+
+type StoriesIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'soundOn'
+  | 'soundOff'
+  | 'play'
+  | 'pause'
+  | 'error';
+
+type StoriesIcons = Partial<Record<StoriesIconKey, ReactNode>>;
 ```
 
 Render prop types, all exported: `HeaderRenderProps<T>`, `FooterRenderProps<T>`, `SlideRenderProps<T>`, `NavigationRenderProps`, `ProgressBarRenderProps<T>`, `LoadingRenderProps<T>`, `ErrorRenderProps<T>`, `GroupPreviewRenderProps<T>`, plus `StoriesApi`, `DesktopLayout`, `ChromePlacement`.

@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 `@reelkit/vue-lightbox` で作られた、Vue 3 用のフルスクリーンの画像と動画のギャラリーです。
 
@@ -117,14 +118,14 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコンに `lucide-vue-next` を使います。別のアイコンライブラリを使いたい場合は、スコープ付きスロットの `#controls` と `#navigation` で独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` prop で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、スコープ付きスロットの `#controls` と `#navigation` でコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
 
 スタイルシートと `LightboxOverlay` コンポーネントをインポートし、`v-model:is-open` で開閉を操作します。
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## スコープ付きスロット [#scoped-slots]
 
@@ -232,12 +233,14 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
 | コンポーネント | Props | 説明 |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | スライドショーの切り替えボタン（Play／Pause のアイコン、再生中は `aria-pressed`）。`auto-advance` のときにデフォルトのコントロールが表示します。 |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | ダウンロードボタン。`isDownloading` のあいだは無効になります。`show-download` のときにデフォルトのコントロールが表示します。 |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | コントロールバーが描画するデフォルトの閉じるボタン。組み込みの見た目を保つには、独自の `#controls` スロットの中に置きます。 |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | スライドショーの切り替えボタン（Play／Pause のアイコン、再生中は `aria-pressed`）。`auto-advance` のときにデフォルトのコントロールが表示します。 |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | ダウンロードボタン。`isDownloading` のあいだは無効になります。`show-download` のときにデフォルトのコントロールが表示します。 |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | コントロールバーが描画するデフォルトの閉じるボタン。組み込みの見た目を保つには、独自の `#controls` スロットの中に置きます。 |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | デフォルトの「3 / 10」のカウンター。組み込みの見た目を保つには、独自の `#controls` スロットの中に置きます。 |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | デフォルトのフルスクリーン切り替え。アイコンは `isFullscreen` に従います。 |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | 動画の要素向けのデフォルトのミュート切り替え。アイコンは `isMuted` に従います。 |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | デフォルトのフルスクリーン切り替え。アイコンは `isFullscreen` に従います。 |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | 動画の要素向けのデフォルトのミュート切り替え。アイコンは `isMuted` に従います。 |
+
+アイコンの props は Vue コンポーネントを受け取り、オーバーレイの `icons` より優先されます。[アイコン](#icons)を参照してください。
 
 ### スライドとナビゲーションの部品 [#slide-parts]
 
@@ -245,7 +248,31 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | オーバーレイが描画するデフォルトの画像スライド。画像の要素で組み込みの見た目を保つには、独自の `#slide` スロットの中に置きます。 |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | 共有の `<video>` 要素で再生するデフォルトの動画スライド。`useVideoSlideRenderer` が描画してくれます。 |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | デフォルトの前後の矢印。組み込みの見た目を保つには、独自の `#navigation` スロットの中に置きます。 |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | デフォルトの前後の矢印。組み込みの見た目を保つには、独自の `#navigation` スロットの中に置きます。`icons` は `prev` と `next` を受け取ります。 |
+
+## アイコン [#icons]
+
+デフォルトのアイコンは `currentColor` で描くインライン SVG としてパッケージに同梱されているので、`--rk-lightbox-btn-fg` で色が付きます。`icons` を渡すと、どのアイコンも名前を指定して差し替えられます。各値は props なしで描画される Vue コンポーネントなので、サイズは自分で指定してください。指定しなかった名前はデフォルトのままです。
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| キー | 表示される場所 |
+| --- | --- |
+| `close` | 閉じるボタン |
+| `prev` / `next` | ナビゲーションの矢印 |
+| `soundOn` / `soundOff` | 動画の要素のサウンド切り替え（音声再生中／ミュート中） |
+| `play` / `pause` | スライドショーの切り替え（停止中／再生中） |
+| `fullscreenEnter` / `fullscreenExit` | フルスクリーン切り替え（ウィンドウ表示中／フルスクリーン中） |
+| `download` | ダウンロードボタン |
+| `error` | 読み込みに失敗したスライドのデフォルトのエラー表示 |
+
+コントロールが描くアイコンは、最初に一致したものが使われます：
+
+1. コントロール自身のアイコン prop（`icon`、`soundOnIcon`、`enterIcon`、`LightboxNavigation` の `icons` など）。
+2. オーバーレイの `icons` のエントリ。`#controls` と `#navigation` スロットの中で描画したコントロールもこれを引き継ぎます。
+3. デフォルト。
+
+型も公開されています：`LightboxIcons` は `Partial<Record<LightboxIconKey, Component>>`、`LightboxIconKey` は上の名前のユニオンです。React と Angular の Lightbox も同じ名前を使います。
 
 ## API リファレンス [#api-reference]
 
@@ -272,6 +299,7 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 | `autoAdvance` | `boolean` | false | ギャラリーをスライドショーとして再生します。[自動送り](#auto-advance)を参照してください。 |
 | `autoAdvanceInterval` | `number` | 5000 | スライドショーで各画像を表示しておく長さ（ms）。読み込みが終わった時点から数えます |
 | `showDownload` | `boolean` | false | アクティブなアイテムのダウンロードボタンを加えます。[ダウンロード](#download)を参照してください。 |
+| `icons` | `LightboxIcons` | — | デフォルトを名前で置き換えるアイコンのコンポーネント。`#controls` と `#navigation` スロットの中のコントロールもこれを引き継ぎます。[アイコン](#icons)を参照してください。 |
 | `ariaLabel` | `string` | 'Image gallery' | ダイアログ領域のアクセシブルなラベル |
 | `teleportTo` | `string \| HTMLElement` | 'body' | オーバーレイのテレポート先のセレクターまたは要素。オーバーレイが開くときに解決されます。[フォントとテーマ付きルート](#fonts-and-themed-roots) を参照してください。 |
 
@@ -279,7 +307,7 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-上の見た目と挙動の props をすべて受け取りますが、`is-open` の代わりに `controller` を使います。`close`、`slide-change`、`api-ready` は発行しますが、`update:is-open` は発行しません。ここでは `initial-index` は無視されます。スライドはコントローラーの位置で決まるので、一緒に渡した値は開くたびに上書きされてしまいます。
+上の見た目と挙動の props を `is-open` 以外すべて（`icons` も含めて）受け取り、`is-open` の代わりに `controller` を使います。`close`、`slide-change`、`api-ready` は発行しますが、`update:is-open` は発行しません。ここでは `initial-index` は無視されます。スライドはコントローラーの位置で決まるので、一緒に渡した値は開くたびに上書きされてしまいます。
 
 | Prop | 型 | デフォルト | 説明 |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 
 ### 独自のエラースロット [#custom-error-slot]
 
-`#error` スロットで、デフォルトの壊れた画像のアイコンを置き換えます。
+`#error` スロットで、デフォルトの壊れた画像のアイコンを置き換えます。テキストはそのままにアイコンだけを変えたい場合は、代わりに `icons.error` を渡してください。
 
 <CodeBlock code={customErrorCode} language="vue" />
 

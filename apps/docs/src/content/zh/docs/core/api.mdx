@@ -344,6 +344,27 @@ import usage from '../../../snippets/core-api/usage.ts?raw';
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | 开始播放并始终返回一个 Promise，因此可以放心地接上 `.catch`。当 `play()` 什么都不返回时（旧版 Safari、jsdom）会 resolve；当 `play()` 同步抛出错误时会 reject，而不是直接抛出。 |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | 让 `video.style.objectFit` 与视频真实方向保持同步。先立即套用回退值（来自声明的宽高比），随后在 `loadedmetadata` 时读取真实的 `videoWidth` / `videoHeight` ，竖屏时切到 `'cover'` ，横屏时切到 `'contain'` 。即使声明的元数据有误也能正确处理。 |
 
+## 浮层图标 [#overlay-icons]
+
+Lightbox 和各个播放器所绘制默认图标的路径数据，复制自 Lucide（ISC 许可，其中部分来自 Feather，采用 MIT 许可；两份声明都随本包的 `LICENSE` 一起发布）。每个导出都是一个 `readonly string[]`，包含 `<path>` 元素的 `d` 属性，绘制在 24×24 的 view box 上，使用 `currentColor` 描边，描边宽度为 2，线帽和连接处均为圆角。每个图形单独导出，便于 tree-shaking。各个绑定都会重新导出它们，并通过自己的 `OverlayIcon` 组件（Angular 中为 `rk-overlay-icon`）绘制其中一个。
+
+| 导出 | Lucide 图形 | 默认用途 |
+| --- | --- | --- |
+| `kIconX` | `x` | 关闭 |
+| `kIconChevronLeft` | `chevron-left` | 上一项 |
+| `kIconChevronRight` | `chevron-right` | 下一项 |
+| `kIconChevronUp` | `chevron-up` | 竖向信息流中的上一项 |
+| `kIconChevronDown` | `chevron-down` | 竖向信息流中的下一项 |
+| `kIconVolume2` | `volume-2` | 声音已开启 |
+| `kIconVolumeX` | `volume-x` | 声音已关闭 |
+| `kIconPlay` | `play` | 播放 |
+| `kIconPause` | `pause` | 暂停 |
+| `kIconMaximize` | `maximize` | 进入全屏 |
+| `kIconMinimize` | `minimize` | 退出全屏 |
+| `kIconDownload` | `download` | 下载 |
+| `kIconHeart` | `heart` | 点赞 |
+| `kIconImageOff` | `image-off` | 媒体加载失败 |
+
 ## URL 状态 [#url-state]
 
 把一个查询参数与信号双向映射。两条轴，各司其职： `codec` 负责传输格式（参数文本 ↔ 稳定身份）， `locator` 负责查找（该身份在集合中的位置）。

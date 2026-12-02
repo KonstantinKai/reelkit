@@ -1,5 +1,4 @@
 import React, { type ReactNode, useState, useRef, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Reel,
   ReelIndicator,
@@ -15,6 +14,7 @@ import type {
 } from './types';
 import ImageSlide from './ImageSlide';
 import VideoSlide from './VideoSlide';
+import { ReelPlayerIcon } from './icons';
 import './NestedSlider.css';
 
 /** @internal */
@@ -275,7 +275,7 @@ const NestedSlider: React.FC<NestedSliderProps> = (props) => {
                         onClick={handlePrev}
                         aria-label="Previous"
                       >
-                        <ChevronLeft size={24} />
+                        <ReelPlayerIcon name="nestedPrev" />
                       </button>
                     )}
                     {idx < items.length - 1 && (
@@ -284,7 +284,7 @@ const NestedSlider: React.FC<NestedSliderProps> = (props) => {
                         onClick={handleNext}
                         aria-label="Next"
                       >
-                        <ChevronRight size={24} />
+                        <ReelPlayerIcon name="nestedNext" />
                       </button>
                     )}
                   </>

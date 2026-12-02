@@ -167,6 +167,7 @@ export {
 } from './lib/components';
 export { ReelIndicator, type ReelIndicatorProps } from './lib/components';
 export { Observe, type ObserveProps } from './lib/components';
+export { OverlayIcon, type OverlayIconProps } from './lib/components';
 export {
   SwipeToClose,
   type SwipeToCloseDirection,
@@ -190,6 +191,9 @@ export {
   toVueRef,
   useTeleportTarget,
   type TeleportTarget,
+  createOverlayIcons,
+  type OverlayIconDefaults,
+  type OverlayIconSet,
   useOverlayUrlState,
   type OverlayUrlStateOptions,
 } from './lib/composables';

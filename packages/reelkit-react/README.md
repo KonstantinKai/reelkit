@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react"><img src="https://img.shields.io/npm/v/@reelkit/react?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-5.3%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-5.5%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-96%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://react-demo.reelkit.dev/?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/slider.gif" width="240" alt="A bare vertical slider of 10,000 items on a phone: two swipes up move the counter from 1 to 3, a swipe sideways pages the slider nested in item 3, typing 5000 and tapping Go jumps straight to item 5,000, and a jump back returns to item 1." /></a>
 </p>
 
-React bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and a render function — it handles virtualization, gestures, and keyboard/wheel input. ~5.3 kB gzip.
+React bindings for `@reelkit/core`. Drop in a `<Reel>` component, give it a slide count and a render function — it handles virtualization, gestures, and keyboard/wheel input. ~5.5 kB gzip.
 
 **[Live Demo](https://react-demo.reelkit.dev/?utm_source=npm)** · **[Open in StackBlitz](https://stackblitz.com/github/KonstantinKai/reelkit-react-starter)**
 
@@ -56,7 +56,7 @@ measures 0 and renders nothing.
 - Tap, double-tap and long-press callbacks on the same gesture recognizer
 - Loop mode for infinite circular scrolling
 - Transitions — `slideTransition`, `fadeTransition`, `flipTransition`, `cubeTransition`, `zoomTransition`; only the one you import ships
-- Overlay building blocks — `<OverlayPortal>`, `<SwipeToClose>`, `<SoundProvider>`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`
+- Overlay building blocks — `<OverlayPortal>`, `<OverlayIcon>`, `createOverlayIcons`, `<SwipeToClose>`, `<SoundProvider>`, `useFullscreen`, `useBodyLock`, `useOverlayUrlState`
 - `<Observe>` — re-render one subtree from a signal instead of the whole component
 - SSR compatible (Next.js, Remix, etc.)
 - Typed with TypeScript, no `@types` package needed
@@ -147,6 +147,44 @@ What `apiRef` receives.
 | `SwipeToClose`    | Swipe-to-dismiss wrapper for overlays                                                                                 |
 | `SoundProvider`   | Shares one mute/unmute state across every video in a tree                                                             |
 | `OverlayPortal`   | Portals a custom overlay into `document.body` or a themed wrapper (`container`, which also takes `() => ref.current`) |
+| `OverlayIcon`     | Draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor`                                |
+
+### OverlayIcon Props
+
+| Prop          | Type                | Default  | Description                                                                      |
+| ------------- | ------------------- | -------- | -------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph or your own `d` list |
+| `size`        | `number`            | required | Width and height, in pixels                                                      |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                               |
+
+```tsx
+import { OverlayIcon, kIconX } from '@reelkit/react';
+
+<button aria-label="Close" onClick={onClose}>
+  <OverlayIcon glyph={kIconX} size={24} />
+</button>;
+```
+
+### createOverlayIcons
+
+`createOverlayIcons(defaults)` builds the `icons` override of an overlay, the
+one the lightbox and the players use. `defaults` (`OverlayIconDefaults<K>`)
+maps each icon name to the `OverlayIcon` props drawn when nothing overrides
+it; the result (`OverlayIconSet<K>`) holds `IconsContext`, which the overlay
+fills with its `icons`, and `Icon` (`{ name; icon? }`), which draws the
+component's own `icon`, else the overlay's entry, else the default.
+
+```tsx
+const { IconsContext, Icon } = createOverlayIcons<'close'>({
+  close: { glyph: kIconX, size: 24 },
+});
+
+<IconsContext.Provider value={icons}>
+  <button aria-label="Close" onClick={onClose}>
+    <Icon name="close" />
+  </button>
+</IconsContext.Provider>;
+```
 
 ### Observe Props
 
@@ -228,6 +266,8 @@ function Gallery({ count }: { count: number }) {
 | `UseFullscreenProps`, `UseFullscreenResult`  | Argument and return tuple of `useFullscreen`               |
 | `OverlayUrlStateOptions`                     | Options of `useOverlayUrlState`                            |
 | `OverlayPortalProps`, `PortalContainer`      | Props of `OverlayPortal` and its `container` type          |
+| `OverlayIconProps`                           | Props of `OverlayIcon`                                     |
+| `OverlayIconDefaults`, `OverlayIconSet`      | Argument and result of `createOverlayIcons`                |
 
 Slider primitives, signals, transitions and the URL/viewed-state controllers are
 re-exported from `@reelkit/core`, so a React app installs this package only.

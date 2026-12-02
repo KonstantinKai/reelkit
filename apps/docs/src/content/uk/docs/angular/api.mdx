@@ -5,6 +5,8 @@ description: 'Повний API @reelkit/angular: ReelComponent, інтерфей
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ import packageExports from '../../../snippets/angular-api/package-exports.ts?raw
 | Output | Тип | Опис |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | Видається на клік по точці; передає індекс точки |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+Селектор: `rk-overlay-icon`
+
+Малює одну зі стандартних іконок оверлеїв як вбудований `<svg>`, забарвлений через `currentColor`, — ту саму, що Lightbox і плеєри показують на своїх кнопках. Використовуйте його у власному слайді чи елементі керування, щоб вони виглядали так само. Хост розкладається як `display: contents`, тож `<svg>` стає flex-елементом кнопки навколо нього. Іконка декоративна (`aria-hidden`), тож дайте цій кнопці власний `aria-label`.
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Тип | Типове значення | Опис |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | required | Дані контурів на полі перегляду 24 на 24: один із гліфів `kIcon*`, які реекспортує пакет (`kIconX`, `kIconChevronUp`, …), або власний список рядків `d` |
+| `size` | `number` | required | Ширина й висота в пікселях |
+| `strokeWidth` | `number` | 2 | Товщина лінії на полі перегляду 24 на 24 |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+Селектор: `rk-overlay-icon-outlet`
+
+Малює одну іконку оверлею з тими самими перевизначеннями, що пропонують Lightbox і плеєри: шаблон, переданий в `icon`, якщо його передано, інакше запис `icons` найближчого оверлею для `name`, інакше `fallback` через `rk-overlay-icon`. Оверлей стає «найближчим оверлеєм», коли вказує `provideOverlayIcons(() => TheOverlayComponent)` у своїх `providers`; компонент мусить мати input `icons` (`OverlayIconsSource`). `OverlayIconDefaults<K>` типізує таблицю запасних іконок, по одному `OverlayIconDefault` (`glyph`, `size`, необовʼязковий `strokeWidth`) на назву. Перевизначення рендеряться як є, тож їхній розмір визначає той, хто їх передає. Хост розкладається як `display: contents`, так само як `rk-overlay-icon`.
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Тип | Типове значення | Опис |
+| --- | --- | --- | --- |
+| `name` | `string` | required | Назва іконки, яку шукають в `icons` найближчого оверлею |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | Шаблон, переданий самому компоненту; має перевагу над шаблоном оверлею |
+| `fallback` | `OverlayIconDefault` | required | Гліф, розмір і товщина лінії, які малюються, коли іконку ніщо не перевизначає |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

@@ -344,6 +344,27 @@ import usage from '../../../snippets/core-api/usage.ts?raw';
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Запускає відтворення і завжди повертає проміс, тож `.catch` можна безпечно дописати. Виконується, коли `play()` нічого не повертає (старий Safari, jsdom), і відхиляється замість винятку, коли `play()` кидає помилку синхронно. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Тримає `video.style.objectFit` синхронно з реальною орієнтацією відео. Одразу застосовує запасне значення (із заявленого співвідношення сторін), а потім на `loadedmetadata` читає справжні `videoWidth` / `videoHeight` і перемикається на `'cover'` для портретного, `'contain'` для альбомного. Стійке до неправильно заявлених метаданих. |
 
+## Іконки оверлеїв [#overlay-icons]
+
+Дані контурів стандартних іконок, які малюють Lightbox і плеєри, скопійовані з Lucide (ISC, частково з Feather під MIT; обидва повідомлення постачаються у файлі `LICENSE` цього пакета). Кожен експорт — це `readonly string[]` з атрибутів `d` для елементів `<path>` на полі перегляду 24 на 24, з обведенням `currentColor`, товщиною лінії 2 та заокругленими кінцями й з'єднаннями. Один експорт на гліф зберігає їх придатними до tree-shaking. Кожна прив’язка реекспортує їх і малює одну з них своїм компонентом `OverlayIcon` (`rk-overlay-icon` в Angular).
+
+| Експорт | Гліф Lucide | Стандартне використання |
+| --- | --- | --- |
+| `kIconX` | `x` | Закрити |
+| `kIconChevronLeft` | `chevron-left` | Попередній елемент |
+| `kIconChevronRight` | `chevron-right` | Наступний елемент |
+| `kIconChevronUp` | `chevron-up` | Попередній елемент у вертикальній стрічці |
+| `kIconChevronDown` | `chevron-down` | Наступний елемент у вертикальній стрічці |
+| `kIconVolume2` | `volume-2` | Звук увімкнено |
+| `kIconVolumeX` | `volume-x` | Звук вимкнено |
+| `kIconPlay` | `play` | Відтворити |
+| `kIconPause` | `pause` | Пауза |
+| `kIconMaximize` | `maximize` | Увійти в повноекранний режим |
+| `kIconMinimize` | `minimize` | Вийти з повноекранного режиму |
+| `kIconDownload` | `download` | Завантажити |
+| `kIconHeart` | `heart` | Вподобати |
+| `kIconImageOff` | `image-off` | Медіа не завантажилося |
+
 ## Стан в URL [#url-state]
 
 Віддзеркалює один параметр запиту в сигнал і назад. Дві осі, кожна зі своєю задачею: `codec` — формат передавання (текст параметра ↔ стабільна ідентичність), а `locator` — пошук (де ця ідентичність лежить у колекції).

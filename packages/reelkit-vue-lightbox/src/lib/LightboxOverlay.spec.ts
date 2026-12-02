@@ -8,7 +8,22 @@ import {
   useOverlayUrlState,
   urlIndexKey,
   type UrlAdapter,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
+  kIconMaximize,
+  kIconMinimize,
+  kIconVolume2,
+  kIconX,
 } from '@reelkit/vue';
+import {
+  CloseButton,
+  DownloadButton,
+  FullscreenButton,
+  PlayPauseButton,
+  SoundButton,
+} from './LightboxControls';
+import { LightboxNavigation } from './LightboxNavigation';
 import {
   LightboxOverlay,
   LightboxUrlOverlay,
@@ -1167,6 +1182,178 @@ describe('LightboxOverlay on a desktop pointer', () => {
 
   // The slideshow timing itself is covered by the core slideshow controller
   // tests; these check only how the lightbox feeds it and shows it.
+  describe('icons', () => {
+    // Fullscreen state is shared across tests, and an earlier one can leave
+    // it on; these tests expect the windowed button.
+    beforeEach(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: null,
+      });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+
+    const mark = (id: string) =>
+      defineComponent({ render: () => h('i', { 'data-testid': id }) });
+
+    const drawnGlyph = (root: Element | null) =>
+      Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    const failSlide = async () => {
+      let fail: (() => void) | undefined;
+      return {
+        slots: {
+          slide: (scope: SlideSlotScope) => {
+            if (scope.isActive) fail = scope.onError;
+            return h('div');
+          },
+        } as OpenOptions['slots'],
+        fail: async () => {
+          fail!();
+          await settle();
+        },
+      };
+    };
+
+    it('draws the default arrows, close, fullscreen and error icons at their usual sizes', async () => {
+      const failing = await failSlide();
+      await openLightbox({ props: { initialIndex: 1 }, slots: failing.slots });
+
+      const prev = document.querySelector('[aria-label="Previous slide"]')!;
+      expect(drawnGlyph(prev)).toEqual([...kIconChevronLeft]);
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('32');
+      expect(
+        drawnGlyph(document.querySelector('[aria-label="Next slide"]')),
+      ).toEqual([...kIconChevronRight]);
+
+      const close = document.querySelector('[title="Close (Esc)"]')!;
+      expect(drawnGlyph(close)).toEqual([...kIconX]);
+      expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+      expect(
+        drawnGlyph(document.querySelector('[title="Enter Fullscreen"]')),
+      ).toEqual([...kIconMaximize]);
+
+      await failing.fail();
+      const svg = document.querySelector('.rk-lightbox-error svg')!;
+      expect(drawnGlyph(svg.parentElement)).toEqual([...kIconImageOff]);
+      expect(svg.getAttribute('width')).toBe('48');
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', async () => {
+      const failing = await failSlide();
+      await openLightbox({
+        props: {
+          icons: {
+            close: mark('my-close'),
+            next: mark('my-next'),
+            fullscreenEnter: mark('my-fullscreen'),
+            error: mark('my-error'),
+          },
+        },
+        slots: failing.slots,
+      });
+
+      const firstChild = (selector: string) =>
+        document.querySelector(selector)!.firstElementChild;
+      expect(
+        firstChild('[title="Close (Esc)"]')!.getAttribute('data-testid'),
+      ).toBe('my-close');
+      expect(
+        firstChild('[aria-label="Next slide"]')!.getAttribute('data-testid'),
+      ).toBe('my-next');
+      expect(
+        firstChild('[title="Enter Fullscreen"]')!.getAttribute('data-testid'),
+      ).toBe('my-fullscreen');
+
+      await failing.fail();
+      expect(
+        firstChild('.rk-lightbox-error')!.getAttribute('data-testid'),
+      ).toBe('my-error');
+    });
+
+    it('hands its icons to control components in the controls and navigation slots, with their own icons winning', async () => {
+      await openLightbox({
+        props: {
+          initialIndex: 1,
+          icons: { close: mark('overlay-close'), prev: mark('overlay-prev') },
+        },
+        slots: {
+          controls: (scope: ControlsSlotScope) => [
+            h(CloseButton, { onPress: scope.onClose }),
+            h(CloseButton, {
+              className: 'own',
+              icon: mark('own-close'),
+              onPress: scope.onClose,
+            }),
+          ],
+          navigation: (scope: NavigationSlotScope) =>
+            h(LightboxNavigation, {
+              activeIndex: scope.activeIndex,
+              count: scope.count,
+              icons: { next: mark('own-next') },
+              onPrev: scope.onPrev,
+              onNext: scope.onNext,
+            }),
+        } as OpenOptions['slots'],
+      });
+
+      const testId = (selector: string) =>
+        document
+          .querySelector(selector)!
+          .firstElementChild!.getAttribute('data-testid');
+      expect(testId('.rk-lightbox-close')).toBe('overlay-close');
+      expect(testId('.own')).toBe('own-close');
+      expect(testId('[aria-label="Previous slide"]')).toBe('overlay-prev');
+      expect(testId('[aria-label="Next slide"]')).toBe('own-next');
+    });
+
+    it('swaps toggle icons per state, keeping the default for the state not overridden', () => {
+      const muted = mount(SoundButton, {
+        props: { isMuted: true, soundOffIcon: mark('muted'), onPress: vi.fn() },
+      });
+      expect(muted.find('[data-testid="muted"]').exists()).toBe(true);
+
+      const playing = mount(SoundButton, {
+        props: {
+          isMuted: false,
+          soundOffIcon: mark('muted'),
+          onPress: vi.fn(),
+        },
+      });
+      expect(playing.find('[data-testid="muted"]').exists()).toBe(false);
+      expect(drawnGlyph(playing.element)).toEqual([...kIconVolume2]);
+
+      const slideshow = mount(PlayPauseButton, {
+        props: {
+          isPlaying: true,
+          playIcon: mark('play'),
+          pauseIcon: mark('pause'),
+          onPress: vi.fn(),
+        },
+      });
+      expect(slideshow.find('[data-testid="pause"]').exists()).toBe(true);
+      expect(slideshow.attributes('title')).toBe('Pause slideshow');
+
+      const fullscreen = mount(FullscreenButton, {
+        props: { isFullscreen: true, onPress: vi.fn() },
+      });
+      expect(drawnGlyph(fullscreen.element)).toEqual([...kIconMinimize]);
+
+      const download = mount(DownloadButton, {
+        props: {
+          isDownloading: false,
+          icon: mark('download'),
+          onPress: vi.fn(),
+        },
+      });
+      expect(download.find('[data-testid="download"]').exists()).toBe(true);
+    });
+  });
+
   describe('slideshow and download', () => {
     beforeEach(() => {
       vi.useFakeTimers();

@@ -47,7 +47,7 @@ import {
   type StoriesGroup,
   type StoriesViewedStateController,
 } from '@reelkit/stories-core';
-import { ImageOff, ChevronLeft, ChevronRight } from 'lucide-react';
+import { StoriesIcon, StoriesIconsContext, type StoriesIcons } from './icons';
 import type {
   StoriesApi,
   HeaderRenderProps,
@@ -219,6 +219,19 @@ export interface StoriesOverlayProps<T extends StoryItem = StoryItem> {
    */
   viewed?: StoriesViewedStateController;
 
+  /**
+   * Icons that replace the defaults, by name (`close`, `prev`, `next`,
+   * `soundOn`, `soundOff`, `play`, `pause`, `error`). Each is rendered as
+   * given, so size it yourself; names left out keep their default. A
+   * `StoryHeader` you render in `renderHeader` picks them up too.
+   *
+   * @example
+   * ```tsx
+   * <StoriesOverlay icons={{ close: <MyCloseIcon size={24} /> }} … />
+   * ```
+   */
+  icons?: StoriesIcons;
+
   /** Callback to close the overlay. */
   onClose: () => void;
 
@@ -368,6 +381,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
   viewed,
   renderGroupPreview,
   apiRef,
+  icons,
 }: Omit<StoriesOverlayProps<T>, 'isOpen'>) {
   const outerReelRef = useRef<ReelApi>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -1187,7 +1201,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
             onLongPress={() => storiesCtrl.prevGroup()}
             aria-label="Previous story"
           >
-            <ChevronLeft size={28} />
+            <StoriesIcon name="prev" />
           </NavButton>
         )}
         <div
@@ -1360,11 +1374,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
                                         role="img"
                                         aria-label="Content unavailable"
                                       >
-                                        <ImageOff
-                                          size={48}
-                                          strokeWidth={1.5}
-                                          aria-hidden="true"
-                                        />
+                                        <StoriesIcon name="error" />
                                         <span className="rk-stories-error-text">
                                           Content unavailable
                                         </span>
@@ -1480,7 +1490,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
             onLongPress={() => storiesCtrl.nextGroup()}
             aria-label="Next story"
           >
-            <ChevronRight size={28} />
+            <StoriesIcon name="next" />
           </NavButton>
         )}
       </SwipeToClose>
@@ -1531,7 +1541,11 @@ function StoriesContent<T extends StoryItem = StoryItem>({
     </div>
   );
 
-  return overlay;
+  return (
+    <StoriesIconsContext.Provider value={icons}>
+      {overlay}
+    </StoriesIconsContext.Provider>
+  );
 }
 
 /**

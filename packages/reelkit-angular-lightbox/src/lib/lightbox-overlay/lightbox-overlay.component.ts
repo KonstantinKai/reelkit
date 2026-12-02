@@ -27,6 +27,8 @@ import {
   fullscreenSignal,
   requestFullscreen,
   exitFullscreen,
+  OverlayIconOutletComponent,
+  provideOverlayIcons,
   ReelComponent,
   RkReelItemDirective,
   SoundStateService,
@@ -36,12 +38,9 @@ import {
   type ReelApi,
 } from '@reelkit/angular';
 import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-angular';
+  lightboxIconDefaults,
+  type LightboxIcons,
+} from '../lightbox-icons/lightbox-icons';
 import {
   BodyLockService,
   toAngularSignal,
@@ -139,16 +138,10 @@ const focusFirstFocusable = (container: HTMLElement): void => {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { '(document:keydown)': 'onKeydown($event)' },
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ ChevronLeft, ChevronRight }),
-      multi: true,
-    },
-  ],
+  providers: [provideOverlayIcons(() => RkLightboxOverlayComponent)],
   imports: [
     NgTemplateOutlet,
-    LucideAngularModule,
+    OverlayIconOutletComponent,
     ReelComponent,
     RkReelItemDirective,
     RkSwipeToCloseDirective,
@@ -180,6 +173,7 @@ const focusFirstFocusable = (container: HTMLElement): void => {
           @if (controlsTpl()) {
             <ng-container
               [ngTemplateOutlet]="controlsTpl()!"
+              [ngTemplateOutletInjector]="slotInjector"
               [ngTemplateOutletContext]="controlsContext()"
             />
           } @else {
@@ -232,22 +226,10 @@ const focusFirstFocusable = (container: HTMLElement): void => {
               role="img"
               aria-label="Content unavailable"
             >
-              <svg
-                width="48"
-                height="48"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-                <line x1="4" y1="4" x2="20" y2="20" />
-              </svg>
+              <rk-overlay-icon-outlet
+                name="error"
+                [fallback]="defaultIcons.error"
+              />
               <span class="rk-lightbox-img-error-text"
                 >Content unavailable</span
               >
@@ -329,6 +311,7 @@ const focusFirstFocusable = (container: HTMLElement): void => {
             @if (navigationTpl()) {
               <ng-container
                 [ngTemplateOutlet]="navigationTpl()!"
+                [ngTemplateOutletInjector]="slotInjector"
                 [ngTemplateOutletContext]="navContext()"
               />
             } @else if (!isMobile() && items().length > 1) {
@@ -340,7 +323,10 @@ const focusFirstFocusable = (container: HTMLElement): void => {
                   aria-label="Previous"
                   type="button"
                 >
-                  <lucide-angular [img]="ChevronLeftIcon" [size]="32" />
+                  <rk-overlay-icon-outlet
+                    name="prev"
+                    [fallback]="defaultIcons.prev"
+                  />
                 </button>
               }
               @if (currentIndex() < items().length - 1) {
@@ -351,7 +337,10 @@ const focusFirstFocusable = (container: HTMLElement): void => {
                   aria-label="Next"
                   type="button"
                 >
-                  <lucide-angular [img]="ChevronRightIcon" [size]="32" />
+                  <rk-overlay-icon-outlet
+                    name="next"
+                    [fallback]="defaultIcons.next"
+                  />
                 </button>
               }
             }
@@ -390,6 +379,8 @@ export class RkLightboxOverlayComponent {
   private readonly _ngZone = inject(NgZone);
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _injector = inject(Injector);
+
+  protected readonly defaultIcons = lightboxIconDefaults;
 
   protected readonly loadingCtrl: ContentLoadingController =
     createContentLoadingController(true, 0);
@@ -560,6 +551,22 @@ export class RkLightboxOverlayComponent {
    */
   readonly ariaLabel = input<string>('Image gallery');
 
+  /**
+   * Templates that replace the default icons, by name (`close`, `prev`,
+   * `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`,
+   * `fullscreenExit`, `download`, `error`). Each is rendered without context,
+   * so size the icon inside it yourself; names left out keep their default.
+   * Control components in a custom `rkLightboxControls` or
+   * `rkLightboxNavigation` template pick them up too.
+   *
+   * @example
+   * ```html
+   * <ng-template #closeIcon><my-icon name="close" /></ng-template>
+   * <rk-lightbox-overlay [icons]="{ close: closeIcon }" … />
+   * ```
+   */
+  readonly icons = input<LightboxIcons>();
+
   readonly closed = output<void>();
 
   readonly slideChange = output<number>();
@@ -617,8 +624,11 @@ export class RkLightboxOverlayComponent {
     () => this.transitionFn() ?? slideTransition,
   );
 
-  protected readonly ChevronLeftIcon = ChevronLeft;
-  protected readonly ChevronRightIcon = ChevronRight;
+  /**
+   * Hands the overlay's injector, and with it `icons`, to the controls and
+   * navigation templates so the control components inside them inherit it.
+   */
+  protected readonly slotInjector = this._injector;
 
   /** Whether the slideshow is running. */
   protected readonly isAutoAdvancing = signal(false);

@@ -4,15 +4,13 @@ import {
   ViewEncapsulation,
   inject,
   input,
+  type TemplateRef,
 } from '@angular/core';
 import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  Volume2,
-  VolumeX,
-} from 'lucide-angular';
-import { SoundStateService } from '@reelkit/angular';
+  OverlayIconOutletComponent,
+  SoundStateService,
+} from '@reelkit/angular';
+import { reelPlayerIconDefaults } from '../reel-player-icons/reel-player-icons';
 
 /**
  * Reusable mute/unmute toggle button rendered as an absolutely-positioned
@@ -34,14 +32,7 @@ import { SoundStateService } from '@reelkit/angular';
   selector: 'rk-sound-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ Volume2, VolumeX }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     @if (!soundState.disabled()) {
       <button
@@ -51,9 +42,17 @@ import { SoundStateService } from '@reelkit/angular';
         [attr.aria-disabled]="isDisabled()"
       >
         @if (soundState.muted()) {
-          <lucide-angular [img]="VolumeXIcon" [size]="22" />
+          <rk-overlay-icon-outlet
+            name="soundOff"
+            [icon]="soundOffIcon()"
+            [fallback]="defaultIcons.soundOff"
+          />
         } @else {
-          <lucide-angular [img]="Volume2Icon" [size]="22" />
+          <rk-overlay-icon-outlet
+            name="soundOn"
+            [icon]="soundOnIcon()"
+            [fallback]="defaultIcons.soundOn"
+          />
         }
       </button>
     }
@@ -66,10 +65,20 @@ export class RkSoundButtonComponent {
    */
   readonly isDisabled = input<boolean>(false);
 
+  /**
+   * Template drawn while sound is on. Wins over the overlay's
+   * `icons.soundOn`.
+   */
+  readonly soundOnIcon = input<TemplateRef<void>>();
+
+  /**
+   * Template drawn while muted. Wins over the overlay's `icons.soundOff`.
+   */
+  readonly soundOffIcon = input<TemplateRef<void>>();
+
   protected readonly soundState = inject(SoundStateService);
 
-  protected readonly Volume2Icon = Volume2;
-  protected readonly VolumeXIcon = VolumeX;
+  protected readonly defaultIcons = reelPlayerIconDefaults;
 
   protected onToggle(): void {
     if (!this.isDisabled()) {

@@ -121,6 +121,10 @@ export {
 export { RkStoriesRingComponent } from './lib/stories-ring/stories-ring.component';
 export { RkStoriesRingListComponent } from './lib/stories-ring-list/stories-ring-list.component';
 export { RkStoryHeaderComponent } from './lib/story-header/story-header.component';
+export type {
+  StoriesIconKey,
+  StoriesIcons,
+} from './lib/stories-icons/stories-icons';
 export { RkHeartAnimationComponent } from './lib/heart-animation/heart-animation.component';
 export { RkCanvasProgressBarComponent } from './lib/canvas-progress-bar/canvas-progress-bar.component';
 export { RkImageStorySlideComponent } from './lib/image-story-slide/image-story-slide.component';

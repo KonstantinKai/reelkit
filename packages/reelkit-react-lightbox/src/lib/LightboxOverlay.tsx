@@ -36,8 +36,12 @@ import {
   OverlayPortal,
   type PortalContainer,
 } from '@reelkit/react';
-import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import LightboxControls from './LightboxControls';
+import {
+  LightboxIcon,
+  LightboxIconsContext,
+  type LightboxIcons,
+} from './icons';
 import type {
   LightboxItem,
   ControlsRenderProps,
@@ -171,6 +175,20 @@ export interface LightboxOverlayBaseProps extends ReelProxyProps {
    * @default false
    */
   showDownload?: boolean;
+
+  /**
+   * Icons that replace the defaults, by name (`close`, `prev`, `next`,
+   * `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`,
+   * `fullscreenExit`, `download`, `error`). Each is rendered as given, so size
+   * it yourself; names left out keep their default. Control components you
+   * render in `renderControls` or `renderNavigation` pick them up too.
+   *
+   * @example
+   * ```tsx
+   * <LightboxOverlay icons={{ close: <MyCloseIcon size={24} /> }} … />
+   * ```
+   */
+  icons?: LightboxIcons;
 
   /**
    * Callback fired after slide change
@@ -596,201 +614,203 @@ const LightboxContent: FC<LightboxContentProps> = (props) => {
   }, [autoAdvanceInterval]);
 
   return (
-    <div
-      ref={containerRef}
-      className="rk-lightbox-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={props.ariaLabel ?? 'Image gallery'}
-      tabIndex={-1}
-    >
-      <Observe
-        signals={[isFullscreen, indexSignal, isAutoAdvancing, isDownloading]}
+    <LightboxIconsContext.Provider value={props.icons}>
+      <div
+        ref={containerRef}
+        className="rk-lightbox-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={props.ariaLabel ?? 'Image gallery'}
+        tabIndex={-1}
       >
-        {() => {
-          const idx = indexSignal.value;
-          const {
-            renderControls: renderCtrl,
-            onClose: close,
-            images: items,
-            autoAdvance: hasAutoAdvance,
-            showDownload,
-          } = propsRef.current;
-          const onToggleAutoAdvance = hasAutoAdvance
-            ? handleToggleAutoAdvance
-            : undefined;
-          const onDownload = showDownload ? handleDownload : undefined;
-          return (
-            <>
-              {renderCtrl ? (
-                renderCtrl({
-                  item: items[idx],
-                  onClose: close,
-                  activeIndex: idx,
-                  count: items.length,
-                  isFullscreen: isFullscreen.value,
-                  onToggleFullscreen: toggleFullscreen,
-                  isAutoAdvancing: isAutoAdvancing.value,
-                  onToggleAutoAdvance,
-                  isDownloading: isDownloading.value,
-                  onDownload,
-                })
-              ) : (
-                <LightboxControls
-                  onClose={close}
-                  currentIndex={idx}
-                  count={items.length}
-                  isFullscreen={isFullscreen.value}
-                  onToggleFullscreen={toggleFullscreen}
-                  isAutoAdvancing={isAutoAdvancing.value}
-                  onToggleAutoAdvance={onToggleAutoAdvance}
-                  isDownloading={isDownloading.value}
-                  onDownload={onDownload}
-                />
-              )}
-            </>
-          );
-        }}
-      </Observe>
-      <Observe
-        signals={[loadingCtrl.isLoading, loadingCtrl.isError, indexSignal]}
-      >
-        {() => {
-          const idx = indexSignal.value;
-          const { renderLoading, renderError, images } = propsRef.current;
-          const currentItem = images[idx];
-
-          if (loadingCtrl.isError.value) {
-            return renderError ? (
-              <>{renderError({ item: currentItem, activeIndex: idx })}</>
-            ) : (
-              <div
-                className="rk-lightbox-img-error"
-                role="img"
-                aria-label="Content unavailable"
-              >
-                <ImageOff size={48} strokeWidth={1.5} aria-hidden="true" />
-                <span className="rk-lightbox-img-error-text">
-                  Content unavailable
-                </span>
-              </div>
-            );
-          }
-          if (loadingCtrl.isLoading.value) {
-            return renderLoading ? (
-              <>{renderLoading({ item: currentItem, activeIndex: idx })}</>
-            ) : (
-              <div className="rk-lightbox-spinner" />
-            );
-          }
-          return null;
-        }}
-      </Observe>
-      <Observe signals={[sizeSignal, isMobileSignal]}>
-        {() => (
-          <SwipeToClose
-            direction={swipeToCloseDirection}
-            enabled={isMobileSignal.value}
-            onClose={onClose}
-          >
-            <Reel
-              count={images.length}
-              size={sizeSignal.value}
-              direction="horizontal"
-              initialIndex={initialIndex}
-              apiRef={sliderRef}
-              afterChange={handleAfterChange}
-              transition={transitionFn ?? slideTransition}
-              transitionDuration={transitionDuration}
-              swipeDistanceFactor={swipeDistanceFactor}
-              loop={loop}
-              enableNavKeys={enableNavKeys}
-              enableWheel={enableWheel}
-              wheelDebounceMs={wheelDebounceMs}
-              onSlideDragStart={handleDragStart}
-              onSlideDragEnd={handleDragEnd}
-              onSlideDragCanceled={handleDragEnd}
-              itemBuilder={itemBuilder}
-            />
-          </SwipeToClose>
-        )}
-      </Observe>
-      <Observe signals={[indexSignal, isMobileSignal]}>
-        {() => {
-          const idx = indexSignal.value;
-          const mobile = isMobileSignal.value;
-          const { renderNavigation, images: items } = propsRef.current;
-
-          if (renderNavigation) {
+        <Observe
+          signals={[isFullscreen, indexSignal, isAutoAdvancing, isDownloading]}
+        >
+          {() => {
+            const idx = indexSignal.value;
+            const {
+              renderControls: renderCtrl,
+              onClose: close,
+              images: items,
+              autoAdvance: hasAutoAdvance,
+              showDownload,
+            } = propsRef.current;
+            const onToggleAutoAdvance = hasAutoAdvance
+              ? handleToggleAutoAdvance
+              : undefined;
+            const onDownload = showDownload ? handleDownload : undefined;
             return (
               <>
-                {renderNavigation({
-                  item: items[idx],
-                  onPrev: handlePrev,
-                  onNext: handleNext,
-                  activeIndex: idx,
-                  count: items.length,
-                })}
+                {renderCtrl ? (
+                  renderCtrl({
+                    item: items[idx],
+                    onClose: close,
+                    activeIndex: idx,
+                    count: items.length,
+                    isFullscreen: isFullscreen.value,
+                    onToggleFullscreen: toggleFullscreen,
+                    isAutoAdvancing: isAutoAdvancing.value,
+                    onToggleAutoAdvance,
+                    isDownloading: isDownloading.value,
+                    onDownload,
+                  })
+                ) : (
+                  <LightboxControls
+                    onClose={close}
+                    currentIndex={idx}
+                    count={items.length}
+                    isFullscreen={isFullscreen.value}
+                    onToggleFullscreen={toggleFullscreen}
+                    isAutoAdvancing={isAutoAdvancing.value}
+                    onToggleAutoAdvance={onToggleAutoAdvance}
+                    isDownloading={isDownloading.value}
+                    onDownload={onDownload}
+                  />
+                )}
               </>
             );
-          }
-          if (mobile || items.length <= 1) return null;
-          return (
-            <>
-              {idx > 0 && (
-                <button
-                  className="rk-lightbox-nav rk-lightbox-nav-prev"
-                  onClick={handlePrev}
-                  title="Previous"
-                >
-                  <ChevronLeft size={32} />
-                </button>
-              )}
-              {idx < items.length - 1 && (
-                <button
-                  className="rk-lightbox-nav rk-lightbox-nav-next"
-                  onClick={handleNext}
-                  title="Next"
-                >
-                  <ChevronRight size={32} />
-                </button>
-              )}
-            </>
-          );
-        }}
-      </Observe>
-      <Observe signals={[indexSignal]}>
-        {() => {
-          const idx = indexSignal.value;
-          const { renderInfo, images: items } = propsRef.current;
-          const currentImage = items[idx];
+          }}
+        </Observe>
+        <Observe
+          signals={[loadingCtrl.isLoading, loadingCtrl.isError, indexSignal]}
+        >
+          {() => {
+            const idx = indexSignal.value;
+            const { renderLoading, renderError, images } = propsRef.current;
+            const currentItem = images[idx];
 
-          if (renderInfo) {
-            return <>{renderInfo({ item: currentImage, index: idx })}</>;
+            if (loadingCtrl.isError.value) {
+              return renderError ? (
+                <>{renderError({ item: currentItem, activeIndex: idx })}</>
+              ) : (
+                <div
+                  className="rk-lightbox-img-error"
+                  role="img"
+                  aria-label="Content unavailable"
+                >
+                  <LightboxIcon name="error" />
+                  <span className="rk-lightbox-img-error-text">
+                    Content unavailable
+                  </span>
+                </div>
+              );
+            }
+            if (loadingCtrl.isLoading.value) {
+              return renderLoading ? (
+                <>{renderLoading({ item: currentItem, activeIndex: idx })}</>
+              ) : (
+                <div className="rk-lightbox-spinner" />
+              );
+            }
+            return null;
+          }}
+        </Observe>
+        <Observe signals={[sizeSignal, isMobileSignal]}>
+          {() => (
+            <SwipeToClose
+              direction={swipeToCloseDirection}
+              enabled={isMobileSignal.value}
+              onClose={onClose}
+            >
+              <Reel
+                count={images.length}
+                size={sizeSignal.value}
+                direction="horizontal"
+                initialIndex={initialIndex}
+                apiRef={sliderRef}
+                afterChange={handleAfterChange}
+                transition={transitionFn ?? slideTransition}
+                transitionDuration={transitionDuration}
+                swipeDistanceFactor={swipeDistanceFactor}
+                loop={loop}
+                enableNavKeys={enableNavKeys}
+                enableWheel={enableWheel}
+                wheelDebounceMs={wheelDebounceMs}
+                onSlideDragStart={handleDragStart}
+                onSlideDragEnd={handleDragEnd}
+                onSlideDragCanceled={handleDragEnd}
+                itemBuilder={itemBuilder}
+              />
+            </SwipeToClose>
+          )}
+        </Observe>
+        <Observe signals={[indexSignal, isMobileSignal]}>
+          {() => {
+            const idx = indexSignal.value;
+            const mobile = isMobileSignal.value;
+            const { renderNavigation, images: items } = propsRef.current;
+
+            if (renderNavigation) {
+              return (
+                <>
+                  {renderNavigation({
+                    item: items[idx],
+                    onPrev: handlePrev,
+                    onNext: handleNext,
+                    activeIndex: idx,
+                    count: items.length,
+                  })}
+                </>
+              );
+            }
+            if (mobile || items.length <= 1) return null;
+            return (
+              <>
+                {idx > 0 && (
+                  <button
+                    className="rk-lightbox-nav rk-lightbox-nav-prev"
+                    onClick={handlePrev}
+                    title="Previous"
+                  >
+                    <LightboxIcon name="prev" />
+                  </button>
+                )}
+                {idx < items.length - 1 && (
+                  <button
+                    className="rk-lightbox-nav rk-lightbox-nav-next"
+                    onClick={handleNext}
+                    title="Next"
+                  >
+                    <LightboxIcon name="next" />
+                  </button>
+                )}
+              </>
+            );
+          }}
+        </Observe>
+        <Observe signals={[indexSignal]}>
+          {() => {
+            const idx = indexSignal.value;
+            const { renderInfo, images: items } = propsRef.current;
+            const currentImage = items[idx];
+
+            if (renderInfo) {
+              return <>{renderInfo({ item: currentImage, index: idx })}</>;
+            }
+            if (!currentImage?.title && !currentImage?.description) return null;
+            return (
+              <div className="rk-lightbox-info">
+                {currentImage.title && (
+                  <h3 className="rk-lightbox-title">{currentImage.title}</h3>
+                )}
+                {currentImage.description && (
+                  <p className="rk-lightbox-description">
+                    {currentImage.description}
+                  </p>
+                )}
+              </div>
+            );
+          }}
+        </Observe>
+        <Observe signals={[isMobileSignal]}>
+          {() =>
+            isMobileSignal.value ? (
+              <div className="rk-lightbox-swipe-hint">Swipe up to close</div>
+            ) : null
           }
-          if (!currentImage?.title && !currentImage?.description) return null;
-          return (
-            <div className="rk-lightbox-info">
-              {currentImage.title && (
-                <h3 className="rk-lightbox-title">{currentImage.title}</h3>
-              )}
-              {currentImage.description && (
-                <p className="rk-lightbox-description">
-                  {currentImage.description}
-                </p>
-              )}
-            </div>
-          );
-        }}
-      </Observe>
-      <Observe signals={[isMobileSignal]}>
-        {() =>
-          isMobileSignal.value ? (
-            <div className="rk-lightbox-swipe-hint">Swipe up to close</div>
-          ) : null
-        }
-      </Observe>
-    </div>
+        </Observe>
+      </div>
+    </LightboxIconsContext.Provider>
   );
 };
 

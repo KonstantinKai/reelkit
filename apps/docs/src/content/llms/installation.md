@@ -69,23 +69,20 @@ pnpm add @reelkit/vue
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 `@reelkit/react-lightbox`:
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 `@reelkit/react-stories-player`:
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
-`lucide-react` only needed for default icons. Supply own controls + navigation via `renderControls` + `renderNavigation` (`renderHeader` + `renderNavigation` on stories player) = skip install.
+Overlays draw their own default icons: no icon library needed. Replace any by name via the `icons` prop.
 
 ### Angular
 
@@ -99,23 +96,20 @@ pnpm add @reelkit/vue
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 `@reelkit/angular-lightbox`:
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 `@reelkit/angular-stories-player`:
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
-`lucide-angular` only needed for default icons. Supply own controls + navigation via template slots (`rkPlayerControls` + `rkPlayerNavigation`, `rkLightboxControls` + `rkLightboxNavigation`, `rkStoriesHeader` + `rkStoriesNavigation`) = skip install.
+Overlays draw their own default icons: no icon library needed. Replace any by name via the `icons` input.
 
 ### Vue
 
@@ -127,21 +121,18 @@ pnpm add @reelkit/vue
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
 `@reelkit/vue-lightbox`:
 
 - `@reelkit/vue`
 - `vue` >= 3.0.0
-- `lucide-vue-next` >= 0.400.0
 
 `@reelkit/vue-stories-player`:
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
-`lucide-vue-next` only needed for default icons. Supply own controls + navigation via `#controls` + `#navigation` scoped slots (`#header` + `#navigation` on stories player) = skip install.
+Overlays draw their own default icons: no icon library needed. Replace any by name via the `icons` prop.
 
 ## TypeScript
 

@@ -38,6 +38,7 @@ import type {
   StoriesLoadingContext,
   StoriesSlideContext,
 } from '../types';
+import type { StoriesIcons } from '../stories-icons/stories-icons';
 
 /**
  * Instagram-style stories player.
@@ -60,6 +61,7 @@ import type {
     @if (isOpen()) {
       <rk-stories-content
         [ariaLabel]="ariaLabel()"
+        [icons]="icons()"
         [groups]="groups()"
         [initialGroupIndex]="initialGroupIndex()"
         [initialStoryIndex]="initialStoryIndex()"
@@ -108,6 +110,21 @@ export class RkStoriesOverlayComponent<T extends StoryItem = StoryItem> {
    * @default 'Stories player'
    */
   readonly ariaLabel = input('Stories player');
+
+  /**
+   * Templates that replace the default icons, by name (`close`, `prev`,
+   * `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`). Each is
+   * rendered without context, so size the icon inside it yourself; names left
+   * out keep their default. An `rk-story-header` in a custom header template
+   * picks them up too.
+   *
+   * @example
+   * ```html
+   * <ng-template #closeIcon><my-icon name="close" /></ng-template>
+   * <rk-stories-overlay [icons]="{ close: closeIcon }" … />
+   * ```
+   */
+  readonly icons = input<StoriesIcons>();
 
   /** The groups to play, in order. */
   readonly groups = input.required<StoriesGroup<T>[]>();

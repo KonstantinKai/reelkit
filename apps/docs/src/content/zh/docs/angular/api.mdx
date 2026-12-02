@@ -5,6 +5,8 @@ description: '@reelkit/angular 完整 API：ReelComponent、ReelApi 接口、指
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ import packageExports from '../../../snippets/angular-api/package-exports.ts?raw
 | 输出 | 类型 | 说明 |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | 点击圆点时发出，带上圆点索引 |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+选择器： `rk-overlay-icon`
+
+以内联 `<svg>` 绘制一个默认浮层图标，颜色取自 `currentColor`，与 Lightbox 和播放器按钮上用的图标相同。在自定义幻灯片或控件中使用它，可以与它们的外观保持一致。宿主元素以 `display: contents` 布局，因此 `<svg>` 就是外层按钮的 flex 子项。该图标是装饰性的（`aria-hidden`），所以请给那个按钮设置自己的 `aria-label`。
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### 输入 [#inputs]
+
+| 输入 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | 必填 | 绘制在 24×24 view box 上的路径数据：本包重新导出的某个 `kIcon*` 图形（`kIconX`、`kIconChevronUp` 等），或你自己的 `d` 字符串列表 |
+| `size` | `number` | 必填 | 宽度和高度，单位为像素 |
+| `strokeWidth` | `number` | 2 | 在 24×24 view box 上的描边宽度 |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+选择器： `rk-overlay-icon-outlet`
+
+绘制一个浮层图标，并提供与 Lightbox 和播放器相同的覆盖方式：传给 `icon` 的模板（若有），否则最近浮层的 `icons` 中 `name` 对应的条目，再否则通过 `rk-overlay-icon` 绘制 `fallback`。浮层在自己的 `providers` 中列出 `provideOverlayIcons(() => TheOverlayComponent)`，即成为“最近浮层”；该组件必须有 `icons` 输入（`OverlayIconsSource`）。`OverlayIconDefaults<K>` 为一张后备图标表提供类型，每个名称对应一个 `OverlayIconDefault`（`glyph`、`size`、可选的 `strokeWidth`）。覆盖内容按原样渲染，因此其尺寸由传入方决定。宿主元素以 `display: contents` 布局，与 `rk-overlay-icon` 相同。
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### 输入 [#inputs]
+
+| 输入 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `name` | `string` | 必填 | 在最近浮层的 `icons` 中查找的图标名 |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | 直接传给该组件的模板；优先于浮层提供的模板 |
+| `fallback` | `OverlayIconDefault` | 必填 | 没有覆盖时绘制的图形、尺寸和描边宽度 |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

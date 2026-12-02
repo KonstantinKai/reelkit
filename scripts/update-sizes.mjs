@@ -34,12 +34,12 @@ const packages = [
   {
     name: '@reelkit/react-reel-player',
     dir: 'reelkit-react-reel-player',
-    externalize: ['@reelkit/core', '@reelkit/react', 'lucide-react'],
+    externalize: ['@reelkit/core', '@reelkit/react'],
   },
   {
     name: '@reelkit/react-lightbox',
     dir: 'reelkit-react-lightbox',
-    externalize: ['@reelkit/core', '@reelkit/react', 'lucide-react'],
+    externalize: ['@reelkit/core', '@reelkit/react'],
   },
   {
     name: '@reelkit/stories-core',
@@ -49,12 +49,7 @@ const packages = [
   {
     name: '@reelkit/react-stories-player',
     dir: 'reelkit-react-stories-player',
-    externalize: [
-      '@reelkit/core',
-      '@reelkit/react',
-      '@reelkit/stories-core',
-      'lucide-react',
-    ],
+    externalize: ['@reelkit/core', '@reelkit/react', '@reelkit/stories-core'],
   },
   {
     name: '@reelkit/angular',
@@ -84,22 +79,17 @@ const packages = [
   {
     name: '@reelkit/vue-reel-player',
     dir: 'reelkit-vue-reel-player',
-    externalize: ['@reelkit/core', '@reelkit/vue', 'lucide-vue-next'],
+    externalize: ['@reelkit/core', '@reelkit/vue'],
   },
   {
     name: '@reelkit/vue-lightbox',
     dir: 'reelkit-vue-lightbox',
-    externalize: ['@reelkit/core', '@reelkit/vue', 'lucide-vue-next'],
+    externalize: ['@reelkit/core', '@reelkit/vue'],
   },
   {
     name: '@reelkit/vue-stories-player',
     dir: 'reelkit-vue-stories-player',
-    externalize: [
-      '@reelkit/core',
-      '@reelkit/vue',
-      '@reelkit/stories-core',
-      'lucide-vue-next',
-    ],
+    externalize: ['@reelkit/core', '@reelkit/vue', '@reelkit/stories-core'],
   },
 ];
 

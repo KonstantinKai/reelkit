@@ -275,6 +275,35 @@ An answer arriving after the URL moved on, after a close, or after destroy is di
 
 Classes `.rk-lightbox-play-pause`, `.rk-lightbox-download` (with `.rk-lightbox-btn`); token `--rk-lightbox-btn-disabled-opacity` (`0.5`).
 
+## Icons
+
+Default icons ship with the package. `icons: LightboxIcons` (`Partial<Record<LightboxIconKey, TemplateRef<void>>>`) replaces any by name; omitted names keep the default.
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<ng-template #prevIcon><my-icon name="arrow-left" [size]="32" /></ng-template>
+<ng-template #nextIcon><my-icon name="arrow-right" [size]="32" /></ng-template>
+
+<rk-lightbox-overlay
+  [isOpen]="isOpen"
+  [items]="images"
+  [icons]="{ close: closeIcon, prev: prevIcon, next: nextIcon }"
+  (closed)="isOpen = false"
+/>
+```
+
+`LightboxIconKey`: `close | prev | next | soundOn | soundOff | play | pause | fullscreenEnter | fullscreenExit | download | error`.
+
+Precedence: button's own icon input > nearest overlay's `icons` entry > default. Control components inside `rkLightboxControls` / `rkLightboxNavigation` templates inherit the overlay's `icons`. Templates render as given (no context, no sizing) — size the icon yourself.
+
+| Component              | Icon inputs                       | Overrides key                       |
+| ---------------------- | --------------------------------- | ----------------------------------- |
+| `rk-close-button`      | `[icon]`                          | `close`                             |
+| `rk-download-button`   | `[icon]`                          | `download`                          |
+| `rk-sound-button`      | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff`               |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]`       | `play`, `pause`                     |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]`       | `fullscreenEnter`, `fullscreenExit` |
+
 ## RkLightboxUrlOverlayComponent Inputs
 
 Takes every input of `rk-lightbox-overlay` except `isOpen`, replaced by `controller`.
@@ -307,6 +336,7 @@ Outputs are the same `closed` and `slideChange`; the URL drives closing, so `clo
 | `autoAdvanceInterval`   | `number`                | `5000`            | Image time during slideshow, ms, from load                                                                                                                                   |
 | `showDownload`          | `boolean`               | `false`           | Download button (see Download)                                                                                                                                               |
 | `ariaLabel`             | `string`                | `'Image gallery'` | Accessible label for dialog region                                                                                                                                           |
+| `icons`                 | `LightboxIcons`         | —                 | Templates replacing default icons by name (see Icons)                                                                                                                        |
 
 Slider inputs (`transitionDuration`, `swipeDistanceFactor`, `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`) typed by `ReelProxyProps` — use it to type a wrapper that forwards them.
 

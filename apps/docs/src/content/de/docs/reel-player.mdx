@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 Eine Komponente für einen Videoplayer im Vollbild im Stil von Instagram Reels und TikTok, gebaut mit `@reelkit/react-reel-player`.
 
@@ -126,7 +128,7 @@ Vergiss nicht, die Styles zu importieren:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Die Standard-Steuerelemente nutzen `lucide-react` für die Icons. Willst du eine andere Icon-Bibliothek, bring mit `renderControls` und `renderNavigation` deine eigenen mit.
+  Die Standard-Icons liefert das Paket selbst mit. Über die Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst mit `renderControls` und `renderNavigation` ganze Steuerelemente aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -139,7 +141,6 @@ Die Komponente `ReelPlayerOverlay` rendert ein Player-Overlay im Vollbild. Über
   code={fullCode}
   title="ReelPlayerPage.tsx"
   stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 Den ganzen Ablauf, ein Raster aus Vorschaubildern, das den Player öffnet und die Zuschauer dorthin zurückbringt, wo sie aufgehört haben, zeigt das [Rezept „Vom Raster zum Player“](/docs/recipes/grid-to-player).
@@ -191,6 +192,22 @@ Ersetze die Pfeile nach links und rechts in Slides mit mehreren Medien (horizont
 Passe einzelne Slides in Karussells mit mehreren Medien mit `renderNestedSlide` an. Mit `props.defaultContent` umschließt du das Standard-ImageSlide/VideoSlide, oder du ersetzt es ganz:
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen; Namen, die du weglässt, behalten ihren Standard. Jeder Wert wird so gerendert, wie er ist, die Größe des Icons legst du also selbst fest.
+
+<CodeBlock code={icons} language="tsx" />
+
+Schlüssel (`ReelPlayerIconKey`): `close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`. `prev` und `next` sind die Pfeile des vertikalen Feeds; `nestedPrev` und `nestedNext` sind die Pfeile eines Multi-Media-Posts. Der Typ der Map ist `ReelPlayerIcons`, ein partieller Record dieser Schlüssel auf `ReactNode`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: die eigene Icon-Prop der Komponente, dann der Eintrag in `icons` des nächstgelegenen Overlays, dann der Standard. Unterkomponenten, die du in `renderControls`, `renderNavigation` oder `renderSlideOverlay` renderst, übernehmen die `icons` des Overlays ebenfalls, sodass eigene Steuerelemente deine Icons behalten, ohne dass du sie erneut übergeben musst.
+
+| Komponente | Icon-Props | Overlay-Schlüssel, die sie überschreiben |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## URL-State [#url-state]
 
@@ -267,6 +284,7 @@ Willst du ein anderes Feld als Schlüssel (einen `slug`) oder einen endlosen Fee
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Element, in das das Overlay rendert. Eine Funktion wie `() => ref.current` wird gelesen, wenn das Overlay öffnet. Siehe [Schriften und themenbezogene Wurzeln](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Verhältnis von Breite zu Höhe des Player-Containers am Desktop. Bei 768px Breite und schmaler nutzt der Player immer den ganzen Viewport. Ein Wert von null, ein negativer oder ein nicht endlicher Wert fällt auf 9/16 zurück. |
 | `content` | `T[]` | Pflicht | Array der Inhaltseinträge (generisch, Standard ist ContentItem) |
+| `icons` | `ReelPlayerIcons` | - | Icons, die die Standard-Icons per Name ersetzen. Jedes wird so gerendert, wie es ist, die Größe legst du also selbst fest. Siehe [Icons](#icons). |
 | `initialIndex` | `number` | 0 | Index des Slides zum Start |
 | `initialInnerIndex` | `number` | 0 | Innerer Medienindex, bei dem geöffnet wird, nur für den anfangs sichtbaren Beitrag – damit kann eine URL mit zwei Achsen per Deep Link auf ein bestimmtes Bild eines Beitrags mit mehreren Medien zeigen. Wird ignoriert, sobald der Player offen ist und der Nutzer navigiert. |
 | `isOpen` | `boolean` | Pflicht | Steuert die Sichtbarkeit des Overlays. Soll die URL steuern, ob der Player offen ist, greif stattdessen zum eigenen ReelPlayerUrlOverlay – siehe URL-State oben. |
@@ -377,19 +395,25 @@ Der Typ für die generische Einschränkung. Erweitere ihn, um eigene Datentypen 
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+Die Map `icons` und ihre Schlüssel, `ReelPlayerIconKey`. Siehe [Icons](#icons).
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## Unterkomponenten [#sub-components]
 
 Wiederverwendbare Bausteine, exportiert zum Zusammensetzen in eigenen Render-Props:
 
 ### CloseButton [#closebutton]
 
-Eigenständiger Button zum Schließen im Standardstil des Players. Zur Verwendung in `renderControls`.
+Eigenständiger Button zum Schließen im Standardstil des Players. Zur Verwendung in `renderControls`. Übergib `icon`, um das X zu ersetzen; es hat Vorrang vor `icons.close` des Overlays.
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Eigenständiger Schalter für den Ton. Muss in einem `SoundProvider` liegen (den ReelPlayerOverlay automatisch bereitstellt).
+Eigenständiger Schalter für den Ton. Muss in einem `SoundProvider` liegen (den ReelPlayerOverlay automatisch bereitstellt). `soundOnIcon` und `soundOffIcon` ersetzen seine beiden Icons und haben Vorrang vor `icons.soundOn` und `icons.soundOff` des Overlays.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -401,7 +425,7 @@ Standardleiste zum Spulen der Wiedergabe. Liest aus dem nächsten `TimelineProvi
 
 ### SlideOverlay [#slideoverlay]
 
-Das Standard-Overlay mit Verlauf, das Autor, Beschreibung und Likes zeigt. Wird automatisch gerendert, wenn der Inhalt die nötigen Felder hat. Mit `renderSlideOverlay` ersetzt oder versteckst du es.
+Das Standard-Overlay mit Verlauf, das Autor, Beschreibung und Likes zeigt. Wird automatisch gerendert, wenn der Inhalt die nötigen Felder hat. Mit `renderSlideOverlay` ersetzt oder versteckst du es. `likeIcon` ersetzt das Herz neben der Like-Anzahl und hat Vorrang vor `icons.like` des Overlays.
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

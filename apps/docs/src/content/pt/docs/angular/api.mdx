@@ -5,6 +5,8 @@ description: Referência completa de @reelkit/angular — componentes, inputs, o
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ Seletor: `rk-reel-indicator`
 | Output | Tipo | Descrição |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | Emitido quando um ponto é clicado; entrega o índice do ponto |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+Seletor: `rk-overlay-icon`
+
+Desenha um dos ícones padrão do overlay como um `<svg>` inline colorido por `currentColor`, o mesmo que o lightbox e os players usam nos seus botões. Use-o em um slide ou controle próprio para manter o mesmo visual. O host se posiciona como `display: contents`, então o `<svg>` é o item flex do botão em volta. O ícone é decorativo (`aria-hidden`), então dê a esse botão o seu próprio `aria-label`.
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | obrigatório | Dados de path desenhados em um view box de 24 por 24: um dos glifos `kIcon*` que o pacote reexporta (`kIconX`, `kIconChevronUp`, …), ou a sua própria lista de strings `d` |
+| `size` | `number` | obrigatório | Largura e altura, em pixels |
+| `strokeWidth` | `number` | 2 | Espessura do traço no view box de 24 por 24 |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+Seletor: `rk-overlay-icon-outlet`
+
+Desenha um ícone do overlay com as mesmas substituições que o lightbox e os players oferecem: o template passado em `icon` quando recebido, senão a entrada de `icons` do overlay mais próximo para `name`, senão `fallback` por meio de `rk-overlay-icon`. Um overlay se torna "o overlay mais próximo" ao listar `provideOverlayIcons(() => TheOverlayComponent)` nos seus `providers`; o componente precisa ter um input `icons` (`OverlayIconsSource`). `OverlayIconDefaults<K>` tipa uma tabela de fallbacks, um `OverlayIconDefault` (`glyph`, `size`, `strokeWidth` opcional) por nome. As substituições são renderizadas como vieram, então o tamanho delas fica a cargo de quem as passa. O host se posiciona como `display: contents`, assim como `rk-overlay-icon`.
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `name` | `string` | obrigatório | Nome do ícone procurado nos `icons` do overlay mais próximo |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | Template passado ao próprio componente; tem prioridade sobre o do overlay |
+| `fallback` | `OverlayIconDefault` | obrigatório | Glifo, tamanho e espessura do traço desenhados quando nada substitui o ícone |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

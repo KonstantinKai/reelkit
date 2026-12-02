@@ -23,6 +23,7 @@ import {
   RkPlayerErrorDirective,
 } from '../template-slots/player-template-slots';
 import type { BaseContentItem, ContentItem, TimelineMode } from '../types';
+import type { ReelPlayerIcons } from '../reel-player-icons/reel-player-icons';
 
 /**
  * Full-screen reel player whose open state lives in the URL.
@@ -64,6 +65,7 @@ import type { BaseContentItem, ContentItem, TimelineMode } from '../types';
       [initialInnerIndex]="initialInner()"
       [content]="content()"
       [ariaLabel]="ariaLabel()"
+      [icons]="icons()"
       [aspectRatio]="aspectRatio()"
       [transitionDuration]="transitionDuration()"
       [swipeDistanceFactor]="swipeDistanceFactor()"
@@ -113,6 +115,9 @@ export class RkReelPlayerUrlOverlayComponent<
   readonly content = input.required<T[]>();
 
   readonly ariaLabel = input<string>('Video player');
+
+  /** Templates that replace the default icons; see the controlled overlay. */
+  readonly icons = input<ReelPlayerIcons>();
   readonly aspectRatio = input<number | undefined>(undefined);
   readonly transitionDuration = input<number>(300);
   readonly swipeDistanceFactor = input<number>(0.12);

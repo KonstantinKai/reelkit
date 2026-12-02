@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ Abonniert Signals mit animierten Werten und interpoliert sie weich per `requestA
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. Eine Funktion wie `() => ref.current` wird gelesen, sobald der Ref gesetzt ist. Ein Element, das nicht im Dokument ist, fällt mit einer Konsolenwarnung auf `document.body` zurück |
 | `children` | `ReactNode` | erforderlich | Das Overlay |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` zeichnet eines der Standard-Overlay-Icons als inline `<svg>`, eingefärbt über `currentColor` – dasselbe, das Lightbox und Player auf ihren Buttons verwenden. Nutze es in einem eigenen Slide oder Bedienelement, um deren Look zu treffen. Das Icon ist dekorativ (`aria-hidden`), gib dem umgebenden Button also ein eigenes `aria-label`. `OverlayIconProps` typisiert die Props.
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | erforderlich | Pfaddaten auf einer 24 × 24 großen View-Box: eine der `kIcon*`-Glyphen, die das Paket erneut exportiert (`kIconX`, `kIconChevronUp`, …), oder eine eigene Liste von `d`-Strings |
+| `size` | `number` | erforderlich | Breite und Höhe in Pixeln |
+| `strokeWidth` | `number` | `2` | Strichstärke bezogen auf die 24 × 24 große View-Box |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` baut die Icon-Überschreibungen eines Overlays: Lightbox und Player sind darauf aufgebaut, und ein eigenes Overlay bekommt darüber dieselbe `icons`-Prop. `defaults` (`OverlayIconDefaults<K>`) ordnet jedem Icon-Namen die `OverlayIcon`-Props zu, die gezeichnet werden, wenn nichts das Icon überschreibt. Zurück kommt ein `OverlayIconSet<K>`: Lege die `icons` des Overlays in `IconsContext` und rendere `Icon` in seinen Buttons. `Icon` zeichnet sein eigenes `icon`, wenn eines übergeben wird, sonst den Eintrag des nächstgelegenen Overlays für `name`, sonst den Standard; Überschreibungen werden unverändert gerendert, ihre Größe bestimmt also, wer sie übergibt. Rufe es einmal auf Modulebene auf, nicht in einer Komponente.
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| Member | Typ | Beschreibung |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | Stellt damit die `icons` des Overlays um alles bereit, was das Overlay rendert |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | Zeichnet ein Icon: `icon`, sonst den Eintrag des Overlays für `name`, sonst den Standard |
+
 ## Hooks [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ Auch `createTimerController`, `createSlideshowController` und `downloadFile` wer
 ### Videowiedergabe [#video-playback]
 
 `playVideo(video)` wird für einen eigenen Video-Slide aus `@reelkit/react` erneut exportiert. `video.play().catch(...)` wirft in älterem Safari und in jsdom, wo `play()` nichts zurückgibt; `playVideo` gibt immer ein Promise zurück und macht aus einem synchronen Fehler eine Ablehnung, sodass `.catch` überall sicher ist. Siehe [Video-Hilfsfunktionen](/docs/core/api#video-utilities) in der Core-API.
+
+### Overlay-Icons [#overlay-icons]
+
+Die `kIcon*`-Glyphen (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`) werden für [`OverlayIcon`](#overlayicon) aus `@reelkit/react` erneut exportiert. Siehe [Overlay-Icons](/docs/core/api#overlay-icons) in der Core-API.

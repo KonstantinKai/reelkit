@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 Un overlay de stories al estilo de Instagram para React, con `@reelkit/react-stories-player`.
 
@@ -138,7 +140,7 @@ No olvides importar los estilos:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Iconos">
-  La cabecera por defecto usa `lucide-react` para los iconos. Si prefieres otra librería de iconos, usa `renderHeader` y `renderNavigation` para poner los tuyos.
+  Los iconos por defecto vienen con el paquete. Sustituye cualquiera de ellos por nombre con la prop `icons` (consulta [Iconos](#icons)), o cambia controles enteros con `renderHeader` y `renderNavigation`.
 </Callout>
 
 ## Inicio rápido [#quick-start]
@@ -254,6 +256,7 @@ Por defecto, una barra de progreso y una cabecera quedan encima del reproductor 
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | Ref para acceder a la StoriesApi imperativa |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | Diseño en escritorio. 'carousel' muestra los grupos vecinos como tarjetas de vista previa junto a la historia activa y desliza entre grupos. En el móvil la historia siempre se muestra sola. El tipo se exporta como `DesktopLayout`. |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | Dónde viven la barra de progreso y la cabecera. 'overlay' dibuja una copia encima del reproductor; 'group' dibuja una en cada diapositiva de grupo, y las dos giran con el grupo. El tipo se exporta como `ChromePlacement`. |
+| `icons` | `StoriesIcons` | - | Iconos que sustituyen a los de por defecto por nombre. Cada uno se renderiza tal cual, así que el tamaño corre de tu cuenta. Consulta [Iconos](#icons). |
 | `viewed` | `StoriesViewedStateController` | - | Lo que ya ha visto quien mira, de createStoriesViewedStateController(). Los grupos se reanudan en su primera story sin ver, cada story mostrada se registra y las tarjetas del carrusel apagan el anillo de un grupo visto hasta el final. Pasa el mismo controlador a StoriesRingList. |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | Renderizador de cabecera propio. Recibe el autor, la story y el estado de pausa y de silencio. Con `chromePlacement="group"` la cabecera está en la zona de deslizamiento; consulta [Barra de progreso y cabecera en cada grupo](/docs/stories-player#chrome-placement). |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | Renderizador de pie propio. Recibe la información del autor y de la story. |
@@ -361,6 +364,16 @@ Sustituye el contenido de una tarjeta del carrusel en escritorio. El reproductor
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## Iconos [#icons]
+
+Pasa `icons` para sustituir cualquier icono por defecto por nombre; los nombres que no indiques conservan el suyo. Cada valor se renderiza tal cual, así que el tamaño del icono corre de tu cuenta.
+
+<CodeBlock code={icons} language="tsx" />
+
+Claves (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`. El tipo del mapa es `StoriesIcons`, un record parcial de esas claves a `ReactNode`.
+
+Un icono se elige en este orden: la prop de icono del propio componente, luego la entrada de `icons` del overlay más cercano y, por último, el icono por defecto. Un `StoryHeader` que renderizas dentro de `renderHeader` también toma el `icons` del overlay, así que una cabecera propia conserva tus iconos sin volver a pasarlos. `StoryHeader` acepta su propia prop `icons` con las entradas `close`, `soundOn`, `soundOff`, `play` y `pause`.
+
 ## StoriesApi [#storiesapi]
 
 Usa la prop `apiRef` para controlarlo de forma imperativa:
@@ -407,7 +420,7 @@ Barra de progreso segmentada de alto rendimiento dibujada en canvas. Renderiza u
 
 ### StoryHeader [#storyheader]
 
-Cabecera por defecto con el avatar del autor, el nombre, la insignia de verificado, la hora relativa, el botón de pausa y reproducción, el botón de silencio, el spinner de carga y el botón de cerrar. Se usa automáticamente cuando no se pasa `renderHeader`.
+Cabecera por defecto con el avatar del autor, el nombre, la insignia de verificado, la hora relativa, el botón de pausa y reproducción, el botón de silencio, el spinner de carga y el botón de cerrar. Se usa automáticamente cuando no se pasa `renderHeader`. Su prop `icons` acepta las entradas `close`, `soundOn`, `soundOff`, `play` y `pause`; cada una tiene prioridad sobre el `icons` del overlay, y los nombres que no indiques recurren a los del overlay y, después, a los de por defecto.
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Todo lo que necesita quien usa el paquete sale de aquí, así que nunca hace fal
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+El mapa `icons` y sus claves, `StoriesIconKey`. Consulta [Iconos](#icons).
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## Tipos de Story personalizados [#custom-story-types]
 

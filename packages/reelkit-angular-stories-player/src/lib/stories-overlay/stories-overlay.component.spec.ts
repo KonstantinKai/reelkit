@@ -16,6 +16,10 @@ import {
   fadeTransition,
   slideTransition,
   urlIndexTwoAxisKey,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
+  kIconX,
   type TwoAxisIdentity,
   type TwoAxisPosition,
   type UrlStateController,
@@ -34,6 +38,7 @@ import { RkCanvasProgressBarComponent } from '../canvas-progress-bar/canvas-prog
 import { RkStoriesOverlayComponent } from './stories-overlay.component';
 import { RkStoriesUrlOverlayComponent } from './stories-url-overlay.component';
 import { RkStoriesContentComponent } from '../stories-content/stories-content.component';
+import { RkStoryHeaderComponent } from '../story-header/story-header.component';
 import {
   RkStoriesErrorDirective,
   RkStoriesFooterDirective,
@@ -2672,6 +2677,159 @@ describe('RkStoriesOverlayComponent inputs and outputs', () => {
       expect(texts('.custom-header')).toEqual(['0 true']);
       expect(texts('.custom-bar')).toEqual(['0 true']);
     });
+  });
+});
+
+describe('RkStoriesOverlayComponent icons', () => {
+  const groups: StoriesGroup[] = [
+    {
+      author: { id: 'ic-1', name: 'Ivy', avatar: '/ic-ivy.jpg' },
+      stories: [
+        { id: 'ic-1-1', src: '/ic-1-1.jpg', mediaType: 'image' },
+        { id: 'ic-1-2', src: '/ic-1-2.jpg', mediaType: 'image' },
+      ],
+    },
+    {
+      author: { id: 'ic-2', name: 'Jo', avatar: '/ic-jo.jpg' },
+      stories: [{ id: 'ic-2-1', src: '/ic-2-1.jpg', mediaType: 'image' }],
+    },
+  ];
+
+  const glyphOf = (root: Element | null) =>
+    Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  const render = <T>(component: new () => T): ComponentFixture<T> => {
+    TestBed.configureTestingModule({ imports: [component] });
+    const fixture = TestBed.createComponent(component);
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  const failActiveStory = (fixture: ComponentFixture<unknown>) => {
+    (
+      fixture.debugElement.query(By.directive(RkStoriesContentComponent))
+        .componentInstance as unknown as {
+        onContentError: (groupIndex: number, storyIndex: number) => void;
+      }
+    ).onContentError(0, 0);
+    fixture.detectChanges();
+  };
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('draws the default arrows, close and error icons at their usual sizes', () => {
+    @Component({
+      template: `<rk-stories-overlay [isOpen]="true" [groups]="groups" />`,
+      imports: [RkStoriesOverlayComponent],
+    })
+    class DefaultHost {
+      groups = groups;
+    }
+
+    const fixture = render(DefaultHost);
+    const root = fixture.nativeElement as HTMLElement;
+
+    const prev = root.querySelector('[aria-label="Previous story"]')!;
+    expect(glyphOf(prev)).toEqual([...kIconChevronLeft]);
+    expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+    expect(glyphOf(root.querySelector('[aria-label="Next story"]'))).toEqual([
+      ...kIconChevronRight,
+    ]);
+    const close = root.querySelector('[aria-label="Close"]')!;
+    expect(glyphOf(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+
+    failActiveStory(fixture);
+    const error = root.querySelector('.rk-stories-error svg')!;
+    expect(glyphOf(error.parentElement)).toEqual([...kIconImageOff]);
+    expect(error.getAttribute('width')).toBe('48');
+    expect(error.getAttribute('stroke-width')).toBe('1.5');
+    expect(error.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('draws the templates passed in `icons` and keeps the defaults for the rest', () => {
+    @Component({
+      template: `
+        <ng-template #next><i data-testid="my-next"></i></ng-template>
+        <ng-template #close><i data-testid="my-close"></i></ng-template>
+        <ng-template #error><i data-testid="my-error"></i></ng-template>
+        <rk-stories-overlay
+          [isOpen]="true"
+          [groups]="groups"
+          [icons]="{ next: next, close: close, error: error }"
+        />
+      `,
+      imports: [RkStoriesOverlayComponent],
+    })
+    class IconsHost {
+      groups = groups;
+    }
+
+    const fixture = render(IconsHost);
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('[aria-label="Next story"] [data-testid="my-next"]'),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('[aria-label="Close"] [data-testid="my-close"]'),
+    ).not.toBeNull();
+    expect(
+      glyphOf(root.querySelector('[aria-label="Previous story"]')),
+    ).toEqual([...kIconChevronLeft]);
+
+    failActiveStory(fixture);
+    expect(
+      root.querySelector('.rk-stories-error [data-testid="my-error"]'),
+    ).not.toBeNull();
+  });
+
+  it('hands its icons to a header template, with the header’s own icons winning', () => {
+    @Component({
+      template: `
+        <ng-template #overlayClose>
+          <i data-testid="overlay-close"></i>
+        </ng-template>
+        <ng-template #ownPause><i data-testid="own-pause"></i></ng-template>
+        <rk-stories-overlay
+          [isOpen]="true"
+          [groups]="groups"
+          [icons]="{ close: overlayClose }"
+        >
+          <ng-template rkStoriesHeader let-author>
+            <rk-story-header
+              [author]="author"
+              [showPauseButton]="true"
+              [icons]="{ pause: ownPause }"
+            />
+          </ng-template>
+        </rk-stories-overlay>
+      `,
+      imports: [
+        RkStoriesOverlayComponent,
+        RkStoriesHeaderDirective,
+        RkStoryHeaderComponent,
+      ],
+    })
+    class HeaderHost {
+      groups = groups;
+    }
+
+    const fixture = render(HeaderHost);
+    const header = (fixture.nativeElement as HTMLElement).querySelector(
+      'rk-story-header',
+    )!;
+
+    expect(
+      header.querySelector(
+        '[aria-label="Close"] [data-testid="overlay-close"]',
+      ),
+    ).not.toBeNull();
+    expect(
+      header.querySelector('[aria-label="Pause"] [data-testid="own-pause"]'),
+    ).not.toBeNull();
   });
 });
 

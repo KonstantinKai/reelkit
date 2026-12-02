@@ -2,14 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  input,
   output,
+  type TemplateRef,
 } from '@angular/core';
-import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  X,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
+import { reelPlayerIconDefaults } from '../reel-player-icons/reel-player-icons';
 
 /**
  * Reusable close button rendered as an absolutely-positioned circular icon
@@ -27,26 +25,29 @@ import {
   selector: 'rk-close-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ X }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <button
       class="rk-reel-button rk-reel-close-btn"
       (click)="clicked.emit()"
       aria-label="Close player"
     >
-      <lucide-angular [img]="XIcon" [size]="24" />
+      <rk-overlay-icon-outlet
+        name="close"
+        [icon]="icon()"
+        [fallback]="defaultIcons.close"
+      />
     </button>
   `,
 })
 export class RkCloseButtonComponent {
+  /**
+   * Template drawn in place of the default icon. Wins over the overlay's
+   * `icons.close`.
+   */
+  readonly icon = input<TemplateRef<void>>();
+
   readonly clicked = output<void>();
 
-  protected readonly XIcon = X;
+  protected readonly defaultIcons = reelPlayerIconDefaults;
 }

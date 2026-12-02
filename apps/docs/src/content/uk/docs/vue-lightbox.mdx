@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 Повноекранний Lightbox-галерея зображень і відео для Vue 3 на основі `@reelkit/vue-lightbox`.
 
@@ -117,14 +118,14 @@ import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-vue-next` for icons. If you prefer a different icon library, use the `#controls` та `#navigation` з областю видимості, щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через слоти з областю видимості `#controls` і `#navigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
 
 Імпортуйте таблицю стилів і компонент `LightboxOverlay` , а відкриттям і закриттям керуйте через `v-model:is-open`.
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## Слоти з областю видимості [#scoped-slots]
 
@@ -232,12 +233,14 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 | Компонент | Пропси | Опис |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | Перемикач слайдшоу (іконка Play або Pause, `aria-pressed` під час відтворення). Стандартні елементи керування показують її з `auto-advance`. |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | Кнопка завантаження, вимкнена, поки `isDownloading`. Стандартні елементи керування показують її з `show-download`. |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | Стандартна кнопка закриття, яку рендерить панель керування; розмістіть її у власному слоті `#controls`, щоб зберегти вбудований вигляд. |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | Перемикач слайдшоу (іконка Play або Pause, `aria-pressed` під час відтворення). Стандартні елементи керування показують її з `auto-advance`. |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | Кнопка завантаження, вимкнена, поки `isDownloading`. Стандартні елементи керування показують її з `show-download`. |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | Стандартна кнопка закриття, яку рендерить панель керування; розмістіть її у власному слоті `#controls`, щоб зберегти вбудований вигляд. |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | Стандартна плашка лічильника «3 / 10»; розмістіть її у власному слоті `#controls`, щоб зберегти вбудований вигляд. |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | Стандартний перемикач повного екрана; його іконка йде за `isFullscreen`. |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | Стандартний перемикач звуку для відео-елементів; його іконка йде за `isMuted`. |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | Стандартний перемикач повного екрана; його іконка йде за `isFullscreen`. |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | Стандартний перемикач звуку для відео-елементів; його іконка йде за `isMuted`. |
+
+Пропси іконок приймають компонент Vue і мають пріоритет над `icons` оверлея; див. [Іконки](#icons).
 
 ### Частини слайда та навігації [#slide-parts]
 
@@ -245,7 +248,31 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | Стандартний слайд-зображення, який рендерить оверлей; розмістіть його у власному слоті `#slide`, щоб зберегти вбудований вигляд для зображень. |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | Стандартний слайд-відео, що грає через спільний елемент `<video>`; `useVideoSlideRenderer` рендерить його за вас. |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | Стандартні стрілки «назад» і «вперед»; розмістіть їх у власному слоті `#navigation`, щоб зберегти вбудований вигляд. |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | Стандартні стрілки «назад» і «вперед»; розмістіть їх у власному слоті `#navigation`, щоб зберегти вбудований вигляд. `icons` приймає `prev` і `next`. |
+
+## Іконки [#icons]
+
+Стандартні іконки постачаються разом із пакетом як вбудований SVG, намальований у `currentColor`, тож їх забарвлює `--rk-lightbox-btn-fg`. Передайте `icons`, щоб замінити будь-яку з них за назвою. Кожне значення — компонент Vue, що рендериться без пропсів, тож розмір задавайте йому самі; назва, яку ви не вказали, лишається стандартною.
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| Ключ | Де показується |
+| --- | --- |
+| `close` | Кнопка закриття |
+| `prev` / `next` | Стрілки навігації |
+| `soundOn` / `soundOff` | Перемикач звуку на відео-елементах, коли звук грає / вимкнено |
+| `play` / `pause` | Перемикач слайдшоу, коли воно зупинене / працює |
+| `fullscreenEnter` / `fullscreenExit` | Перемикач повного екрана, у вікні / на весь екран |
+| `download` | Кнопка завантаження |
+| `error` | Стандартний стан помилки слайда, що не завантажився |
+
+Яку іконку малює елемент керування — перемагає перший збіг:
+
+1. Власний пропс іконки елемента (`icon`, `soundOnIcon`, `enterIcon`, `icons` у `LightboxNavigation` тощо).
+2. Запис `icons` оверлея. Елементи керування, які ви рендерите в слотах `#controls` і `#navigation`, теж його успадковують.
+3. Стандартна іконка.
+
+Типи експортуються: `LightboxIcons` — це `Partial<Record<LightboxIconKey, Component>>`, а `LightboxIconKey` — обʼєднання наведених вище назв. Lightbox для React і Angular використовують ті самі назви.
 
 ## Довідник API [#api-reference]
 
@@ -272,6 +299,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `autoAdvance` | `boolean` | false | Грати галерею як слайдшоу. Див. [Автоперехід](#auto-advance). |
 | `autoAdvanceInterval` | `number` | 5000 | Скільки кожне зображення лишається на екрані під час слайдшоу, у мілісекундах, з моменту його завантаження |
 | `showDownload` | `boolean` | false | Додає кнопку завантаження для активного елемента. Див. [Завантаження](#download). |
+| `icons` | `LightboxIcons` | — | Компоненти іконок, що замінюють стандартні за назвою; елементи керування в слотах `#controls` і `#navigation` їх успадковують. Див. [Іконки](#icons). |
 | `ariaLabel` | `string` | 'Image gallery' | Доступна назва області діалогу |
 | `teleportTo` | `string \| HTMLElement` | 'body' | Селектор або елемент, куди телепортується оверлей; шукається, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 
@@ -279,7 +307,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-Приймає всі візуальні та поведінкові пропси вище, крім `is-open`, and replaces it with a `controller`. Він видає `close`, `slide-change` та `api-ready`, but no `update:is-open`. `initial-index` тут ігнорується — слайд обирає position контролера, тож передане поруч значення перезаписувалося б на кожному відкритті.
+Приймає всі візуальні та поведінкові пропси вище, зокрема `icons`, крім `is-open`, замість якого бере `controller`. Він видає `close`, `slide-change` та `api-ready`, але не `update:is-open`. `initial-index` тут ігнорується — слайд обирає position контролера, тож передане поруч значення перезаписувалося б на кожному відкритті.
 
 | Prop | Тип | Типове значення | Опис |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 ### Власний слот помилки [#custom-error-slot]
 
-Скористайтеся пропсом `#error` щоб замінити стандартний значок зіпсованого зображення.
+Скористайтеся слотом `#error`, щоб замінити стандартний значок зіпсованого зображення. Щоб змінити лише іконку й лишити текст, передайте натомість `icons.error`.
 
 <CodeBlock code={customErrorCode} language="vue" />
 

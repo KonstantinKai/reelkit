@@ -134,12 +134,13 @@
 }
 
 /*
- * Collapse any icon wrapper (e.g. <lucide-angular>) to its SVG content so
- * flex alignment centers the icon inside the circular button.
+ * <rk-overlay-icon-outlet> lays itself out as `display: contents`, so the
+ * default <svg> is the button's flex item. An icon template's root may be a
+ * wrapper element such as an icon library's own tag; with the default
+ * `display: inline` it can blockify unpredictably and land off centre, so it
+ * is collapsed to its content. Its size is left alone.
  */
-.rk-lightbox-btn > *,
-.rk-lightbox-close > *,
-.rk-lightbox-nav > * {
+rk-overlay-icon-outlet > * {
   display: inline-flex;
   align-items: center;
   justify-content: center;

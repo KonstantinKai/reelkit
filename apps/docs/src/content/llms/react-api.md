@@ -164,6 +164,42 @@ import { AnimatedObserve } from '@reelkit/react';
 </OverlayPortal>
 ```
 
+## OverlayIcon
+
+`<OverlayIcon>` draws a default overlay icon as inline `<svg>` coloured by `currentColor`, same as the lightbox + players' buttons. Use in custom slides / controls to match their look. Decorative (`aria-hidden`): label the surrounding button. Props typed `OverlayIconProps`.
+
+| Prop          | Type                | Default  | Description                                                                                                 |
+| ------------- | ------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph (`kIconX`, `kIconChevronUp`, …) or own `d` list |
+| `size`        | `number`            | required | Width + height, px                                                                                          |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                                                          |
+
+```tsx
+import { OverlayIcon, kIconX } from '@reelkit/react';
+
+<button aria-label="Close" onClick={onClose}>
+  <OverlayIcon glyph={kIconX} size={24} />
+</button>;
+```
+
+## createOverlayIcons
+
+`createOverlayIcons(defaults)` builds an overlay's icon overrides; the lightbox + players are built on it, custom overlays get the same `icons` prop. `defaults` (`OverlayIconDefaults<K>`): icon name → `OverlayIcon` props drawn when nothing overrides. Returns `OverlayIconSet<K>`: `IconsContext` (provide the overlay's `icons` around its content) + `Icon` (`{ name: K; icon?: ReactNode }`; draws own `icon` → nearest overlay's entry for `name` → default). Overrides render as given (caller sizes them). Call once at module level.
+
+```tsx
+import { createOverlayIcons, kIconX } from '@reelkit/react';
+
+const { IconsContext, Icon } = createOverlayIcons<'close'>({
+  close: { glyph: kIconX, size: 24 },
+});
+
+<IconsContext.Provider value={icons}>
+  <button aria-label="Close" onClick={onClose}>
+    <Icon name="close" />
+  </button>
+</IconsContext.Provider>;
+```
+
 ## Hooks
 
 ### useBodyLock
@@ -264,3 +300,7 @@ import { createDefaultKeyExtractorForLoop } from '@reelkit/react';
 ### Video playback
 
 `playVideo(video)` re-exported from `@reelkit/react` for custom video slides. `video.play().catch(...)` throws in older Safari + jsdom (`play()` returns nothing); `playVideo` always returns a promise, sync throw → rejection, so `.catch` is safe everywhere. See core API Video Utilities.
+
+### Overlay icons
+
+`kIcon*` glyphs (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`) re-exported from `@reelkit/react` for `OverlayIcon`. See core API Overlay Icons.

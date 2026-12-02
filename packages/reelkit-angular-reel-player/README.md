@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/angular-reel-player"><img src="https://img.shields.io/npm/v/@reelkit/angular-reel-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-24.4%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-25.1%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-91%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://angular-demo.reelkit.dev/reel-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/reel.gif" width="240" alt="A full-screen reel player on a phone: a swipe up moves to a three-photo post, a swipe sideways shows its next photo, and a swipe down returns to the first post." /></a>
 </p>
 
-Instagram Reels / TikTok-style video player for Angular. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~24.4 kB gzip.
+Instagram Reels / TikTok-style video player for Angular. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~25.1 kB gzip.
 
 **[Live Demo](https://angular-demo.reelkit.dev/reel-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/angular-reel-player @reelkit/angular lucide-angular
+npm install @reelkit/angular-reel-player @reelkit/angular
 ```
 
 Register the stylesheet once, any of three equivalent ways:
@@ -87,6 +87,7 @@ export class AppComponent {
 - Video position memory across slide changes
 - Playback timeline bar over long videos, scrubbable, with buffered ranges
 - Shareable URLs — `<rk-reel-player-url-overlay>` opens itself from the address bar
+- Built-in icons — no icon library to install; `icons` replaces any of them by name with your own `ng-template`
 - Sub-components — `RkCloseButtonComponent`, `RkSoundButtonComponent`, `RkImageSlideComponent`, `RkVideoSlideComponent`, `RkSlideOverlayComponent`, `RkTimelineBarComponent`
 
 ## Template Slots
@@ -143,6 +144,7 @@ Customization via `@ContentChild` template directives:
 | `wheelDebounceMs`            | `number`                        | `200`            | Wheel debounce duration (ms)                             |
 | `transitionDuration`         | `number`                        | `300`            | Transition duration (ms)                                 |
 | `swipeDistanceFactor`        | `number`                        | `0.12`           | Swipe threshold (0-1)                                    |
+| `icons`                      | `ReelPlayerIcons`               | -                | Replace default icons by name                            |
 
 Each slot also has a template input — `slideTemplate`, `slideOverlayTemplate`, `controlsTemplate`, `timelineTemplate`, `navigationTemplate`, `nestedSlideTemplate`, `nestedNavTemplate`, `loadingTemplate`, `errorTemplate` — taking a `TemplateRef` with the slot's context. An input wins over the projected directive; projecting the directive is the usual way.
 
@@ -159,11 +161,11 @@ Each slot also has a template input — `slideTemplate`, `slideOverlayTemplate`,
 
 | Component                 | Selector           | Inputs and outputs                                                                                                                                                                           |
 | ------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RkCloseButtonComponent`  | `rk-close-button`  | output `clicked`                                                                                                                                                                             |
-| `RkSoundButtonComponent`  | `rk-sound-button`  | `isDisabled` (`false`); reads and toggles the injected `SoundStateService`                                                                                                                   |
+| `RkCloseButtonComponent`  | `rk-close-button`  | `icon`; output `clicked`                                                                                                                                                                     |
+| `RkSoundButtonComponent`  | `rk-sound-button`  | `isDisabled` (`false`), `soundOnIcon`, `soundOffIcon`; reads and toggles the injected `SoundStateService`                                                                                    |
 | `RkImageSlideComponent`   | `rk-image-slide`   | `src` (required), `poster`, `alt` (`''`), `isActive`, `width`, `height`, `onReady`, `onWaiting`, `onError`                                                                                   |
 | `RkVideoSlideComponent`   | `rk-video-slide`   | `src`, `aspectRatio`, `slideKey` (all required), `poster`, `ariaLabel` (`''`), `width`, `height`, `isActive`, `isInnerActive` (`true`), `onReady`, `onWaiting`, `onError`; output `videoRef` |
-| `RkSlideOverlayComponent` | `rk-slide-overlay` | `author: { name; avatar }`, `description`, `likes`                                                                                                                                           |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `author: { name; avatar }`, `description`, `likes`, `likeIcon`                                                                                                                               |
 | `RkTimelineBarComponent`  | `rk-timeline-bar`  | no inputs; renders the injected `TimelineStateService`                                                                                                                                       |
 
 ### Services
@@ -199,6 +201,29 @@ interface MediaItem {
   poster?: string;
   aspectRatio: number;
 }
+
+type ReelPlayerIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'nestedPrev'
+  | 'nestedNext'
+  | 'soundOn'
+  | 'soundOff'
+  | 'like'
+  | 'error';
+
+type ReelPlayerIcons = Partial<Record<ReelPlayerIconKey, TemplateRef<void>>>;
+```
+
+Icons are picked in this order: a component's own icon input, then the
+overlay's `icons` entry, then the default. Components inside custom slot
+templates inherit the overlay's `icons`. Templates render as given, so size
+the icon inside them:
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<rk-reel-player-overlay [icons]="{ close: closeIcon }" … />
 ```
 
 ## URL-driven player

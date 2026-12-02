@@ -115,6 +115,10 @@ export type {
   PlayerNestedNavigationContext,
   TimelineMode,
 } from './lib/types';
+export type {
+  ReelPlayerIconKey,
+  ReelPlayerIcons,
+} from './lib/reel-player-icons/reel-player-icons';
 
 export {
   RkPlayerSlideDirective,

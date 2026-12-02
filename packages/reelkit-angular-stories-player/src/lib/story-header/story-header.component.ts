@@ -6,17 +6,12 @@ import {
   input,
   output,
 } from '@angular/core';
-import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  X,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
 import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
+import {
+  storiesIconDefaults,
+  type StoriesIcons,
+} from '../stories-icons/stories-icons';
 
 /**
  * Default header of a playing story: the author, an optional verified badge,
@@ -29,14 +24,7 @@ import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
   selector: 'rk-story-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ X, Pause, Play, Volume2, VolumeX }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <div
       class="rk-stories-header"
@@ -80,10 +68,19 @@ import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
             (click)="soundToggled.emit()"
             [attr.aria-label]="isMuted() ? 'Unmute' : 'Mute'"
           >
-            <lucide-angular
-              [img]="isMuted() ? VolumeXIcon : Volume2Icon"
-              [size]="20"
-            />
+            @if (isMuted()) {
+              <rk-overlay-icon-outlet
+                name="soundOff"
+                [icon]="icons()?.soundOff"
+                [fallback]="defaultIcons.soundOff"
+              />
+            } @else {
+              <rk-overlay-icon-outlet
+                name="soundOn"
+                [icon]="icons()?.soundOn"
+                [fallback]="defaultIcons.soundOn"
+              />
+            }
           </button>
         }
         @if (showPauseButton()) {
@@ -93,10 +90,19 @@ import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
             (click)="pauseToggled.emit()"
             [attr.aria-label]="isPaused() ? 'Play' : 'Pause'"
           >
-            <lucide-angular
-              [img]="isPaused() ? PlayIcon : PauseIcon"
-              [size]="20"
-            />
+            @if (isPaused()) {
+              <rk-overlay-icon-outlet
+                name="play"
+                [icon]="icons()?.play"
+                [fallback]="defaultIcons.play"
+              />
+            } @else {
+              <rk-overlay-icon-outlet
+                name="pause"
+                [icon]="icons()?.pause"
+                [fallback]="defaultIcons.pause"
+              />
+            }
           </button>
         }
         <button
@@ -105,7 +111,11 @@ import { formatTimeAgo, type AuthorInfo } from '@reelkit/stories-core';
           (click)="closed.emit()"
           aria-label="Close"
         >
-          <lucide-angular [img]="XIcon" [size]="24" />
+          <rk-overlay-icon-outlet
+            name="close"
+            [icon]="icons()?.close"
+            [fallback]="defaultIcons.close"
+          />
         </button>
       </div>
     </div>
@@ -157,6 +167,16 @@ export class RkStoryHeaderComponent {
    */
   readonly showSoundButton = input(false);
 
+  /**
+   * Templates for the header's buttons (`close`, `soundOn`, `soundOff`,
+   * `play`, `pause`). Each wins over the player's `icons`; names left out
+   * fall back to the player's, then to the defaults.
+   */
+  readonly icons =
+    input<
+      Pick<StoriesIcons, 'close' | 'soundOn' | 'soundOff' | 'play' | 'pause'>
+    >();
+
   /** The close button is always drawn, so it always needs a home. */
   readonly closed = output<void>();
 
@@ -166,14 +186,10 @@ export class RkStoryHeaderComponent {
   /** Emitted by the sound control; the player owns the muted state. */
   readonly soundToggled = output<void>();
 
+  protected readonly defaultIcons = storiesIconDefaults;
+
   protected readonly timeAgo = computed(() => {
     const createdAt = this.createdAt();
     return createdAt ? formatTimeAgo(createdAt) : '';
   });
-
-  protected readonly XIcon = X;
-  protected readonly PauseIcon = Pause;
-  protected readonly PlayIcon = Play;
-  protected readonly Volume2Icon = Volume2;
-  protected readonly VolumeXIcon = VolumeX;
 }

@@ -12,7 +12,6 @@ import {
   type PropType,
   type VNode,
 } from 'vue';
-import { ImageOff } from 'lucide-vue-next';
 import {
   Observe,
   Reel,
@@ -53,6 +52,7 @@ import type {
 import { ImageSlide } from './ImageSlide';
 import { LightboxControls } from './LightboxControls';
 import { LightboxNavigation } from './LightboxNavigation';
+import { iconsProp, provideLightboxIcons, useLightboxIcon } from './icons';
 import './styles.css';
 
 /**
@@ -269,6 +269,21 @@ const lightboxSharedProps = {
    * @default false
    */
   showDownload: { type: Boolean, default: false },
+
+  /**
+   * Icon components that replace the defaults, by name (`close`, `prev`,
+   * `next`, `soundOn`, `soundOff`, `play`, `pause`, `fullscreenEnter`,
+   * `fullscreenExit`, `download`, `error`). Each is rendered without props,
+   * so size it yourself; names left out keep their default. Control
+   * components you render in the `controls` or `navigation` slots pick them
+   * up too.
+   *
+   * @example
+   * ```vue
+   * <LightboxOverlay :icons="{ close: MyCloseIcon }" … />
+   * ```
+   */
+  icons: iconsProp,
 } as const;
 
 const lightboxOverlayProps = {
@@ -301,6 +316,9 @@ const LightboxContent = defineComponent({
   setup(props, { emit, slots, expose }) {
     const containerRef = shallowRef<HTMLDivElement | null>(null);
     const sliderRef = shallowRef<ReelExpose | null>(null);
+
+    provideLightboxIcons(() => props.icons);
+    const icon = useLightboxIcon();
 
     const size = shallowRef<[number, number]>(getViewportSize());
     const isMobile = ref(isTouchDevice());
@@ -690,11 +708,7 @@ const LightboxContent = defineComponent({
             'aria-label': 'Content unavailable',
           },
           [
-            h(ImageOff, {
-              size: 48,
-              strokeWidth: 1.5,
-              'aria-hidden': 'true',
-            }),
+            icon('error', props.icons?.error),
             h(
               'span',
               { class: 'rk-lightbox-error-text' },
@@ -902,6 +916,7 @@ export const LightboxOverlay = defineComponent({
             autoAdvance: props.autoAdvance,
             autoAdvanceInterval: props.autoAdvanceInterval,
             showDownload: props.showDownload,
+            icons: props.icons,
             onClose: requestClose,
             onSlideChange: (i: number) => emit('slideChange', i),
             onApiReady: (api: LightboxApi) => {
@@ -1012,6 +1027,7 @@ export const LightboxUrlOverlay = defineComponent({
             autoAdvance: props.autoAdvance,
             autoAdvanceInterval: props.autoAdvanceInterval,
             showDownload: props.showDownload,
+            icons: props.icons,
             onClose: requestClose,
             onSlideChange: (i: number) => {
               props.controller.set(i);

@@ -40,6 +40,8 @@ import autoAdvance from '../../snippets/lightbox/auto-advance.tsx?raw';
 import download from '../../snippets/lightbox/download.tsx?raw';
 import playpausebutton from '../../snippets/lightbox/playpausebutton.tsx?raw';
 import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
+import icons from '../../snippets/lightbox/icons.tsx?raw';
+import lightboxicons from '../../snippets/lightbox/lightboxicons.ts?raw';
 
 一个全屏的图片与视频画廊Lightbox组件，基于 `@reelkit/react-lightbox`.
 
@@ -134,7 +136,7 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认控件使用 `lucide-react` 作为图标。如果你想换一套图标库，可以用 `renderControls` 和 `renderNavigation` 提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 属性按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `renderControls` 和 `renderNavigation` 替换整组控件。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -147,7 +149,6 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
   code={fullCode}
   title="LightboxPage.tsx"
   stackblitzDeps={['@reelkit/react-lightbox']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 想把图库以幻灯片播放并保存每张照片的原始文件，请查看[图库幻灯片示例](/docs/recipes/gallery-slideshow)。
@@ -191,6 +192,24 @@ import downloadbutton from '../../snippets/lightbox/downloadbutton.tsx?raw';
 使用 `renderSlide` 可以完全自定义幻灯片内容。返回 `null` 则回退到默认的图片幻灯片：
 
 <CodeBlock code={customSlide} language="tsx" />
+
+### 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标；未列出的名称保留默认图标。每个值都按原样渲染，所以请自行设置图标尺寸。
+
+<CodeBlock code={icons} language="tsx" />
+
+键名（`LightboxIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`fullscreenEnter`、`fullscreenExit`、`download`、`error`。该映射的类型是 `LightboxIcons`，即以这些键映射到 `ReactNode` 的部分记录。
+
+图标按以下顺序选取：组件自身的图标属性，然后是最近一层浮层的 `icons` 条目，最后是默认图标。在 `renderControls` 或 `renderNavigation` 中渲染的子组件同样会读取浮层的 `icons`，因此自定义的控件栏无需再次传入也能沿用你的图标。
+
+| 组件 | 图标属性 | 覆盖的浮层键名 |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `DownloadButton` | `icon` | `download` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `PlayPauseButton` | `playIcon`, `pauseIcon` | `play`, `pause` |
+| `FullscreenButton` | `enterIcon`, `exitIcon` | `fullscreenEnter`, `fullscreenExit` |
 
 ## 内容加载与错误处理 [#content-loading-error-handling]
 
@@ -312,6 +331,7 @@ Lightbox会逐张跟踪加载和错误状态。内容加载时显示转圈动画
 | `autoAdvanceInterval` | `number` | 5000 | 幻灯片播放期间每张图片停留的时长（毫秒），从图片加载完成后开始计算 |
 | `showDownload` | `boolean` | false | 为当前项添加下载按钮。见[下载](#download)。 |
 | `apiRef` | `MutableRefObject<ReelApi>` | - | 用于访问 Reel API 的 ref |
+| `icons` | `LightboxIcons` | - | 按名称替换默认图标的图标。每个都按原样渲染，所以请自行设置尺寸。参见[图标](#icons)。 |
 | `renderControls` | `(props: ControlsRenderProps) => ReactNode` | - | 自定义控件，替换默认的关闭按钮、计数器和全屏开关 |
 | `renderNavigation` | `(props: NavigationRenderProps) => ReactNode` | - | 自定义导航，替换默认的上一张 / 下一张箭头 |
 | `renderInfo` | `(props: InfoRenderProps) => ReactNode` | - | 自定义信息浮层，替换默认的标题 + 描述渐变层。返回 null 则隐藏。 |
@@ -372,13 +392,19 @@ Lightbox会逐张跟踪加载和错误状态。内容加载时显示转圈动画
 
 <CodeBlock code={inforenderprops} language="typescript" />
 
+### LightboxIcons [#lightboxicons]
+
+`icons` 映射及其键名 `LightboxIconKey`。参见[图标](#icons)。
+
+<CodeBlock code={lightboxicons} language="typescript" />
+
 ## 子组件 [#sub-components]
 
 可复用的子组件，用于通过 `renderControls`.
 
 ### CloseButton [#closebutton]
 
-默认的 ✕ 关闭按钮。属性（`CloseButtonProps`）：`onClick`，以及可选的 `className` 和 `style`。
+默认的 ✕ 关闭按钮。属性（`CloseButtonProps`）：`onClick`，以及可选的 `icon`、`className` 和 `style`。`icon` 会替换 ✕，并优先于浮层的 `icons.close`。
 
 <CodeBlock code={closebutton} language="tsx" />
 
@@ -390,25 +416,25 @@ Lightbox会逐张跟踪加载和错误状态。内容加载时显示转圈动画
 
 ### FullscreenButton [#fullscreenbutton]
 
-全屏开关按钮（Maximize/Minimize 图标）。属性（`FullscreenButtonProps`）：`isFullscreen`、`onToggle`，以及可选的 `className` 和 `style`。
+全屏开关按钮（Maximize/Minimize 图标）。属性（`FullscreenButtonProps`）：`isFullscreen`、`onToggle`，以及可选的 `enterIcon`、`exitIcon`、`className` 和 `style`。`enterIcon` 和 `exitIcon` 优先于浮层的 `icons.fullscreenEnter` 和 `icons.fullscreenExit`。
 
 <CodeBlock code={fullscreenbutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-视频幻灯片的静音开关按钮（Volume2/VolumeX 图标）。已自动包含在 `renderControls` from `useVideoSlideRenderer`中。若要在自定义控件里单独使用，请通过 `useSoundState`. 属性（`SoundButtonProps`）：`isMuted`、`onToggle`，以及可选的 `className` 和 `style`。
+视频幻灯片的静音开关按钮（Volume2/VolumeX 图标）。已自动包含在 `renderControls` from `useVideoSlideRenderer`中。若要在自定义控件里单独使用，请通过 `useSoundState`. 属性（`SoundButtonProps`）：`isMuted`、`onToggle`，以及可选的 `soundOnIcon`、`soundOffIcon`、`className` 和 `style`。这些图标属性优先于浮层的 `icons.soundOn` 和 `icons.soundOff`。
 
 <CodeBlock code={soundbutton} language="tsx" />
 
 ### PlayPauseButton [#playpausebutton]
 
-幻灯片播放开关（Play/Pause 图标，播放时带 `aria-pressed`）。属性（`PlayPauseButtonProps`）：`isPlaying`、`onToggle`，以及可选的 `className` 和 `style`。`autoAdvance` 开启时默认控件会显示它。
+幻灯片播放开关（Play/Pause 图标，播放时带 `aria-pressed`）。属性（`PlayPauseButtonProps`）：`isPlaying`、`onToggle`，以及可选的 `playIcon`、`pauseIcon`、`className` 和 `style`。这些图标属性优先于浮层的 `icons.play` 和 `icons.pause`。`autoAdvance` 开启时默认控件会显示它。
 
 <CodeBlock code={playpausebutton} language="tsx" />
 
 ### DownloadButton [#downloadbutton]
 
-下载按钮（Download 图标），`isDownloading` 时处于禁用状态。属性（`DownloadButtonProps`）：`isDownloading`、`onClick`，以及可选的 `className` 和 `style`。`showDownload` 开启时默认控件会显示它。
+下载按钮（Download 图标），`isDownloading` 时处于禁用状态。属性（`DownloadButtonProps`）：`isDownloading`、`onClick`，以及可选的 `icon`、`className` 和 `style`。`icon` 优先于浮层的 `icons.download`。`showDownload` 开启时默认控件会显示它。
 
 <CodeBlock code={downloadbutton} language="tsx" />
 

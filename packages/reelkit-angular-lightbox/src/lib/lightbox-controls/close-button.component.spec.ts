@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { kIconX } from '@reelkit/angular';
 import { RkCloseButtonComponent } from './close-button.component';
 
 describe('RkCloseButtonComponent', () => {
@@ -55,9 +56,15 @@ describe('RkCloseButtonComponent', () => {
     expect(button.nativeElement.className).toContain('my-custom-close-btn');
   });
 
-  it('renders a lucide-angular icon', () => {
-    const icon = fixture.debugElement.query(By.css('lucide-angular'));
-    expect(icon).toBeTruthy();
+  it('draws the default close icon at 24px', () => {
+    const svg = fixture.nativeElement.querySelector('button svg');
+    expect(svg.getAttribute('width')).toBe('24');
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      Array.from(svg.querySelectorAll('path')).map((p) =>
+        (p as Element).getAttribute('d'),
+      ),
+    ).toEqual([...kIconX]);
   });
 
   it('emits clicked output when button is clicked', () => {

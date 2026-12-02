@@ -28,6 +28,7 @@ import types from '../../snippets/angular-stories-player/types.ts?raw';
 import slotContexts from '../../snippets/angular-stories-player/slot-contexts.ts?raw';
 import customStoryTypes from '../../snippets/angular-stories-player/custom-story-types.ts?raw';
 import theming from '../../snippets/angular-stories-player/theming.css?raw';
+import icons from '../../snippets/angular-stories-player/icons.ts?raw';
 
 Ein Stories Player im Instagram-Stil als Overlay für Angular, mit `@reelkit/angular-stories-player`. Er teilt die Engine `@reelkit/stories-core` mit den Playern für React und Vue, daher sind das Verhalten, die CSS-Klassen und die Theming-Tokens dieselben.
 
@@ -117,7 +118,7 @@ Registriere das Stylesheet einmal:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Symbole">
-  Der Standard-Header und die Navigationspfeile nutzen `lucide-angular` für die Symbole. Wenn du eine andere Symbolbibliothek bevorzugst, ersetze sie über die Template-Slots `rkStoriesHeader` und `rkStoriesNavigation`.
+  Die Standard-Icons liefert das Paket selbst mit. Über den Input `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst über die Template-Slots `rkStoriesHeader` und `rkStoriesNavigation` den ganzen Header oder die Pfeile aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -258,6 +259,16 @@ Ein eigener Slide teilt dem Player über Callbacks im Kontext von `rkStoriesSlid
 
 <CodeBlock code={groupPreviewSlot} language="typescript" />
 
+## Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen. Jeder Wert ist eine Referenz auf ein `ng-template`; Namen, die du weglässt, behalten ihren Standard.
+
+<CodeBlock code={icons} language="typescript" />
+
+Schlüssel (`StoriesIconKey`): `close`, `prev`, `next` (die Pfeile auf dem Desktop), `soundOn`, `soundOff`, `play`, `pause` (die Buttons im Header), `error` (das Panel „Content unavailable“). Der Typ der Map ist `StoriesIcons`, ein partieller Record dieser Schlüssel auf `TemplateRef<void>`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: der eigene Input `[icons]` des Headers, dann der Eintrag in `icons` des nächstgelegenen Players, dann der Standard. `rk-story-header` nimmt über `[icons]` die Teilmenge, die er zeichnet — `close`, `soundOn`, `soundOff`, `play`, `pause` —, und ein `rk-story-header` in einem Template `rkStoriesHeader` übernimmt die `icons` des Players ebenfalls, sodass ein eigener Header deine Icons behält, ohne dass du sie erneut übergeben musst. Templates werden so gerendert, wie sie sind, ohne Kontext und ohne Größenangabe, also lege die Größe des Icons im Template fest.
+
 ## Übergänge [#transitions]
 
 `groupTransition` steuert den 3D-Effekt beim Wechsel zwischen Nutzern. Importiere die Übergangsfunktionen aus `@reelkit/angular`:
@@ -309,7 +320,7 @@ Exportierte Bausteine, um sie in den Slots zu kombinieren oder eigenständig zu 
 | `RkImageStorySlideComponent` | Randloser Bild-Slide mit `object-fit: cover`, der Laden und Fehler über Outputs meldet. |
 | `RkStoriesRingComponent` | Runder Avatar mit dem Verlaufsring. Zwei Zustände: Ist noch etwas anzusehen, dreht er sich, ist alles angesehen, wird er flach. Sendet `(clicked)`. |
 | `RkStoriesRingListComponent` | Horizontale Reihe von Ringen mit Autorennamen, einer pro Gruppe. Sendet `(selected)` mit dem Gruppenindex. |
-| `RkStoryHeaderComponent` | Der Standard-Header: Avatar, Name, Verifizierungsabzeichen, relative Zeit, Pause, Ton, Schließen und der Lade-Spinner. Die Buttons für Pause und Ton erscheinen nur, wenn `[showPauseButton]` und `[showSoundButton]` gesetzt sind, so wie der Player sie für seinen eigenen Header setzt. |
+| `RkStoryHeaderComponent` | Der Standard-Header: Avatar, Name, Verifizierungsabzeichen, relative Zeit, Pause, Ton, Schließen und der Lade-Spinner. Die Buttons für Pause und Ton erscheinen nur, wenn `[showPauseButton]` und `[showSoundButton]` gesetzt sind, so wie der Player sie für seinen eigenen Header setzt. `[icons]` ersetzt seine Icons `close`, `soundOn`, `soundOff`, `play` und `pause`; siehe [Icons](#icons). |
 | `RkVideoStorySlideComponent` | Video-Slide auf Basis des einen geteilten `<video>`-Elements, damit der Ton auf iOS durchgehend bleibt. Verarbeitet Autoplay, Posterbilder und die Meldung der Dauer. |
 
 `RkStoriesCarouselComponent` wird ebenfalls exportiert, mit seinem Typ `CarouselSlide`, aber das Overlay besitzt jeden Wert, aus dem es zeichnet – nutze den Slot `rkStoriesGroupPreview`, um eine Karte umzugestalten, statt das Karussell selbst einzubinden.
@@ -347,6 +358,7 @@ Alles, was ein Nutzer braucht, kommt aus diesem Paket, daher ist ein direkter Im
 | `groups` | `StoriesGroup<T>[]` | `required` | Die anzuzeigenden Story-Gruppen. Gruppen oder Stories, die bei offenem Player hinzukommen, werden übernommen, ohne dass der Betrachter seine Stelle verliert. |
 | `groupTransition` | `TransitionTransformFn` | `cubeTransition` | Übergang zwischen Nutzern. Wird ignoriert, solange das Desktop-Karussell sichtbar ist, das stattdessen gleitet. |
 | `hideUIOnPause` | `boolean` | `true` | Blendet Fortschrittsbalken und Header aus, solange per langem Drücken pausiert ist |
+| `icons` | `StoriesIcons` | — | Templates, die die Standard-Icons per Name ersetzen. Siehe [Icons](#icons). |
 | `initialGroupIndex` | `number` | `0` | Nullbasierter Index der Gruppe, bei der der Player öffnet |
 | `initialStoryIndex` | `number` | Fortsetzen, sonst `0` | Nullbasierter Index der Story, bei der der Player öffnet. Eine genannte Story hat Vorrang vor allem Gemerkten; lässt du ihn weg, setzt die Gruppe beim Öffnen fort wie jede andere. |
 | `innerTransitionDuration` | `number` | `200` | Dauer der Überblendung zwischen Stories eines Nutzers, in Millisekunden |

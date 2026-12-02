@@ -22,6 +22,7 @@ import customErrorTemplate from '../../snippets/angular-lightbox/custom-error-te
 import theming from '../../snippets/angular-lightbox/theming.css?raw';
 import autoAdvance from '../../snippets/angular-lightbox/auto-advance.ts?raw';
 import download from '../../snippets/angular-lightbox/download.ts?raw';
+import icons from '../../snippets/angular-lightbox/icons.ts?raw';
 
 面向 Angular 的全屏图片与视频画廊Lightbox，基于 `@reelkit/angular-lightbox`.
 
@@ -116,7 +117,7 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认控件使用 `lucide-angular` 作为图标。如果你想换一套图标库，可以用 `rkLightboxControls` 和 `rkLightboxNavigation` 模板插槽提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 输入按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `rkLightboxControls` 和 `rkLightboxNavigation` 模板插槽替换整组控件。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -232,6 +233,24 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 | `RkDownloadButtonComponent` | `rk-download-button` | `[downloading]`, `(pressed)` | 下载按钮，`downloading` 时处于禁用状态。设置 `showDownload` 时由默认控件显示。 |
 | `RkSoundButtonComponent` | `rk-sound-button` | `[muted]`, `(toggled)` | 视频条目的静音开关。在视频幻灯片上由默认控件显示；放进你自己的 `rkLightboxControls` 模板即可保留它。 |
 
+## 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标。每个值都是一个 `ng-template` 引用；未列出的名称保留默认图标。
+
+<CodeBlock code={icons} language="typescript" />
+
+键名（`LightboxIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`fullscreenEnter`、`fullscreenExit`、`download`、`error`。该映射的类型是 `LightboxIcons`，即以这些键映射到 `TemplateRef<void>` 的部分记录。
+
+图标按以下顺序选取：按钮自身的图标输入，然后是最近一层浮层的 `icons` 条目，最后是默认图标。放在 `rkLightboxControls` 或 `rkLightboxNavigation` 模板中的控件组件同样会读取浮层的 `icons`，因此自定义的控件栏无需再次传入也能沿用你的图标。模板按原样渲染，不带上下文也不设尺寸，所以请在模板内设置图标尺寸。
+
+| 组件 | 图标输入 | 覆盖的浮层键名 |
+| --- | --- | --- |
+| `rk-close-button` | `[icon]` | `close` |
+| `rk-download-button` | `[icon]` | `download` |
+| `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `rk-play-pause-button` | `[playIcon]`, `[pauseIcon]` | `play`, `pause` |
+| `rk-fullscreen-button` | `[enterIcon]`, `[exitIcon]` | `fullscreenEnter`, `fullscreenExit` |
+
 ## RkLightboxUrlOverlayComponent 输入 [#rklightboxurloverlaycomponent-inputs]
 
 接受 `rk-lightbox-overlay` 的所有输入，除了 `isOpen`，它被控制器取代。输出与 `closed` 和 `slideChange`相同；关闭由 URL 驱动，因此 `closed` 只是一个通知，而不是关闭机制本身。
@@ -262,6 +281,7 @@ import download from '../../snippets/angular-lightbox/download.ts?raw';
 | `autoAdvanceInterval` | `number` | 5000 | 幻灯片播放期间每张图片停留的时长（毫秒），从图片加载完成后开始计算 |
 | `showDownload` | `boolean` | false | 为当前项添加下载按钮。见[下载](#download)。 |
 | `ariaLabel` | `string` | 'Image gallery' | 对话框区域的无障碍标签 |
+| `icons` | `LightboxIcons` | — | 按名称替换默认图标的模板。见[图标](#icons)。 |
 
 上面的滑动器输入（`transitionDuration`、`swipeDistanceFactor`、`loop`、`enableNavKeys`、`enableWheel`、`wheelDebounceMs`）的类型是 `ReelProxyProps`。为把它们转发给 Lightbox 的包装组件标注类型时使用它。
 

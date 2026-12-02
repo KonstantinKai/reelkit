@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ Subscribes to animated value signals and smoothly interpolates using `requestAni
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`. A function, such as `() => ref.current`, is read once the ref is attached. An element that is not in the document falls back to `document.body` with a console warning |
 | `children` | `ReactNode` | required | The overlay |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor`, the same one the lightbox and the players use on their buttons. Use it in a custom slide or control to match their look. The icon is decorative (`aria-hidden`), so give the surrounding button its own `aria-label`. `OverlayIconProps` types its props.
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | required | Path data drawn on a 24 by 24 view box: one of the `kIcon*` glyphs the package re-exports (`kIconX`, `kIconChevronUp`, …), or your own list of `d` strings |
+| `size` | `number` | required | Width and height, in pixels |
+| `strokeWidth` | `number` | `2` | Stroke width on the 24 by 24 view box |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` builds the icon overrides of an overlay: the lightbox and the players are built on it, and a custom overlay gets the same `icons` prop from it. `defaults` (`OverlayIconDefaults<K>`) maps each icon name to the `OverlayIcon` props drawn when nothing overrides it. It returns an `OverlayIconSet<K>`: put the overlay's `icons` into `IconsContext`, and render `Icon` in its buttons. `Icon` draws its own `icon` when given, else the nearest overlay's entry for `name`, else the default; overrides render as given, so their size is up to whoever passes them. Call it once at module level, not in a component.
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | Provide the overlay's `icons` with it around everything the overlay renders |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | Draws one icon: `icon`, else the overlay's entry for `name`, else the default |
+
 ## Hooks [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ Creates a key extractor that handles duplicate indexes when `loop` is enabled.
 ### Video playback [#video-playback]
 
 `playVideo(video)` is re-exported from `@reelkit/react` for a custom video slide. `video.play().catch(...)` throws in older Safari and jsdom, where `play()` returns nothing; `playVideo` always returns a promise and turns a synchronous throw into a rejection, so the `.catch` is safe everywhere. See [Video Utilities](/docs/core/api#video-utilities) in the core API.
+
+### Overlay icons [#overlay-icons]
+
+The `kIcon*` glyphs (`kIconX`, `kIconChevronLeft`, `kIconChevronRight`, `kIconChevronUp`, `kIconChevronDown`, `kIconVolume2`, `kIconVolumeX`, `kIconPlay`, `kIconPause`, `kIconMaximize`, `kIconMinimize`, `kIconDownload`, `kIconHeart`, `kIconImageOff`) are re-exported from `@reelkit/react` for [`OverlayIcon`](#overlayicon). See [Overlay Icons](/docs/core/api#overlay-icons) in the core API.

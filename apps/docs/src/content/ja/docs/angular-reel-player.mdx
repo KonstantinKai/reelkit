@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 `@reelkit/angular-reel-player` で作られた、Angular 用の Instagram／TikTok 風のフルスクリーン縦型メディアプレイヤーです。
 
@@ -97,7 +98,7 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  デフォルトのコントロールはアイコン（閉じる、サウンド、ナビゲーションの矢印）に `lucide-angular` を使います。別のアイコンライブラリを使いたい場合は、`rkPlayerControls` と `rkPlayerNavigation` のテンプレートスロットで独自のものを渡してください。
+  デフォルトのアイコンはパッケージに同梱されています。`icons` 入力で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`rkPlayerControls` と `rkPlayerNavigation` のテンプレートスロットでコントロールごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -145,6 +146,22 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 ### 独自のタイムライン [#custom-timeline]
 
 `rkPlayerTimeline` のテンプレートスロットが呼ばれるのは、オーバーレイの表示条件がデフォルトのバーを描画する場合（同じ `timeline` モードと `timelineMinDurationSeconds`）だけなので、それを実装し直す必要はありません。ルート要素で `.rk-reel-timeline` クラスを使えば、下端に沿った配置、セーフエリアの余白、タッチ端末での間隔を引き継げます。シークのトラックで `state.bindInteractions(el)` を呼ぶと、ポインターとキーボードによるシークがつながります。
+
+## アイコン [#icons]
+
+`icons` を渡すと、デフォルトのアイコンを名前を指定して差し替えられます。各値は `ng-template` の参照です。指定しなかった名前はデフォルトのままです。
+
+<CodeBlock code={icons} language="typescript" />
+
+キー（`ReelPlayerIconKey`）：`close`、`prev`、`next`（縦方向の矢印）、`nestedPrev`、`nestedNext`（内側の横方向のスライダーの矢印）、`soundOn`、`soundOff`、`like`（いいね数の横のハート）、`error`。マップの型は `ReelPlayerIcons` で、これらのキーから `TemplateRef<void>` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：コンポーネント自身のアイコン入力、次に最も近いオーバーレイの `icons` のエントリ、最後にデフォルト。`rkPlayerControls`、`rkPlayerNavigation`、`rkPlayerSlideOverlay` のテンプレートに置いたコンポーネントもオーバーレイの `icons` を引き継ぐので、独自のテンプレートでもアイコンを渡し直す必要はありません。テンプレートはコンテキストもサイズ指定もなしでそのまま描画されるので、アイコンのサイズはテンプレートの中で指定してください。
+
+| コンポーネント | セレクター | アイコンの入力 | 上書きするオーバーレイのキー |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## ネストしたスライダー（複数メディアのアイテム） [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ import theming from '../../snippets/angular-reel-player/theming.css?raw';
 | `content` | `T[] (extends BaseContentItem)` | 必須 | プレイヤーに表示するコンテンツアイテムの配列 |
 | `enableNavKeys` | `boolean` | true | キーボードの矢印キーによる操作を有効にします |
 | `enableWheel` | `boolean` | true | マウスホイールでの操作を有効にします |
+| `icons` | `ReelPlayerIcons` | — | デフォルトのアイコンを名前で置き換えるテンプレート。[アイコン](#icons)を参照してください。 |
 | `initialIndex` | `number` | 0 | 最初に表示するアイテムの 0 始まりのインデックス |
 | `initialInnerIndex` | `number` | 0 | 最初に表示する投稿でだけ使う、内側のメディアのインデックス。二軸の URL で、複数メディアの投稿の特定の画像へ直接リンクできます。ユーザーが移動したあとは無視されます。 |
 | `isOpen` | `boolean` | 必須 | オーバーレイの表示を制御します。false のときオーバーレイは DOM から取り除かれます |

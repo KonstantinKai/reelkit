@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 一个面向 React 的 Instagram 风格 Stories 播放浮层，基于 `@reelkit/react-stories-player`.
 
@@ -138,7 +140,7 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认页眉使用 `lucide-react` 作为图标。如果你想换一套图标库，可以用 `renderHeader` 和 `renderNavigation` 提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 属性按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `renderHeader` 和 `renderNavigation` 替换整组控件。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -254,6 +256,7 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | 用于访问命令式 StoriesApi 的 ref |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | 桌面端布局。'carousel' 在当前故事两侧以预览卡片显示相邻分组，并在分组之间滑动。手机上始终只显示故事本身。类型以 `DesktopLayout` 导出。 |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | 进度条和页眉放在哪里。'overlay' 在播放器上方绘制一份；'group' 在每个分组的幻灯片里各绘制一份，二者随分组一起转动。类型以 `ChromePlacement` 导出。 |
+| `icons` | `StoriesIcons` | - | 按名称替换默认图标的图标。每个都按原样渲染，所以请自行设置尺寸。参见[图标](#icons)。 |
 | `viewed` | `StoriesViewedStateController` | - | 观看者已看过的内容，来自 createStoriesViewedStateController()。分组从第一个未看的 story 续播，每个显示过的 story 都会被记录，轮播卡片会为看完的分组显示灰色的环。把同一个控制器交给 StoriesRingList。 |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | 自定义页眉渲染器。接收作者、story 以及暂停 / 静音状态。使用 `chromePlacement="group"` 时页眉位于滑动区域内，参见[每个分组自带进度条和页眉](/docs/stories-player#chrome-placement)。 |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | 自定义页脚渲染器。接收作者和 story 信息。 |
@@ -361,6 +364,16 @@ import portalContainer from '../../snippets/stories-player/portal-container.tsx?
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标；未列出的名称保留默认图标。每个值都按原样渲染，所以请自行设置图标尺寸。
+
+<CodeBlock code={icons} language="tsx" />
+
+键名（`StoriesIconKey`）：`close`、`prev`、`next`、`soundOn`、`soundOff`、`play`、`pause`、`error`。该映射的类型是 `StoriesIcons`，即以这些键映射到 `ReactNode` 的部分记录。
+
+图标按以下顺序选取：组件自身的图标属性，然后是最近一层浮层的 `icons` 条目，最后是默认图标。在 `renderHeader` 中渲染的 `StoryHeader` 同样会读取浮层的 `icons`，因此自定义页眉无需再次传入也能沿用你的图标。`StoryHeader` 自身也接受 `icons` 属性，可包含 `close`、`soundOn`、`soundOff`、`play` 和 `pause` 条目。
+
 ## StoriesApi [#storiesapi]
 
 Use the `apiRef` 属性做命令式控制：
@@ -407,7 +420,7 @@ Use the `apiRef` 属性做命令式控制：
 
 ### StoryHeader [#storyheader]
 
-默认页眉，包含作者头像、名称、认证徽章、相对时间、暂停 / 播放开关、静音开关、加载动画和关闭按钮。未提供 `renderHeader` 时自动使用。
+默认页眉，包含作者头像、名称、认证徽章、相对时间、暂停 / 播放开关、静音开关、加载动画和关闭按钮。未提供 `renderHeader` 时自动使用。它的 `icons` 属性接受 `close`、`soundOn`、`soundOff`、`play` 和 `pause` 条目；每一项都优先于浮层的 `icons`，未列出的名称先回退到浮层的图标，再回退到默认图标。
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Use the `apiRef` 属性做命令式控制：
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+`icons` 映射及其键名 `StoriesIconKey`。参见[图标](#icons)。
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## 自定义 Story 类型 [#custom-story-types]
 

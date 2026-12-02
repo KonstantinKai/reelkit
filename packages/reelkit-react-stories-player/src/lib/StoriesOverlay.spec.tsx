@@ -26,7 +26,12 @@ import {
   urlIndexTwoAxisKey,
   type TwoAxisIdentity,
   type TwoAxisPosition,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
 } from '@reelkit/react';
+import { StoryHeader } from './StoryHeader';
+import { StoriesIconsContext, type StoriesIcons } from './icons';
 import {
   createStoriesViewedStateController,
   type StoriesGroup,
@@ -484,8 +489,66 @@ describe('StoriesOverlay', () => {
 
   // The mocked Reel draws no slides, so the group and its stories are built by
   // hand from the item builders the player hands the two sliders.
+  describe('icons', () => {
+    const drawnGlyph = (root: Element) =>
+      Array.from(root.querySelectorAll('svg path')).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    it('draws the default story arrows at 28px', () => {
+      render(<StoriesOverlay isOpen onClose={vi.fn()} groups={mockGroups} />);
+
+      const prev = document.querySelector('[aria-label="Previous story"]')!;
+      expect(drawnGlyph(prev)).toEqual([...kIconChevronLeft]);
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+      expect(
+        drawnGlyph(document.querySelector('[aria-label="Next story"]')!),
+      ).toEqual([...kIconChevronRight]);
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', () => {
+      render(
+        <StoriesOverlay
+          isOpen
+          onClose={vi.fn()}
+          groups={mockGroups}
+          icons={{ next: <i data-testid="my-next" /> }}
+        />,
+      );
+
+      expect(
+        document.querySelector('[aria-label="Next story"]')!.firstElementChild,
+      ).toBe(document.querySelector('[data-testid="my-next"]'));
+      expect(
+        drawnGlyph(document.querySelector('[aria-label="Previous story"]')!),
+      ).toEqual([...kIconChevronLeft]);
+    });
+
+    it('hands its icons to a StoryHeader rendered in renderHeader', () => {
+      render(
+        <StoriesOverlay
+          isOpen
+          onClose={vi.fn()}
+          groups={mockGroups}
+          icons={{ close: <i data-testid="overlay-close" /> }}
+          renderHeader={({ author, onClose }) => (
+            <StoryHeader author={author} onClose={onClose} />
+          )}
+        />,
+      );
+
+      const closes = document.querySelectorAll('[aria-label="Close"]');
+      expect(closes.length).toBeGreaterThan(0);
+      for (const close of Array.from(closes)) {
+        expect(close.firstElementChild?.getAttribute('data-testid')).toBe(
+          'overlay-close',
+        );
+      }
+    });
+  });
+
   describe('a story that will not load', () => {
-    const failFirstStory = () => {
+    const failFirstStory = (icons?: StoriesIcons) => {
       const failures: (() => void)[] = [];
       render(
         <StoriesOverlay
@@ -516,14 +579,38 @@ describe('StoriesOverlay', () => {
         indexInRange: number,
         size: [number, number],
       ) => ReactElement;
+      // The slides are built outside the overlay's tree here, so the icons
+      // the overlay would hand down are supplied the same way it does.
       render(
-        <>
+        <StoriesIconsContext.Provider value={icons}>
           {buildStory(0, 0, [400, 700])}
           {buildStory(1, 1, [400, 700])}
-        </>,
+        </StoriesIconsContext.Provider>,
       );
       act(() => failures[0]());
     };
+
+    it('draws the default error icon at 48px with a thin stroke', () => {
+      failFirstStory();
+      const svg = document.querySelector('.rk-stories-error svg')!;
+
+      expect(
+        Array.from(svg.querySelectorAll('path')).map((p) =>
+          p.getAttribute('d'),
+        ),
+      ).toEqual([...kIconImageOff]);
+      expect(svg.getAttribute('width')).toBe('48');
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws the overlay’s error icon in place of the default', () => {
+      failFirstStory({ error: <i data-testid="my-error" /> });
+
+      expect(
+        document.querySelector('.rk-stories-error')!.firstElementChild,
+      ).toBe(document.querySelector('[data-testid="my-error"]'));
+    });
 
     // The player keeps one loading state, so an error panel drawn per story
     // would appear on every story slide at once.

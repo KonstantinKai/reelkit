@@ -263,6 +263,67 @@ const images: LightboxItem[] = [
 - Custom `renderControls` gets `isDownloading` + `onDownload` (only when `showDownload` on) → render `DownloadButton` when present.
 - Helper = `downloadFile` from `@reelkit/core` ([Download guide](/docs/core/guide#download)).
 
+## Icons
+
+Default icons ship with the package (no icon library needed). Replace any by name via `icons`; names left out keep default. Or swap whole controls via `renderControls` / `renderNavigation`.
+
+```tsx
+import { LightboxOverlay, CloseButton } from '@reelkit/react-lightbox';
+import { ArrowLeft, ArrowRight, Cross } from './my-icons';
+
+// Rendered as given: size each icon yourself
+<LightboxOverlay
+  isOpen={isOpen}
+  images={images}
+  onClose={handleClose}
+  icons={{
+    close: <Cross size={24} />,
+    prev: <ArrowLeft size={32} />,
+    next: <ArrowRight size={32} />,
+  }}
+/>;
+
+// A button's own icon prop wins over the overlay's `icons`
+<LightboxOverlay
+  isOpen={isOpen}
+  images={images}
+  onClose={handleClose}
+  icons={{ close: <Cross size={24} /> }}
+  renderControls={({ onClose }) => (
+    <CloseButton onClick={onClose} icon={<Cross size={28} strokeWidth={3} />} />
+  )}
+/>;
+```
+
+```ts
+type LightboxIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'soundOn'
+  | 'soundOff'
+  | 'play'
+  | 'pause'
+  | 'fullscreenEnter'
+  | 'fullscreenExit'
+  | 'download'
+  | 'error';
+
+type LightboxIcons = Partial<Record<LightboxIconKey, ReactNode>>;
+```
+
+- Precedence: component's own icon prop → nearest overlay's `icons` entry → default.
+- Sub-components inside `renderControls` / `renderNavigation` pick up the overlay's `icons` through context.
+- Each value rendered as given → consumer sizes it.
+
+| Component          | Icon props                    | Overlay keys overridden             |
+| ------------------ | ----------------------------- | ----------------------------------- |
+| `CloseButton`      | `icon`                        | `close`                             |
+| `DownloadButton`   | `icon`                        | `download`                          |
+| `SoundButton`      | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff`               |
+| `PlayPauseButton`  | `playIcon`, `pauseIcon`       | `play`, `pause`                     |
+| `FullscreenButton` | `enterIcon`, `exitIcon`       | `fullscreenEnter`, `fullscreenExit` |
+
 ## LightboxOverlay Props
 
 Type: `LightboxOverlayProps`.
@@ -279,6 +340,7 @@ Type: `LightboxOverlayProps`.
 | `autoAdvanceInterval` | `number`                                         | `5000`            | Image time during slideshow, ms, counted once loaded                                                                                                                       |
 | `showDownload`        | `boolean`                                        | `false`           | Download button for active item (see Download)                                                                                                                             |
 | `apiRef`              | `MutableRefObject<ReelApi>`                      | -                 | Ref to Reel API                                                                                                                                                            |
+| `icons`               | `LightboxIcons`                                  | -                 | Replace default icons by name; rendered as given, size them yourself (see Icons)                                                                                           |
 | `renderControls`      | `(props: ControlsRenderProps) => ReactNode`      | -                 | Custom controls, replace default close button, counter, fullscreen toggle                                                                                                  |
 | `renderNavigation`    | `(props: NavigationRenderProps) => ReactNode`    | -                 | Custom nav, replace default prev/next arrows                                                                                                                               |
 | `renderInfo`          | `(props: InfoRenderProps) => ReactNode`          | -                 | Custom info overlay, replace default title + description gradient. Return null to hide.                                                                                    |
@@ -319,14 +381,16 @@ Type: `LightboxUrlOverlayProps`. Takes every visual/behavior prop above except `
 
 Reusable sub-components for composing custom controls via `renderControls`.
 
-| Component          | Description                                                                                                                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CloseButton`      | Default X close button. `CloseButtonProps`: `onClick`, `className?`, `style?`.                                                                                                                                                                                                       |
-| `Counter`          | Image counter pill showing "1 / 3". `CounterProps`: `currentIndex` (zero-based), `count`, `className?`, `style?`.                                                                                                                                                                    |
-| `FullscreenButton` | Fullscreen toggle button (Maximize/Minimize icon). `FullscreenButtonProps`: `isFullscreen`, `onToggle`, `className?`, `style?`.                                                                                                                                                      |
-| `SoundButton`      | Mute/unmute toggle for video slides (Volume2/VolumeX icon). Included automatically in the `renderControls` from `useVideoSlideRenderer`. Standalone inside custom controls, read sound state via `useSoundState`. `SoundButtonProps`: `isMuted`, `onToggle`, `className?`, `style?`. |
-| `PlayPauseButton`  | Slideshow toggle (Play/Pause icon, `aria-pressed` while playing). `PlayPauseButtonProps`: `isPlaying`, `onToggle`, `className?`, `style?`. Default controls show it when `autoAdvance` on.                                                                                           |
-| `DownloadButton`   | Download button (Download icon), disabled while downloading. `DownloadButtonProps`: `isDownloading`, `onClick`, `className?`, `style?`. Default controls show it when `showDownload` on.                                                                                             |
+| Component          | Description                                                                                                                                                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CloseButton`      | Default X close button. `CloseButtonProps`: `onClick`, `icon?`, `className?`, `style?`.                                                                                                                                                                                                                               |
+| `Counter`          | Image counter pill showing "1 / 3". `CounterProps`: `currentIndex` (zero-based), `count`, `className?`, `style?`.                                                                                                                                                                                                     |
+| `FullscreenButton` | Fullscreen toggle button (Maximize/Minimize icon). `FullscreenButtonProps`: `isFullscreen`, `onToggle`, `enterIcon?`, `exitIcon?`, `className?`, `style?`.                                                                                                                                                            |
+| `SoundButton`      | Mute/unmute toggle for video slides (Volume2/VolumeX icon). Included automatically in the `renderControls` from `useVideoSlideRenderer`. Standalone inside custom controls, read sound state via `useSoundState`. `SoundButtonProps`: `isMuted`, `onToggle`, `soundOnIcon?`, `soundOffIcon?`, `className?`, `style?`. |
+| `PlayPauseButton`  | Slideshow toggle (Play/Pause icon, `aria-pressed` while playing). `PlayPauseButtonProps`: `isPlaying`, `onToggle`, `playIcon?`, `pauseIcon?`, `className?`, `style?`. Default controls show it when `autoAdvance` on.                                                                                                 |
+| `DownloadButton`   | Download button (Download icon), disabled while downloading. `DownloadButtonProps`: `isDownloading`, `onClick`, `icon?`, `className?`, `style?`. Default controls show it when `showDownload` on.                                                                                                                     |
+
+Icon props on each button win over the overlay's `icons` (see Icons).
 
 ```tsx
 import {

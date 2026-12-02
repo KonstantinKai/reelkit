@@ -188,21 +188,18 @@ ReelKit 任何时候只往 DOM 里渲染 **3 张幻灯片**，可以扛住 10,00
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 ### @reelkit/react-lightbox [#reelkit-react-lightbox]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 ### @reelkit/react-stories-player [#reelkit-react-stories-player]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
 
 </FrameworkVariant>
 
@@ -218,21 +215,18 @@ ReelKit 任何时候只往 DOM 里渲染 **3 张幻灯片**，可以扛住 10,00
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 ### @reelkit/angular-lightbox [#reelkit-angular-lightbox]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 ### @reelkit/angular-stories-player [#reelkit-angular-stories-player]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
 
 </FrameworkVariant>
 
@@ -246,45 +240,22 @@ ReelKit 任何时候只往 DOM 里渲染 **3 张幻灯片**，可以扛住 10,00
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
 ### @reelkit/vue-lightbox [#reelkit-vue-lightbox]
 
 - `@reelkit/vue`
 - `vue` >= 3.0.0
-- `lucide-vue-next` >= 0.400.0
 
 ### @reelkit/vue-stories-player [#reelkit-vue-stories-player]
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
 
 </FrameworkVariant>
-
-<FrameworkVariant for="react">
 
 <Callout type="info">
-  `lucide-react` 只用于默认图标。如果你通过 `renderControls` 和 `renderNavigation`（Stories Player 上是 `renderHeader` 和 `renderNavigation`）提供自己的控件和导航，就可以不装它。
+  Lightbox 和各个播放器自己绘制默认图标，因此不需要任何图标库。可以通过 `icons` 属性按名称替换其中任意一个。
 </Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="angular">
-
-<Callout type="info">
-  `lucide-angular` 只用于默认图标。如果你通过模板插槽（`rkPlayerControls` 和 `rkPlayerNavigation`、`rkLightboxControls` 和 `rkLightboxNavigation`、`rkStoriesHeader` 和 `rkStoriesNavigation`）提供自己的控件和导航，就可以不装它。
-</Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="vue">
-
-<Callout type="info">
-  `lucide-vue-next` 只用于默认图标。如果你通过作用域插槽 `#controls` 和 `#navigation`（Stories Player 上是 `#header` 和 `#navigation`）提供自己的控件和导航，就可以不装它。
-</Callout>
-
-</FrameworkVariant>
 
 ## TypeScript [#typescript]
 

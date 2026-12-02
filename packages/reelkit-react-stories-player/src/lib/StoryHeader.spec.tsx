@@ -1,6 +1,8 @@
 import { render, act } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+import { kIconPause, kIconVolume2, kIconX } from '@reelkit/react';
 import { StoryHeader } from './StoryHeader';
+import { StoriesIconsContext } from './icons';
 
 const author = { id: '1', name: 'Alice', avatar: 'alice.jpg' };
 const verifiedAuthor = { ...author, verified: true };
@@ -194,5 +196,107 @@ describe('StoryHeader', () => {
     );
     const header = container.querySelector('.rk-stories-header') as HTMLElement;
     expect(header?.classList.contains('rk-stories-header--hidden')).toBe(false);
+  });
+});
+
+describe('StoryHeader icons', () => {
+  const drawnGlyph = (root: Element) =>
+    Array.from(root.querySelectorAll('svg path')).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  const button = (container: Element, label: string) =>
+    container.querySelector(`[aria-label="${label}"]`)!;
+
+  it('draws the default close, sound and pause icons at their usual sizes', () => {
+    const { container } = render(
+      <StoryHeader
+        author={author}
+        onClose={vi.fn()}
+        isVideo
+        onToggleSound={vi.fn()}
+        onTogglePause={vi.fn()}
+      />,
+    );
+
+    const close = button(container, 'Close');
+    expect(drawnGlyph(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+    expect(drawnGlyph(button(container, 'Mute'))).toEqual([...kIconVolume2]);
+    expect(
+      button(container, 'Mute').querySelector('svg')!.getAttribute('width'),
+    ).toBe('20');
+    expect(drawnGlyph(button(container, 'Pause'))).toEqual([...kIconPause]);
+    for (const svg of Array.from(
+      container.querySelectorAll('.rk-stories-header-actions svg'),
+    )) {
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('swaps toggle icons per state, keeping the default for the state not overridden', () => {
+    const icons = {
+      soundOff: <i data-testid="muted" />,
+      play: <i data-testid="play" />,
+    };
+    const { container, rerender } = render(
+      <StoryHeader
+        author={author}
+        onClose={vi.fn()}
+        isVideo
+        isMuted
+        isPaused
+        onToggleSound={vi.fn()}
+        onTogglePause={vi.fn()}
+        icons={icons}
+      />,
+    );
+    expect(
+      button(container, 'Unmute').firstElementChild?.getAttribute(
+        'data-testid',
+      ),
+    ).toBe('muted');
+    expect(
+      button(container, 'Play').firstElementChild?.getAttribute('data-testid'),
+    ).toBe('play');
+
+    rerender(
+      <StoryHeader
+        author={author}
+        onClose={vi.fn()}
+        isVideo
+        onToggleSound={vi.fn()}
+        onTogglePause={vi.fn()}
+        icons={icons}
+      />,
+    );
+    expect(drawnGlyph(button(container, 'Mute'))).toEqual([...kIconVolume2]);
+    expect(drawnGlyph(button(container, 'Pause'))).toEqual([...kIconPause]);
+    expect(button(container, 'Play')).toBeNull();
+  });
+
+  it('prefers its own icons over the overlay’s, and the overlay’s over the defaults', () => {
+    const { container } = render(
+      <StoriesIconsContext.Provider
+        value={{
+          close: <i data-testid="overlay-close" />,
+          pause: <i data-testid="overlay-pause" />,
+        }}
+      >
+        <StoryHeader
+          author={author}
+          onClose={vi.fn()}
+          onTogglePause={vi.fn()}
+          icons={{ close: <i data-testid="own-close" /> }}
+        />
+      </StoriesIconsContext.Provider>,
+    );
+
+    expect(
+      button(container, 'Close').firstElementChild?.getAttribute('data-testid'),
+    ).toBe('own-close');
+    expect(
+      button(container, 'Pause').firstElementChild?.getAttribute('data-testid'),
+    ).toBe('overlay-pause');
   });
 });

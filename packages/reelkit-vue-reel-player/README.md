@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/vue-reel-player"><img src="https://img.shields.io/npm/v/@reelkit/vue-reel-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-6.3%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-6.5%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-97%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://vue-demo.reelkit.dev/reel-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/reel.gif" width="240" alt="A full-screen reel player on a phone: a swipe up moves to a three-photo post, a swipe sideways shows its next photo, and a swipe down returns to the first post." /></a>
 </p>
 
-Instagram Reels / TikTok-style video player for Vue 3. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~6.3 kB gzip.
+Instagram Reels / TikTok-style video player for Vue 3. Opens as a full-screen overlay with vertical swipe navigation. Handles video autoplay, sound continuity on iOS, and multi-media posts. ~6.5 kB gzip.
 
 **[Live Demo](https://vue-demo.reelkit.dev/reel-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/vue-reel-player @reelkit/vue lucide-vue-next
+npm install @reelkit/vue-reel-player @reelkit/vue
 ```
 
 Requires Vue 3.3 or later.
@@ -69,6 +69,7 @@ const content: ContentItem[] = [
 - Instagram-style indicator dots
 - Keyboard navigation (Arrow keys, Escape)
 - Desktop navigation arrows
+- Built-in icons, no icon library needed — replace any of them by name through `icons`
 - iOS sound continuity via shared `<video>` element
 - Video position memory across slide changes
 - Playback timeline bar over long videos, scrubbable, with buffered ranges
@@ -113,6 +114,32 @@ inner media item, and `activeIndex` and `count` count the inner carousel.
 | `wheelDebounceMs`            | `number`                        | `200`            | Wheel debounce duration (ms)                                   |
 | `transitionDuration`         | `number`                        | `300`            | Transition duration (ms)                                       |
 | `swipeDistanceFactor`        | `number`                        | `0.12`           | Swipe threshold (0-1)                                          |
+| `icons`                      | `ReelPlayerIcons`               | -                | Icon components that replace the defaults by name              |
+
+## Icons
+
+The default icons ship with the package. Pass `icons` to replace any of them
+by name: `close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`,
+`soundOff`, `like`, `error`. Each value is a Vue component rendered without
+props, so size it yourself; a name left out keeps its default.
+
+```vue
+<script setup lang="ts">
+import type { ReelPlayerIcons } from '@reelkit/vue-reel-player';
+import CloseIcon from './CloseIcon.vue';
+
+const icons: ReelPlayerIcons = { close: CloseIcon };
+</script>
+
+<template>
+  <ReelPlayerOverlay v-model:is-open="open" :content="content" :icons="icons" />
+</template>
+```
+
+A component's own icon prop (`icon`, `soundOnIcon`, `likeIcon`, and so on)
+wins over the overlay's `icons`, which wins over the default. Components you
+render in the `#controls`, `#navigation`, `#slideOverlay` and `#error` slots
+inherit the overlay's `icons`.
 
 ## Events
 
@@ -245,17 +272,18 @@ For composing your own controls or slides inside the slots:
 
 | Component          | Props                                                                                                                                                                              | Description                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `CloseButton`      | `onClick: () => void` (required), `className` (default `'rk-reel-close-btn'`), `style: CSSProperties`                                                                              | Circular close icon, top right                                                   |
-| `SoundButton`      | `disabled` (default `false`), `className` (default `'rk-reel-sound-btn'`), `style: CSSProperties`                                                                                  | Mute toggle; needs the overlay's `SoundProvider`, hidden while sound is disabled |
-| `PlayerControls`   | `onClose: () => void` (required), `showSound` (default `false`), `soundDisabled` (default `false`)                                                                                 | The default controls: `CloseButton` plus an optional `SoundButton`               |
+| `CloseButton`      | `onClick: () => void` (required), `className` (default `'rk-reel-close-btn'`), `style: CSSProperties`, `icon`                                                                      | Circular close icon, top right                                                   |
+| `SoundButton`      | `disabled` (default `false`), `className` (default `'rk-reel-sound-btn'`), `style: CSSProperties`, `soundOnIcon`, `soundOffIcon`                                                   | Mute toggle; needs the overlay's `SoundProvider`, hidden while sound is disabled |
+| `PlayerControls`   | `onClose: () => void` (required), `showSound` (default `false`), `soundDisabled` (default `false`), `icons` (`close`, `soundOn`, `soundOff`)                                       | The default controls: `CloseButton` plus an optional `SoundButton`               |
 | `ImageSlide`       | `src` (required), `size: [number, number]` (required), `onReady`, `onError`                                                                                                        | Image slide, `object-fit: cover`, lazy loaded                                    |
 | `VideoSlide`       | `src`, `aspectRatio`, `size`, `isActive`, `slideKey` (all required), `poster`, `isInnerActive` (default `true`), `containerStyle`, `onVideoRef`, `onReady`, `onWaiting`, `onError` | Video slide on the shared `<video>` element, keeps its playback position         |
-| `SlideOverlay`     | `author: { name, avatar }`, `description`, `likes`                                                                                                                                 | Bottom gradient with author, two-line description and like count                 |
+| `SlideOverlay`     | `author: { name, avatar }`, `description`, `likes`, `likeIcon`                                                                                                                     | Bottom gradient with author, two-line description and like count                 |
 | `TimelineBar`      | `class`, `style: CSSProperties`                                                                                                                                                    | Scrubbable playback bar; reads the nearest `TimelineProvider`                    |
 | `LoadingIndicator` | -                                                                                                                                                                                  | Default wave loader                                                              |
-| `ErrorIndicator`   | -                                                                                                                                                                                  | Default "Content unavailable" state                                              |
+| `ErrorIndicator`   | `icon`                                                                                                                                                                             | Default "Content unavailable" state                                              |
 
-`TimelineBarProps` is exported for typing a wrapper around the bar.
+`TimelineBarProps` is exported for typing a wrapper around the bar, and
+`ErrorIndicatorProps` for the error indicator.
 
 | Export                         | Description                                                                                                  |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -278,6 +306,8 @@ For composing your own controls or slides inside the slots:
 | `ReelPlayerApi`                | `ReelExpose & { close: () => void }`                                                      |
 | `ReelPlayerOverlayProps<T>`    | Props of `ReelPlayerOverlay`, with `content: T[]`                                         |
 | `ReelPlayerUrlOverlayProps<T>` | Props of `ReelPlayerUrlOverlay`, with `content: T[]`                                      |
+| `ReelPlayerIcons`              | Value of `icons`: `Partial<Record<ReelPlayerIconKey, Component>>`                         |
+| `ReelPlayerIconKey`            | Names of the player icons, listed under [Icons](#icons)                                   |
 
 The slot-scope types are listed under [Scoped Slots](#scoped-slots).
 `UrlAdapter`, `UrlCodec`, `UrlLocator` and `TwoAxisPosition` are re-exported

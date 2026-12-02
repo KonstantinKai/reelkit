@@ -3,13 +3,10 @@ import {
   Component,
   input,
   output,
+  type TemplateRef,
 } from '@angular/core';
-import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  X,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
+import { lightboxIconDefaults } from '../lightbox-icons/lightbox-icons';
 
 /**
  * Close button sub-component. Renders the default X button used in the
@@ -25,14 +22,7 @@ import {
 @Component({
   selector: 'rk-close-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ X }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <button
       [class]="className()"
@@ -41,7 +31,11 @@ import {
       aria-label="Close gallery"
       type="button"
     >
-      <lucide-angular [img]="XIcon" [size]="24" />
+      <rk-overlay-icon-outlet
+        name="close"
+        [icon]="icon()"
+        [fallback]="defaultIcons.close"
+      />
     </button>
   `,
 })
@@ -49,8 +43,14 @@ export class RkCloseButtonComponent {
   /** Optional additional CSS class. Defaults to `"rk-lightbox-close"`. */
   readonly className = input<string>('rk-lightbox-close');
 
+  /**
+   * Template drawn in place of the default icon. Wins over the overlay's
+   * `icons.close`.
+   */
+  readonly icon = input<TemplateRef<void>>();
+
   /** Emitted when the button is clicked. */
   readonly clicked = output<void>();
 
-  protected readonly XIcon = X;
+  protected readonly defaultIcons = lightboxIconDefaults;
 }

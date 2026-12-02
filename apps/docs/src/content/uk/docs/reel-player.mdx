@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 Повноекранний компонент відеоплеєра у стилі Instagram Reels чи TikTok на основі `@reelkit/react-reel-player`.
 
@@ -134,7 +136,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-react` для іконок. Якщо ви віддаєте перевагу іншій бібліотеці іконок, скористайтеся `renderControls` та `renderNavigation` , щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через `renderControls` і `renderNavigation`.
 </Callout>
 
 ## Швидкий старт [#quick-start]
@@ -147,7 +149,6 @@ The `ReelPlayerOverlay` рендерить повноекранний оверл
   code={fullCode}
   title="ReelPlayerPage.tsx"
   stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 Повний сценарій, сітку мініатюр, що відкриває плеєр і повертає глядача туди, де він зупинився, показує [рецепт «Від сітки до плеєра»](/docs/recipes/grid-to-player).
@@ -199,6 +200,22 @@ The `ReelPlayerOverlay` рендерить повноекранний оверл
 Налаштуйте окремі слайди всередині мультимедійних каруселей через `renderNestedSlide`. Use `props.defaultContent` щоб загорнути стандартний ImageSlide чи VideoSlide або замінити його повністю:
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### Іконки [#icons]
+
+Передайте `icons`, щоб замінити будь-яку стандартну іконку за назвою; назви, які ви не вказали, лишаються стандартними. Кожне значення рендериться як є, тож розмір іконки задавайте самі.
+
+<CodeBlock code={icons} language="tsx" />
+
+Ключі (`ReelPlayerIconKey`): `close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`. `prev` і `next` — стрілки вертикальної стрічки; `nestedPrev` і `nestedNext` — стрілки допису з кількома медіа. Тип мапи — `ReelPlayerIcons`, частковий запис цих ключів у `ReactNode`.
+
+Іконка обирається в такому порядку: власний пропс іконки компонента, потім запис `icons` найближчого оверлея, потім стандартна. Підкомпоненти, які ви рендерите всередині `renderControls`, `renderNavigation` чи `renderSlideOverlay`, теж підхоплюють `icons` оверлея, тож власні елементи керування зберігають ваші іконки без повторного передавання.
+
+| Компонент | Пропси іконок | Ключі оверлея, які вони перекривають |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## Стан в URL [#url-state]
 
@@ -275,6 +292,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Елемент, у який рендериться оверлей. Функцію, як-от `() => ref.current`, читають, коли оверлей відкривається. Див. [Шрифти та тематичні корені](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Співвідношення ширини до висоти контейнера плеєра на десктопі. На ширині 768px і вужче плеєр завжди займає всю область перегляду. Нульове, від’ємне чи нескінченне значення замінюється на 9/16. |
 | `content` | `T[]` | required | Масив елементів вмісту (узагальнений тип, типово ContentItem) |
+| `icons` | `ReelPlayerIcons` | - | Іконки, що замінюють стандартні за назвою. Кожна рендериться як є, тож розмір задавайте самі. Див. [Іконки](#icons). |
 | `initialIndex` | `number` | 0 | Початковий індекс слайда |
 | `initialInnerIndex` | `number` | 0 | Індекс внутрішнього медіа, з якого відкриватися, лише для початково видимого допису — дає змогу двовісному URL вести просто до потрібного зображення мультимедійного допису. Ігнорується, щойно плеєр відкрито й користувач починає гортати. |
 | `isOpen` | `boolean` | required | Керує видимістю оверлея. Для стану відкриття, керованого URL, беріть окремий ReelPlayerUrlOverlay — дивіться розділ про стан в URL нижче. |
@@ -385,19 +403,25 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+Мапа `icons` та її ключі, `ReelPlayerIconKey`. Див. [Іконки](#icons).
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## Sub-Components [#sub-components]
 
 Повторно використовувані блоки, експортовані для складання власних render props:
 
 ### CloseButton [#closebutton]
 
-Окрема кнопка закриття зі стандартними стилями плеєра. Використовуйте всередині `renderControls`.
+Окрема кнопка закриття зі стандартними стилями плеєра. Використовуйте всередині `renderControls`. Передайте `icon`, щоб замінити хрестик; він має пріоритет над `icons.close` оверлея.
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Окремий перемикач звуку. Має бути всередині `SoundProvider` (ReelPlayerOverlay додає його автоматично).
+Окремий перемикач звуку. Має бути всередині `SoundProvider` (ReelPlayerOverlay додає його автоматично). `soundOnIcon` і `soundOffIcon` замінюють дві його іконки та мають пріоритет над `icons.soundOn` і `icons.soundOff` оверлея.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -409,7 +433,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 ### SlideOverlay [#slideoverlay]
 
-Стандартний градієнтний оверлей з автором, описом і лайками. Показується автоматично, коли у вмісті є потрібні поля. Через `renderSlideOverlay` його можна замінити або сховати.
+Стандартний градієнтний оверлей з автором, описом і лайками. Показується автоматично, коли у вмісті є потрібні поля. Через `renderSlideOverlay` його можна замінити або сховати. `likeIcon` замінює сердечко біля кількості лайків і має пріоритет над `icons.like` оверлея.
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

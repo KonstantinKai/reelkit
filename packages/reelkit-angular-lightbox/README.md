@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/angular-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/angular-lightbox?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-19.1%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-19.9%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-95%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://angular-demo.reelkit.dev/image-preview?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/lightbox.gif" width="240" alt="An image lightbox on a phone: tapping a gallery thumbnail opens it full screen, two sideways swipes page to the third photo, and a swipe up closes it back to the gallery." /></a>
 </p>
 
-Image gallery lightbox for Angular — opens full-screen with swipe navigation, keyboard controls, and transition effects. Every part of the UI is replaceable via template slots. ~19.1 kB gzip.
+Image gallery lightbox for Angular — opens full-screen with swipe navigation, keyboard controls, and transition effects. Every part of the UI is replaceable via template slots. ~19.9 kB gzip.
 
 **[Live Demo](https://angular-demo.reelkit.dev/image-preview?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/angular-lightbox @reelkit/angular lucide-angular
+npm install @reelkit/angular-lightbox @reelkit/angular
 ```
 
 Register the stylesheet once, any of three equivalent ways:
@@ -89,6 +89,7 @@ export class GalleryComponent {
 - Template slots — `rkLightboxControls`, `rkLightboxNavigation`, `rkLightboxInfo`, `rkLightboxSlide`, `rkLightboxLoading`, `rkLightboxError` to override any part
 - Slideshow (opt-in) — `autoAdvance` plays the gallery on its own: images after they load, videos when they end, paused while the mouse is on a control
 - Download (opt-in) — `showDownload` adds a button that saves the active item, from `downloadUrl` when the preview is a resized copy
+- Built-in icons — no icon library to install; `icons` replaces any of them by name with your own `ng-template`
 - Sub-components — `RkCloseButtonComponent`, `RkCounterComponent`, `RkFullscreenButtonComponent`, `RkSoundButtonComponent`, `RkPlayPauseButtonComponent`, `RkDownloadButtonComponent`, `RkLightboxVideoSlideComponent`
 - Shareable URLs — `<rk-lightbox-url-overlay>` opens itself from the address bar
 - `rkSwipeToClose` directive for dismissing the overlay by swipe
@@ -139,6 +140,7 @@ export class GalleryComponent {
 | `autoAdvance`           | `boolean`               | `false`           | Play the gallery as a slideshow           |
 | `autoAdvanceInterval`   | `number`                | `5000`            | Image time in a slideshow (ms), from load |
 | `showDownload`          | `boolean`               | `false`           | Add a download button                     |
+| `icons`                 | `LightboxIcons`         | —                 | Replace default icons by name             |
 
 Each slot also has a template input — `controlsTemplate`, `navigationTemplate`, `infoTemplate`, `slideTemplate`, `loadingTemplate`, `errorTemplate` — taking a `TemplateRef` with the slot's context. An input wins over the projected directive; projecting the directive is the usual way.
 
@@ -165,6 +167,31 @@ interface LightboxItem {
   downloadUrl?: string; // what the download button saves; defaults to src
   downloadName?: string; // file name; defaults to the URL's last segment
 }
+
+type LightboxIconKey =
+  | 'close'
+  | 'prev'
+  | 'next'
+  | 'soundOn'
+  | 'soundOff'
+  | 'play'
+  | 'pause'
+  | 'fullscreenEnter'
+  | 'fullscreenExit'
+  | 'download'
+  | 'error';
+
+type LightboxIcons = Partial<Record<LightboxIconKey, TemplateRef<void>>>;
+```
+
+Icons are picked in this order: a button's own icon input, then the
+overlay's `icons` entry, then the default. Buttons inside custom slot
+templates inherit the overlay's `icons`. Templates render as given, so size
+the icon inside them:
+
+```html
+<ng-template #closeIcon><my-icon name="close" [size]="24" /></ng-template>
+<rk-lightbox-overlay [icons]="{ close: closeIcon }" … />
 ```
 
 The `rkLightboxControls` context also carries `isAutoAdvancing` and
@@ -177,14 +204,14 @@ feature is on. The `rkLightboxSlide` context carries `autoAdvance` and
 
 Use these inside custom `rkLightboxControls` templates:
 
-| Component                     | Selector               | Description                                                              |
-| ----------------------------- | ---------------------- | ------------------------------------------------------------------------ |
-| `RkCloseButtonComponent`      | `rk-close-button`      | Close button; `[className]` (default `'rk-lightbox-close'`), `(clicked)` |
-| `RkCounterComponent`          | `rk-counter`           | "1 / 10" counter; `[currentIndex]`, `[count]` (both required)            |
-| `RkFullscreenButtonComponent` | `rk-fullscreen-button` | Fullscreen toggle; `[isFullscreen]` (required), `(toggled)`              |
-| `RkSoundButtonComponent`      | `rk-sound-button`      | Mute/unmute toggle; `[muted]` (required), `(toggled)`                    |
-| `RkPlayPauseButtonComponent`  | `rk-play-pause-button` | Slideshow toggle; `[playing]` (required), `(toggled)`                    |
-| `RkDownloadButtonComponent`   | `rk-download-button`   | Download button; `[downloading]` (required), `(pressed)`                 |
+| Component                     | Selector               | Description                                                                              |
+| ----------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| `RkCloseButtonComponent`      | `rk-close-button`      | Close button; `[className]` (default `'rk-lightbox-close'`), `[icon]`, `(clicked)`       |
+| `RkCounterComponent`          | `rk-counter`           | "1 / 10" counter; `[currentIndex]`, `[count]` (both required)                            |
+| `RkFullscreenButtonComponent` | `rk-fullscreen-button` | Fullscreen toggle; `[isFullscreen]` (required), `[enterIcon]`, `[exitIcon]`, `(toggled)` |
+| `RkSoundButtonComponent`      | `rk-sound-button`      | Mute/unmute toggle; `[muted]` (required), `[soundOnIcon]`, `[soundOffIcon]`, `(toggled)` |
+| `RkPlayPauseButtonComponent`  | `rk-play-pause-button` | Slideshow toggle; `[playing]` (required), `[playIcon]`, `[pauseIcon]`, `(toggled)`       |
+| `RkDownloadButtonComponent`   | `rk-download-button`   | Download button; `[downloading]` (required), `[icon]`, `(pressed)`                       |
 
 ### RkLightboxVideoSlideComponent
 

@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 一个全屏的 Instagram Reels / TikTok 风格视频播放器组件，基于 `@reelkit/react-reel-player`.
 
@@ -126,7 +128,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认控件使用 `lucide-react` 作为图标。如果你想换一套图标库，可以用 `renderControls` 和 `renderNavigation` 提供自己的实现。
+  默认图标随包一起提供。可以通过 `icons` 属性按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `renderControls` 和 `renderNavigation` 替换整组控件。
 </Callout>
 
 ## 快速上手 [#quick-start]
@@ -138,9 +140,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 <Sandbox
   code={fullCode}
   title="ReelPlayerPage.tsx"
-  stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
-/>
+  stackblitzDeps={['@reelkit/react-reel-player']}/>
 
 完整流程，即从缩略图网格打开播放器、关闭后回到用户停下的位置，请查看[从网格到播放器示例](/docs/recipes/grid-to-player)。
 
@@ -191,6 +191,22 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 用 `renderNestedSlide`定制多媒体轮播内部的单张幻灯片。用 `props.defaultContent` 包裹默认的 ImageSlide/VideoSlide，或者完全替换它：
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### 图标 [#icons]
+
+传入 `icons` 即可按名称替换任意默认图标；未列出的名称保留默认图标。每个值都按原样渲染，所以请自行设置图标尺寸。
+
+<CodeBlock code={icons} language="tsx" />
+
+键名（`ReelPlayerIconKey`）：`close`、`prev`、`next`、`nestedPrev`、`nestedNext`、`soundOn`、`soundOff`、`like`、`error`。`prev` 和 `next` 是竖向信息流的箭头；`nestedPrev` 和 `nestedNext` 是多媒体帖子内的箭头。该映射的类型是 `ReelPlayerIcons`，即以这些键映射到 `ReactNode` 的部分记录。
+
+图标按以下顺序选取：组件自身的图标属性，然后是最近一层浮层的 `icons` 条目，最后是默认图标。在 `renderControls`、`renderNavigation` 或 `renderSlideOverlay` 中渲染的子组件同样会读取浮层的 `icons`，因此自定义控件无需再次传入也能沿用你的图标。
+
+| 组件 | 图标属性 | 覆盖的浮层键名 |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## URL 状态 [#url-state]
 
@@ -267,6 +283,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | 浮层渲染进的元素。函数形式（如 `() => ref.current`）在浮层打开时读取。参见 [字体与主题根元素](#fonts-and-themed-roots)。 |
 | `aspectRatio` | `number` | 9/16 (0.5625) | 桌面端播放器容器的宽高比。宽度在 768px 及以下时，播放器始终占满整个视口。为零、为负或非有限的值会回退到 9/16。 |
 | `content` | `T[]` | 必填 | 内容条目数组（泛型，默认为 ContentItem） |
+| `icons` | `ReelPlayerIcons` | - | 按名称替换默认图标的图标。每个都按原样渲染，所以请自行设置尺寸。参见[图标](#icons)。 |
 | `initialIndex` | `number` | 0 | 起始幻灯片索引 |
 | `initialInnerIndex` | `number` | 0 | 打开时定位的内层媒体索引，只对最初可见的那条帖子生效 —— 让双轴 URL 能直达多媒体帖子里的某一张图。播放器打开后用户一开始导航就会忽略它。 |
 | `isOpen` | `boolean` | 必填 | 控制浮层的显示。如果希望由 URL 驱动打开状态，请改用独立的 ReelPlayerUrlOverlay —— 见下面的 URL 状态。 |
@@ -377,19 +394,25 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+`icons` 映射及其键名 `ReelPlayerIconKey`。参见[图标](#icons)。
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## 子组件 [#sub-components]
 
 对外导出的可复用积木，用于在自定义 render props 中组合：
 
 ### CloseButton [#closebutton]
 
-带默认播放器样式的独立关闭按钮。在 `renderControls`.
+带默认播放器样式的独立关闭按钮。在 `renderControls` 中使用。传入 `icon` 可替换 ✕，它优先于浮层的 `icons.close`。
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-独立的声音开关。必须位于 `SoundProvider` 内部（ReelPlayerOverlay 会自动提供）。
+独立的声音开关。必须位于 `SoundProvider` 内部（ReelPlayerOverlay 会自动提供）。`soundOnIcon` 和 `soundOffIcon` 替换它的两个图标，并优先于浮层的 `icons.soundOn` 和 `icons.soundOff`。
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -401,7 +424,7 @@ import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw
 
 ### SlideOverlay [#slideoverlay]
 
-默认的渐变浮层，显示作者、描述和点赞。当内容具备所需字段时自动渲染。用 `renderSlideOverlay` 可以替换或隐藏它。
+默认的渐变浮层，显示作者、描述和点赞。当内容具备所需字段时自动渲染。用 `renderSlideOverlay` 可以替换或隐藏它。`likeIcon` 替换点赞数旁边的爱心图标，并优先于浮层的 `icons.like`。
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

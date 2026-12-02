@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Component } from '@angular/core';
+import { kIconPause, kIconVolume2, kIconX } from '@reelkit/angular';
 import { RkStoryHeaderComponent } from './story-header.component';
 
 const author = { id: 'a1', name: 'Alice', avatar: '/alice.jpg' };
@@ -174,5 +176,69 @@ describe('RkStoryHeaderComponent', () => {
     }
 
     expect(events.sort()).toEqual(['closed', 'pause', 'sound']);
+  });
+});
+
+describe('RkStoryHeaderComponent icons', () => {
+  const glyphOf = (root: Element | null) =>
+    Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('draws the default close, sound and pause icons at their usual sizes', () => {
+    TestBed.configureTestingModule({ imports: [RkStoryHeaderComponent] });
+    const root = createHeader({
+      isVideo: true,
+      showSoundButton: true,
+      showPauseButton: true,
+    }).nativeElement as HTMLElement;
+
+    const close = root.querySelector('[aria-label="Close"]')!;
+    expect(glyphOf(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+    const mute = root.querySelector('[aria-label="Mute"]')!;
+    expect(glyphOf(mute)).toEqual([...kIconVolume2]);
+    expect(mute.querySelector('svg')!.getAttribute('width')).toBe('20');
+    expect(glyphOf(root.querySelector('[aria-label="Pause"]'))).toEqual([
+      ...kIconPause,
+    ]);
+  });
+
+  it('swaps toggle icons per state, keeping the default for the state not overridden', () => {
+    @Component({
+      template: `
+        <ng-template #muted><i data-testid="muted"></i></ng-template>
+        <rk-story-header
+          [author]="author"
+          [isVideo]="true"
+          [isMuted]="isMuted"
+          [showSoundButton]="true"
+          [icons]="{ soundOff: muted }"
+        />
+      `,
+      imports: [RkStoryHeaderComponent],
+    })
+    class ToggleHost {
+      author = author;
+      isMuted = true;
+    }
+
+    TestBed.configureTestingModule({ imports: [ToggleHost] });
+    const fixture = TestBed.createComponent(ToggleHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(
+      root.querySelector('[aria-label="Unmute"] [data-testid="muted"]'),
+    ).not.toBeNull();
+
+    fixture.componentInstance.isMuted = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="muted"]')).toBeNull();
+    expect(glyphOf(root.querySelector('[aria-label="Mute"]'))).toEqual([
+      ...kIconVolume2,
+    ]);
   });
 });

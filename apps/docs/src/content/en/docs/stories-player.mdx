@@ -49,6 +49,8 @@ import storiesapi2 from '../../snippets/stories-player/storiesapi-2.ts?raw';
 import customStoryTypes from '../../snippets/stories-player/custom-story-types.tsx?raw';
 import theming from '../../snippets/stories-player/theming.css?raw';
 import portalContainer from '../../snippets/stories-player/portal-container.tsx?raw';
+import icons from '../../snippets/stories-player/icons.tsx?raw';
+import storiesicons from '../../snippets/stories-player/storiesicons.ts?raw';
 
 An Instagram-style stories player overlay for React using `@reelkit/react-stories-player`.
 
@@ -138,7 +140,7 @@ Don't forget to import the styles:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  The default header uses `lucide-react` for icons. If you prefer a different icon library, use `renderHeader` and `renderNavigation` to provide your own.
+  The default icons ship with the package. Replace any of them by name through the `icons` prop (see [Icons](#icons)), or swap whole controls through `renderHeader` and `renderNavigation`.
 </Callout>
 
 ## Quick Start [#quick-start]
@@ -254,6 +256,7 @@ By default one progress bar and one header sit above the player and switch to th
 | `apiRef` | `MutableRefObject<StoriesApi \| null>` | - | Ref to access the imperative StoriesApi |
 | `desktopLayout` | `'single' \| 'carousel'` | 'single' | Desktop layout. 'carousel' shows neighbouring groups as preview cards beside the active story and slides between groups. Phones always show the story alone. The type is exported as `DesktopLayout`. |
 | `chromePlacement` | `'overlay' \| 'group'` | 'overlay' | Where the progress bar and header live. 'overlay' draws one copy above the player; 'group' draws one inside every group slide, so both turn with the group. The type is exported as `ChromePlacement`. |
+| `icons` | `StoriesIcons` | - | Icons that replace the defaults by name. Each is rendered as given, so size it yourself. See [Icons](#icons). |
 | `viewed` | `StoriesViewedStateController` | - | What the viewer has seen, from createStoriesViewedStateController(). Groups resume on their first unseen story, every story shown is recorded, and carousel cards mute the ring of a group watched to the end. Hand the same controller to StoriesRingList. |
 | `renderHeader` | `(props: HeaderRenderProps<T>) => ReactNode` | - | Custom header renderer. Receives author, story, pause/mute state. With `chromePlacement="group"` it sits in the swipe area; see [Progress Bar and Header per Group](/docs/stories-player#chrome-placement). |
 | `renderFooter` | `(props: FooterRenderProps<T>) => ReactNode` | - | Custom footer renderer. Receives author and story info. |
@@ -361,6 +364,16 @@ Replace the content of a desktop carousel card. The player still positions, scal
 
 <CodeBlock code={rendergrouppreview} language="tsx" />
 
+## Icons [#icons]
+
+Pass `icons` to replace any default icon by name; names you leave out keep their default. Each value is rendered as given, so size the icon yourself.
+
+<CodeBlock code={icons} language="tsx" />
+
+Keys (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`, `play`, `pause`, `error`. The map's type is `StoriesIcons`, a partial record of those keys to `ReactNode`.
+
+An icon is picked in this order: the component's own icon prop, then the nearest overlay's `icons` entry, then the default. A `StoryHeader` you render inside `renderHeader` picks up the overlay's `icons` too, so a custom header keeps your icons without passing them again. `StoryHeader` takes its own `icons` prop with the `close`, `soundOn`, `soundOff`, `play` and `pause` entries.
+
 ## StoriesApi [#storiesapi]
 
 Use the `apiRef` prop for imperative control:
@@ -407,7 +420,7 @@ High-performance canvas-based segmented progress bar. Renders segments for each 
 
 ### StoryHeader [#storyheader]
 
-Default header with author avatar, name, verified badge, relative timestamp, pause/play toggle, mute/unmute toggle, loading spinner, and close button. Used automatically when `renderHeader` is not provided.
+Default header with author avatar, name, verified badge, relative timestamp, pause/play toggle, mute/unmute toggle, loading spinner, and close button. Used automatically when `renderHeader` is not provided. Its `icons` prop takes the `close`, `soundOn`, `soundOff`, `play` and `pause` entries; each wins over the overlay's `icons`, and names left out fall back to the overlay's, then to the defaults.
 
 <CodeBlock code={storyheader} language="tsx" />
 
@@ -501,6 +514,12 @@ Everything a consumer needs comes from this package, so a direct `@reelkit/core`
 ### StoriesApi [#storiesapi]
 
 <CodeBlock code={storiesapi2} language="typescript" />
+
+### StoriesIcons [#storiesicons]
+
+The `icons` map and its keys, `StoriesIconKey`. See [Icons](#icons).
+
+<CodeBlock code={storiesicons} language="typescript" />
 
 ## Custom Story Types [#custom-story-types]
 

@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Reproductor vertical de medios a pantalla completa al estilo de Instagram y TikTok para Angular, con `@reelkit/angular-reel-player`.
 
@@ -97,7 +98,7 @@ Registra la hoja de estilos una sola vez:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Iconos">
-  Los controles por defecto usan `lucide-angular` para los iconos (cerrar, sonido, flechas de navegación). Si prefieres otra librería de iconos, usa los slots de plantilla `rkPlayerControls` y `rkPlayerNavigation` para poner los tuyos.
+  Los iconos por defecto vienen con el paquete. Sustituye cualquiera de ellos por nombre con el input `icons` (consulta [Iconos](#icons)), o cambia controles enteros con los slots de plantilla `rkPlayerControls` y `rkPlayerNavigation`.
 </Callout>
 
 ## Inicio rápido [#quick-start]
@@ -145,6 +146,22 @@ Las piezas con las que está hecho el slide por defecto. Cada una es un componen
 ### Línea de tiempo propia [#custom-timeline]
 
 El slot de plantilla `rkPlayerTimeline` solo se usa cuando las reglas del overlay renderizarían la barra por defecto (el mismo modo `timeline` y `timelineMinDurationSeconds`), así que no tienes que reimplementarlas. Reutiliza la clase `.rk-reel-timeline` en tu raíz para heredar la posición pegada al borde inferior, el relleno de la zona segura y el espacio que deja en dispositivos táctiles. Llama a `state.bindInteractions(el)` en tu pista de arrastre para conectar el arrastre con puntero y teclado.
+
+## Iconos [#icons]
+
+Pasa `icons` para sustituir cualquier icono por defecto por nombre. Cada valor es una referencia a un `ng-template`; los nombres que no indiques conservan el suyo.
+
+<CodeBlock code={icons} language="typescript" />
+
+Claves (`ReelPlayerIconKey`): `close`, `prev`, `next` (las flechas verticales), `nestedPrev`, `nestedNext` (las flechas del slider horizontal interno), `soundOn`, `soundOff`, `like` (el corazón junto al contador de me gusta), `error`. El tipo del mapa es `ReelPlayerIcons`, un record parcial de esas claves a `TemplateRef<void>`.
+
+Un icono se elige en este orden: el input de icono del propio componente, luego la entrada de `icons` del overlay más cercano y, por último, el icono por defecto. Los componentes que colocas en una plantilla `rkPlayerControls`, `rkPlayerNavigation` o `rkPlayerSlideOverlay` también toman el `icons` del overlay, así que una plantilla propia conserva tus iconos sin volver a pasarlos. Las plantillas se renderizan tal cual, sin contexto y sin tamaño, así que dale tamaño al icono dentro de la plantilla.
+
+| Componente | Selector | Inputs de icono | Claves del overlay que sustituyen |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## Slider anidado (elementos con varios medios) [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ Extiende `BaseContentItem` para usar tu propio modelo de dominio. El componente 
 | `content` | `T[] (extends BaseContentItem)` | obligatorio | Array de elementos de contenido que mostrar en el reproductor |
 | `enableNavKeys` | `boolean` | true | Activa la navegación con las teclas de flecha |
 | `enableWheel` | `boolean` | true | Activa la navegación con la rueda del ratón |
+| `icons` | `ReelPlayerIcons` | — | Plantillas que sustituyen a los iconos por defecto por nombre. Consulta [Iconos](#icons). |
 | `initialIndex` | `number` | 0 | Índice, empezando en cero, del elemento visible al principio |
 | `initialInnerIndex` | `number` | 0 | Índice del medio interior con el que abrir, solo para la publicación visible al principio: permite que una URL de dos ejes enlace a una imagen concreta de una publicación con varios medios. Se ignora cuando el usuario navega. |
 | `isOpen` | `boolean` | obligatorio | Controla la visibilidad del overlay; con false el overlay se quita del DOM |

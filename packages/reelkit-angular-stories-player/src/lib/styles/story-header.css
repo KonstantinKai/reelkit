@@ -89,13 +89,6 @@
   justify-content: center;
 }
 
-/* Same reason as the navigation buttons: the icon wrapper is Angular's. */
-.rk-stories-header-btn > lucide-angular {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .rk-stories-header-spinner {
   width: var(--rk-stories-header-spinner-size);
   height: var(--rk-stories-header-spinner-size);

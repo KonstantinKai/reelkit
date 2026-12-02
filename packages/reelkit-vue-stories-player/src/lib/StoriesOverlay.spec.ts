@@ -16,7 +16,7 @@ import {
   it,
   vi,
 } from 'vitest';
-import { h, nextTick, reactive, type VNode } from 'vue';
+import { defineComponent, h, nextTick, reactive, type VNode } from 'vue';
 import {
   createUrlStateController,
   noop,
@@ -26,12 +26,18 @@ import {
   type TwoAxisIdentity,
   type TwoAxisPosition,
   type UrlStateController,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
+  kIconX,
 } from '@reelkit/vue';
 import {
   createStoriesViewedStateController,
+  type AuthorInfo,
   type StoriesGroup,
   type StoryItem,
 } from '@reelkit/stories-core';
+import { StoryHeader } from './StoryHeader';
 import {
   createFakeStorageAdapter,
   createFakeUrlAdapter,
@@ -496,18 +502,78 @@ describe('StoriesOverlay', () => {
 
   // The mocked Reel draws no slides, so the group and its stories are built by
   // hand from the item slots the player hands the two sliders.
-  describe('a story that will not load', () => {
-    const failFirstStory = async () => {
-      const failures: (() => void)[] = [];
+  describe('icons', () => {
+    const mark = (id: string) =>
+      defineComponent({ render: () => h('i', { 'data-testid': id }) });
+
+    const drawnGlyph = (root: Element | null) =>
+      Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    it('draws the default story arrows and close icon at their usual sizes', () => {
+      open();
+
+      const prev = document.querySelector('[aria-label="Previous story"]')!;
+      expect(drawnGlyph(prev)).toEqual([...kIconChevronLeft]);
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+      expect(
+        drawnGlyph(document.querySelector('[aria-label="Next story"]')),
+      ).toEqual([...kIconChevronRight]);
+      const close = document.querySelector('[aria-label="Close"]')!;
+      expect(drawnGlyph(close)).toEqual([...kIconX]);
+      expect(close.querySelector('svg')!.getAttribute('aria-hidden')).toBe(
+        'true',
+      );
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', () => {
+      open({ icons: { next: mark('my-next'), close: mark('my-close') } });
+
+      expect(
+        document.querySelector(
+          '[aria-label="Next story"] [data-testid="my-next"]',
+        ),
+      ).not.toBeNull();
+      expect(
+        document.querySelector('[aria-label="Close"] [data-testid="my-close"]'),
+      ).not.toBeNull();
+      expect(
+        drawnGlyph(document.querySelector('[aria-label="Previous story"]')),
+      ).toEqual([...kIconChevronLeft]);
+    });
+
+    it('hands its icons to a StoryHeader rendered in the header slot', () => {
       open(
-        {},
+        { icons: { close: mark('overlay-close') } },
         {
-          slide: (scope: never) => {
-            failures.push((scope as SlideSlotScope).onError);
-            return h('div');
+          header: (scope: never) => {
+            const { author, onClose } = scope as {
+              author: AuthorInfo;
+              onClose: () => void;
+            };
+            return h(StoryHeader, { author, onClose });
           },
         },
       );
+
+      expect(
+        document.querySelector(
+          '.rk-stories-header [aria-label="Close"] [data-testid="overlay-close"]',
+        ),
+      ).not.toBeNull();
+    });
+  });
+
+  describe('a story that will not load', () => {
+    const failFirstStory = async (props: Record<string, unknown> = {}) => {
+      const failures: (() => void)[] = [];
+      open(props, {
+        slide: (scope: never) => {
+          failures.push((scope as SlideSlotScope).onError);
+          return h('div');
+        },
+      });
       const [group] = outerReel().slots['item']!({
         index: 0,
         indexInRange: 0,
@@ -541,6 +607,33 @@ describe('StoriesOverlay', () => {
 
       expect(error.getAttribute('aria-label')).toBe('Content unavailable');
       expect(error.textContent).toContain('Content unavailable');
+    });
+
+    it('draws the default error icon at 48px with a thin stroke', async () => {
+      await failFirstStory();
+      const svg = document.querySelector('.rk-stories-error svg')!;
+
+      expect(
+        Array.from(svg.querySelectorAll('path')).map((p) =>
+          p.getAttribute('d'),
+        ),
+      ).toEqual([...kIconImageOff]);
+      expect(svg.getAttribute('width')).toBe('48');
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+    });
+
+    it('draws the overlay’s error icon in place of the default', async () => {
+      await failFirstStory({
+        icons: {
+          error: defineComponent({
+            render: () => h('i', { 'data-testid': 'my-error' }),
+          }),
+        },
+      });
+
+      expect(
+        document.querySelector('.rk-stories-error [data-testid="my-error"]'),
+      ).not.toBeNull();
     });
   });
 

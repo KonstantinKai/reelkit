@@ -17,6 +17,14 @@ import {
 } from './ReelPlayerOverlay';
 import { useTimelineState } from './useTimelineState';
 import type { BaseContentItem, ContentItem } from './types';
+import {
+  kIconChevronDown,
+  kIconChevronUp,
+  kIconHeart,
+  kIconImageOff,
+  kIconX,
+} from '@reelkit/vue';
+import { CloseButton } from './PlayerControls';
 
 // How many times the slider was asked to draw. The real Reel renders inside
 // the counter, so every test in this file still exercises the real thing.
@@ -1088,6 +1096,104 @@ describe('ReelPlayerOverlay behaviour', () => {
       expect(custom).not.toBeNull();
       expect(custom!.querySelector('.rk-reel-timeline')).not.toBeNull();
       expect(scopes.at(-1)?.activeIndex).toBe(0);
+    });
+  });
+
+  describe('icons', () => {
+    const mark = (id: string) =>
+      defineComponent({ render: () => h('i', { 'data-testid': id }) });
+
+    const drawnGlyph = (root: Element | null) =>
+      Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    const testId = (selector: string) =>
+      document
+        .querySelector(selector)
+        ?.firstElementChild?.getAttribute('data-testid');
+
+    const failActiveImage = async () => {
+      document.querySelector('img')?.dispatchEvent(new Event('error'));
+      await settle();
+    };
+
+    it('draws the default arrows, close, like and error icons at their usual sizes', async () => {
+      await openPlayer();
+
+      const prev = document.querySelector(
+        '.rk-reel-nav-button[aria-label="Previous"]',
+      )!;
+      expect(drawnGlyph(prev)).toEqual([...kIconChevronUp]);
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+      expect(
+        drawnGlyph(
+          document.querySelector('.rk-reel-nav-button[aria-label="Next"]'),
+        ),
+      ).toEqual([...kIconChevronDown]);
+
+      const close = document.querySelector('.rk-reel-close-btn')!;
+      expect(drawnGlyph(close)).toEqual([...kIconX]);
+      expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+
+      const like = document.querySelector('.rk-reel-slide-overlay-likes svg')!;
+      expect(drawnGlyph(like.parentElement)).toEqual([...kIconHeart]);
+      expect(like.getAttribute('width')).toBe('16');
+
+      await failActiveImage();
+      const error = document.querySelector('.rk-reel-media-error svg')!;
+      expect(drawnGlyph(error.parentElement)).toEqual([...kIconImageOff]);
+      expect(error.getAttribute('width')).toBe('48');
+      expect(error.getAttribute('stroke-width')).toBe('1.5');
+      expect(error.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', async () => {
+      await openPlayer({
+        props: {
+          icons: {
+            close: mark('my-close'),
+            next: mark('my-next'),
+            like: mark('my-like'),
+            error: mark('my-error'),
+          },
+        },
+      });
+
+      expect(testId('.rk-reel-close-btn')).toBe('my-close');
+      expect(testId('.rk-reel-nav-button[aria-label="Next"]')).toBe('my-next');
+      expect(
+        drawnGlyph(
+          document.querySelector('.rk-reel-nav-button[aria-label="Previous"]'),
+        ),
+      ).toEqual([...kIconChevronUp]);
+      expect(
+        document.querySelector(
+          '.rk-reel-slide-overlay-likes [data-testid="my-like"]',
+        ),
+      ).not.toBeNull();
+
+      await failActiveImage();
+      expect(testId('.rk-reel-media-error')).toBe('my-error');
+    });
+
+    it('hands its icons to controls in the controls slot, with their own icons winning', async () => {
+      await openPlayer({
+        props: { icons: { close: mark('overlay-close') } },
+        slots: {
+          controls: ((scope: { onClose: () => void }) => [
+            h(CloseButton, { onClick: scope.onClose }),
+            h(CloseButton, {
+              className: 'own',
+              icon: mark('own-close'),
+              onClick: scope.onClose,
+            }),
+          ]) as never,
+        },
+      });
+
+      expect(testId('.rk-reel-close-btn')).toBe('overlay-close');
+      expect(testId('.own')).toBe('own-close');
     });
   });
 

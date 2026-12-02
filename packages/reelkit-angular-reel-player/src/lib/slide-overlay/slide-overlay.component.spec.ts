@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Component } from '@angular/core';
+import { kIconHeart } from '@reelkit/angular';
 import { RkSlideOverlayComponent } from './slide-overlay.component';
 
 function createFixture(
@@ -209,5 +211,45 @@ describe('RkSlideOverlayComponent', () => {
       By.css('.rk-reel-slide-overlay'),
     );
     expect(overlay).toBeTruthy();
+  });
+});
+
+describe('RkSlideOverlayComponent like icon', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [RkSlideOverlayComponent],
+    });
+  });
+
+  it('draws the default heart at 16px beside the like count', () => {
+    const fixture = createFixture({ likes: 12 });
+    const svg = (fixture.nativeElement as HTMLElement).querySelector(
+      '.rk-reel-slide-overlay-likes svg',
+    )!;
+
+    expect(svg.getAttribute('width')).toBe('16');
+    expect(
+      Array.from(svg.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+    ).toEqual([...kIconHeart]);
+  });
+
+  it('draws the template passed as `likeIcon`', () => {
+    @Component({
+      template: `
+        <ng-template #heart><i data-testid="my-heart"></i></ng-template>
+        <rk-slide-overlay [likes]="12" [likeIcon]="heart" />
+      `,
+      imports: [RkSlideOverlayComponent],
+    })
+    class LikeHost {}
+
+    const host = TestBed.createComponent(LikeHost);
+    host.detectChanges();
+
+    expect(
+      (host.nativeElement as HTMLElement).querySelector(
+        '.rk-reel-slide-overlay-likes [data-testid="my-heart"]',
+      ),
+    ).not.toBeNull();
   });
 });

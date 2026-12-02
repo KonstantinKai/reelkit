@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 Ein Stories-Overlay im Stil von Instagram für Vue 3 mit `@reelkit/vue-stories-player`. Es teilt die Engine `@reelkit/stories-core` mit dem Player für React, also sind Verhalten, CSS-Klassen und Theming-Tokens dieselben.
 
@@ -119,7 +120,7 @@ Importiere das Stylesheet einmal im Einstieg deiner App (oder in einer beliebige
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Der Standard-Header und die Navigationspfeile nutzen `lucide-vue-next` für die Icons. Wenn du lieber eine andere Icon-Bibliothek verwendest, ersetze sie über die Scoped Slots `#header` und `#navigation`.
+  Die Standard-Icons liefert das Paket selbst mit. Über das Prop `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst über die Scoped Slots `#header` und `#navigation` den ganzen Header und die Pfeile aus.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 oder neuer">
@@ -219,6 +220,7 @@ Standardmäßig liegen ein Fortschrittsbalken und ein Header über dem Player un
 | `groups` | `StoriesGroup<T>[]` | `required` | Anzuzeigende Story-Gruppen. Gruppen oder Stories, die bei offenem Player hinzukommen, werden übernommen, egal ob das Array ersetzt oder erweitert wird. |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | Übergang für den äußeren Slider (Gruppen). Wird ignoriert, solange das Desktop-Karussell sichtbar ist, das stattdessen gleitet. |
 | `hide-ui-on-pause` | `boolean` | `true` | Blendet Fortschrittsbalken und Header aus, solange ein langes Drücken pausiert |
+| `icons` | `StoriesIcons` | — | Icon-Komponenten, die die Standard-Icons per Name ersetzen; ein `StoryHeader` im Slot `#header` erbt sie. Siehe [Icons](#icons). |
 | `initial-group-index` | `number` | `0` | Nullbasierter Index der zuerst sichtbaren Gruppe |
 | `initial-story-index` | `number` | fortsetzen, sonst `0` | Nullbasierter Index der zuerst sichtbaren Story. Nennst du eine, gewinnt sie über alles Gemerkte; lässt du es weg, setzt die Startgruppe fort wie jede andere. |
 | `inner-transition-duration` | `number` | `200` | Dauer der Überblendung zwischen Stories, in Millisekunden |
@@ -232,7 +234,7 @@ Standardmäßig liegen ein Fortschrittsbalken und ein Header über dem Player un
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-Nimmt jedes Prop von oben außer dem Trio für den Öffnungszustand — `is-open`, `initial-group-index`, `initial-story-index` —, das stattdessen vom Controller kommt.
+Nimmt jedes Prop von oben, `icons` eingeschlossen, außer dem Trio für den Öffnungszustand — `is-open`, `initial-group-index`, `initial-story-index` —, das stattdessen vom Controller kommt.
 
 | Prop | Typ | Standard | Beschreibung |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ Der Scope trägt Core-Signale statt einfacher Zahlen, damit der Timer den Balken
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## Icons [#icons]
+
+Die Standard-Icons liefert das Paket als inline SVG mit, gezeichnet in `currentColor`, daher färben die Farb-Tokens für Header, Navigation und Fehler sie ein. Übergib `icons`, um jedes davon per Name zu ersetzen. Jeder Wert ist eine Vue-Komponente, die ohne Props gerendert wird, die Größe gibst du ihr also selbst; ein Name, den du weglässt, behält den Standard.
+
+<CodeBlock code={icons} language="vue" />
+
+| Schlüssel | Wo es erscheint |
+| --- | --- |
+| `close` | Schließen-Button im Header |
+| `prev` / `next` | Navigationspfeile auf dem Desktop |
+| `soundOn` / `soundOff` | Schalter für den Ton im Header bei Video-Stories, bei Ton an / stummgeschaltet |
+| `play` / `pause` | Pause-Schalter im Header, pausiert / laufend |
+| `error` | Standard-Panel „Content unavailable“ einer Story, die nicht geladen werden konnte |
+
+Welches Icon ein Bedienelement zeichnet, der erste Treffer gewinnt:
+
+1. Das Prop `icons` eines `StoryHeader`, den du selbst renderst. Es nimmt `close`, `soundOn`, `soundOff`, `play` und `pause`.
+2. Der Eintrag in `icons` des Overlays. Ein `StoryHeader` im Slot `#header` erbt ihn ebenfalls.
+3. Der Standard.
+
+Die Typen werden exportiert: `StoriesIcons` ist `Partial<Record<StoriesIconKey, Component>>`, und `StoriesIconKey` ist die Union der Namen oben. Die Stories Player für React und Angular verwenden dieselben Namen.
+
 ## Übergänge [#transitions]
 
 `group-transition` steuert den 3D-Effekt beim Wechsel zwischen Nutzern. Importiere die Übergangsfunktionen aus `@reelkit/vue`:
@@ -363,7 +387,7 @@ Exportierte Bausteine, zum Zusammensetzen in den Slots oder für die eigenständ
 | `ImageStorySlide` | Bild-Slide über die volle Fläche mit `object-fit: cover`, meldet Laden und Fehler über Callbacks. |
 | `StoriesRing` | Runder Avatar mit dem Verlaufsring. Zwei Zustände: Ist noch etwas anzusehen, dreht er sich, vollständig angesehen wird er flach. Sendet `click`. |
 | `StoriesRingList` | Horizontale Reihe von Ringen mit den Namen der Autoren, einer pro Gruppe. Sendet `select` mit dem Gruppenindex. |
-| `StoryHeader` | Der Standard-Header: Avatar, Name, Verifiziert-Abzeichen, relative Zeit, Pause, Ton, Schließen und der Ladespinner. |
+| `StoryHeader` | Der Standard-Header: Avatar, Name, Verifiziert-Abzeichen, relative Zeit, Pause, Ton, Schließen und der Ladespinner. Sein Prop `icons` nimmt `close`, `soundOn`, `soundOff`, `play` und `pause`, jeweils mit Vorrang vor den `icons` des Overlays. |
 | `VideoStorySlide` | Video-Slide auf Basis des einen gemeinsamen `<video>`-Elements, für durchgehenden Ton unter iOS. Kümmert sich um Autoplay, Posterbilder und das Melden der Dauer. |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ Auch der Props-Typ jeder Komponente wird exportiert: `StoriesOverlayProps`, `Sto
 Jeder Scope-Typ wird exportiert, also lässt sich ein Slot dort annotieren, wo der Compiler ihn nicht ableiten kann — `HeaderSlotScope`, `FooterSlotScope`, `SlideSlotScope`, `NavigationSlotScope`, `ProgressBarSlotScope`, `LoadingSlotScope`, `ErrorSlotScope` und `GroupPreviewSlotScope`, neben `StoriesApi`:
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### Icon-Typen [#icon-types]
+
+| Typ | Definition | Beschreibung |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | Namen der Icons, die der Player zeichnet. Siehe [Icons](#icons). |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | Wert des Props `icons`. |
 
 ## Eigene Story-Typen [#custom-story-types]
 

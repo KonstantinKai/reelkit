@@ -3,13 +3,10 @@ import {
   Component,
   input,
   output,
+  type TemplateRef,
 } from '@angular/core';
-import {
-  Download,
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
+import { lightboxIconDefaults } from '../lightbox-icons/lightbox-icons';
 
 /**
  * Download button for the active item. The default controls show it when
@@ -31,14 +28,7 @@ import {
 @Component({
   selector: 'rk-download-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ Download }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <button
       class="rk-lightbox-btn rk-lightbox-download"
@@ -49,7 +39,11 @@ import {
       [attr.aria-busy]="downloading()"
       type="button"
     >
-      <lucide-angular [img]="DownloadIcon" [size]="20" />
+      <rk-overlay-icon-outlet
+        name="download"
+        [icon]="icon()"
+        [fallback]="defaultIcons.download"
+      />
     </button>
   `,
 })
@@ -57,8 +51,14 @@ export class RkDownloadButtonComponent {
   /** Whether a download is in progress. The button is disabled meanwhile. */
   readonly downloading = input.required<boolean>();
 
+  /**
+   * Template drawn in place of the default icon. Wins over the overlay's
+   * `icons.download`.
+   */
+  readonly icon = input<TemplateRef<void>>();
+
   /** Emitted when the button is clicked to download the active item. */
   readonly pressed = output<void>();
 
-  protected readonly DownloadIcon = Download;
+  protected readonly defaultIcons = lightboxIconDefaults;
 }

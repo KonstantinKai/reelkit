@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { type ReactNode, useState, useRef, useEffect } from 'react';
-import { ChevronUp, ChevronDown, ImageOff } from 'lucide-react';
 import {
   noop,
   createSignal,
@@ -43,6 +42,11 @@ import PlayerControls from './PlayerControls';
 import SlideOverlay from './SlideOverlay';
 import { shared as sharedVideo } from './VideoSlide';
 import { TimelineProvider, useTimelineState } from './TimelineState';
+import {
+  ReelPlayerIcon,
+  ReelPlayerIconsContext,
+  type ReelPlayerIcons,
+} from './icons';
 import TimelineBar from './TimelineBar';
 import './ReelPlayerOverlay.css';
 
@@ -143,6 +147,20 @@ export interface ReelPlayerOverlayBaseProps<
    * Ref to access the Reel API
    */
   apiRef?: React.MutableRefObject<ReelApi | null>;
+
+  /**
+   * Icons that replace the defaults, by name (`close`, `prev`, `next`,
+   * `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`). Each
+   * is rendered as given, so size it yourself; names left out keep their
+   * default. Control components you render in `renderControls`,
+   * `renderNavigation` or `renderSlideOverlay` pick them up too.
+   *
+   * @example
+   * ```tsx
+   * <ReelPlayerOverlay icons={{ close: <MyCloseIcon size={24} /> }} … />
+   * ```
+   */
+  icons?: ReelPlayerIcons;
 
   /**
    * Callback fired after slide change
@@ -607,210 +625,216 @@ function ReelPlayerContent<T extends BaseContentItem = ContentItem>(
   }, [props.aspectRatio]);
 
   return (
-    <div
-      ref={overlayRef}
-      className="rk-reel-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={props.ariaLabel ?? 'Video player'}
-      tabIndex={-1}
-    >
-      <div className="rk-reel-container">
-        <Observe signals={[sizeSignal]}>
-          {() => {
-            const {
-              content: items,
-              loop: loopProp = false,
-              enableNavKeys: navKeys = true,
-              enableWheel: wheel = true,
-              wheelDebounceMs: wheelMs,
-              transitionDuration: duration,
-              swipeDistanceFactor: swipeFactor,
-              initialIndex: startIndex = 0,
-            } = propsRef.current;
-            return (
-              <Reel
-                count={items.length}
-                size={sizeSignal.value}
-                direction="vertical"
-                loop={loopProp}
-                enableNavKeys={navKeys}
-                enableWheel={wheel}
-                wheelDebounceMs={wheelMs}
-                transitionDuration={duration}
-                swipeDistanceFactor={swipeFactor}
-                initialIndex={startIndex}
-                apiRef={sliderRef}
-                beforeChange={handleBeforeChange}
-                afterChange={handleAfterChange}
-                onSlideDragStart={handleSlideDragStart}
-                onSlideDragEnd={handleSlideDragEnd}
-                onSlideDragCanceled={handleSlideDragCanceled}
-                itemBuilder={itemBuilder}
-              />
-            );
-          }}
-        </Observe>
+    <ReelPlayerIconsContext.Provider value={props.icons}>
+      <div
+        ref={overlayRef}
+        className="rk-reel-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={props.ariaLabel ?? 'Video player'}
+        tabIndex={-1}
+      >
+        <div className="rk-reel-container">
+          <Observe signals={[sizeSignal]}>
+            {() => {
+              const {
+                content: items,
+                loop: loopProp = false,
+                enableNavKeys: navKeys = true,
+                enableWheel: wheel = true,
+                wheelDebounceMs: wheelMs,
+                transitionDuration: duration,
+                swipeDistanceFactor: swipeFactor,
+                initialIndex: startIndex = 0,
+              } = propsRef.current;
+              return (
+                <Reel
+                  count={items.length}
+                  size={sizeSignal.value}
+                  direction="vertical"
+                  loop={loopProp}
+                  enableNavKeys={navKeys}
+                  enableWheel={wheel}
+                  wheelDebounceMs={wheelMs}
+                  transitionDuration={duration}
+                  swipeDistanceFactor={swipeFactor}
+                  initialIndex={startIndex}
+                  apiRef={sliderRef}
+                  beforeChange={handleBeforeChange}
+                  afterChange={handleAfterChange}
+                  onSlideDragStart={handleSlideDragStart}
+                  onSlideDragEnd={handleSlideDragEnd}
+                  onSlideDragCanceled={handleSlideDragCanceled}
+                  itemBuilder={itemBuilder}
+                />
+              );
+            }}
+          </Observe>
 
-        <Observe
-          signals={[loadingCtrl.isLoading, loadingCtrl.isError, indexSignal]}
-        >
+          <Observe
+            signals={[loadingCtrl.isLoading, loadingCtrl.isError, indexSignal]}
+          >
+            {() => {
+              const idx = indexSignal.value;
+              const {
+                renderLoading,
+                renderError,
+                content: items,
+              } = propsRef.current;
+              const currentItem = items[idx] as T;
+
+              if (loadingCtrl.isError.value) {
+                return renderError ? (
+                  <>{renderError({ item: currentItem, activeIndex: idx })}</>
+                ) : (
+                  <div
+                    className="rk-reel-media-error"
+                    role="img"
+                    aria-label="Content unavailable"
+                  >
+                    <ReelPlayerIcon name="error" />
+                    <span className="rk-reel-media-error-text">
+                      Content unavailable
+                    </span>
+                  </div>
+                );
+              }
+              if (loadingCtrl.isLoading.value) {
+                return renderLoading ? (
+                  <>{renderLoading({ item: currentItem, activeIndex: idx })}</>
+                ) : (
+                  <div className="rk-reel-loader" />
+                );
+              }
+              return null;
+            }}
+          </Observe>
+
+          <Observe signals={[indexSignal, innerMediaTypeSignal]}>
+            {() => {
+              const activeIndex = indexSignal.value;
+              const innerType = innerMediaTypeSignal.value;
+              const { renderControls, onClose, content } = propsRef.current;
+              const hasVideo =
+                content[activeIndex]?.media.some((m) => m.type === 'video') ??
+                false;
+              const multiMedia = content[activeIndex]?.media.length > 1;
+              const soundDisabled = multiMedia && innerType === 'image';
+
+              if (renderControls) {
+                return (
+                  <>
+                    {renderControls({
+                      item: content[activeIndex] as T,
+                      onClose,
+                      soundState,
+                      activeIndex,
+                      content,
+                    })}
+                  </>
+                );
+              }
+              return (
+                <PlayerControls
+                  onClose={onClose}
+                  showSound={hasVideo}
+                  soundDisabled={soundDisabled}
+                />
+              );
+            }}
+          </Observe>
+
+          <Observe
+            signals={[
+              indexSignal,
+              innerMediaTypeSignal,
+              timelineState.duration,
+            ]}
+          >
+            {() => {
+              const idx = indexSignal.value;
+              const item = propsRef.current.content[idx];
+              const mode: TimelineMode = propsRef.current.timeline ?? 'auto';
+              const minDuration =
+                propsRef.current.timelineMinDurationSeconds ??
+                _kDefaultTimelineMinDurationSeconds;
+              if (!item) return null;
+              if (mode === 'never') return null;
+
+              const anyVideo = item.media.some((m) => m.type === 'video');
+              const isSingle = item.media.length === 1;
+              const activeMediaIsVideo = isSingle
+                ? item.media[0]?.type === 'video'
+                : innerMediaTypeSignal.value === 'video';
+
+              if (mode === 'always') {
+                if (!anyVideo) return null;
+              } else {
+                if (!activeMediaIsVideo) return null;
+                if (timelineState.duration.value < minDuration) return null;
+              }
+
+              const defaultContent = <TimelineBar />;
+
+              const renderTl = propsRef.current.renderTimeline;
+              if (renderTl) {
+                return (
+                  <>
+                    {renderTl({
+                      item: item as T,
+                      activeIndex: idx,
+                      timelineState,
+                      defaultContent,
+                    })}
+                  </>
+                );
+              }
+              return defaultContent;
+            }}
+          </Observe>
+        </div>
+
+        <Observe signals={[indexSignal]}>
           {() => {
             const idx = indexSignal.value;
-            const {
-              renderLoading,
-              renderError,
-              content: items,
-            } = propsRef.current;
-            const currentItem = items[idx] as T;
+            const { renderNavigation: renderNav, content: items } =
+              propsRef.current;
 
-            if (loadingCtrl.isError.value) {
-              return renderError ? (
-                <>{renderError({ item: currentItem, activeIndex: idx })}</>
-              ) : (
-                <div
-                  className="rk-reel-media-error"
-                  role="img"
-                  aria-label="Content unavailable"
-                >
-                  <ImageOff size={48} strokeWidth={1.5} aria-hidden="true" />
-                  <span className="rk-reel-media-error-text">
-                    Content unavailable
-                  </span>
-                </div>
-              );
-            }
-            if (loadingCtrl.isLoading.value) {
-              return renderLoading ? (
-                <>{renderLoading({ item: currentItem, activeIndex: idx })}</>
-              ) : (
-                <div className="rk-reel-loader" />
-              );
-            }
-            return null;
-          }}
-        </Observe>
-
-        <Observe signals={[indexSignal, innerMediaTypeSignal]}>
-          {() => {
-            const activeIndex = indexSignal.value;
-            const innerType = innerMediaTypeSignal.value;
-            const { renderControls, onClose, content } = propsRef.current;
-            const hasVideo =
-              content[activeIndex]?.media.some((m) => m.type === 'video') ??
-              false;
-            const multiMedia = content[activeIndex]?.media.length > 1;
-            const soundDisabled = multiMedia && innerType === 'image';
-
-            if (renderControls) {
+            if (renderNav) {
               return (
                 <>
-                  {renderControls({
-                    item: content[activeIndex] as T,
-                    onClose,
-                    soundState,
-                    activeIndex,
-                    content,
-                  })}
-                </>
-              );
-            }
-            return (
-              <PlayerControls
-                onClose={onClose}
-                showSound={hasVideo}
-                soundDisabled={soundDisabled}
-              />
-            );
-          }}
-        </Observe>
-
-        <Observe
-          signals={[indexSignal, innerMediaTypeSignal, timelineState.duration]}
-        >
-          {() => {
-            const idx = indexSignal.value;
-            const item = propsRef.current.content[idx];
-            const mode: TimelineMode = propsRef.current.timeline ?? 'auto';
-            const minDuration =
-              propsRef.current.timelineMinDurationSeconds ??
-              _kDefaultTimelineMinDurationSeconds;
-            if (!item) return null;
-            if (mode === 'never') return null;
-
-            const anyVideo = item.media.some((m) => m.type === 'video');
-            const isSingle = item.media.length === 1;
-            const activeMediaIsVideo = isSingle
-              ? item.media[0]?.type === 'video'
-              : innerMediaTypeSignal.value === 'video';
-
-            if (mode === 'always') {
-              if (!anyVideo) return null;
-            } else {
-              if (!activeMediaIsVideo) return null;
-              if (timelineState.duration.value < minDuration) return null;
-            }
-
-            const defaultContent = <TimelineBar />;
-
-            const renderTl = propsRef.current.renderTimeline;
-            if (renderTl) {
-              return (
-                <>
-                  {renderTl({
-                    item: item as T,
+                  {renderNav({
+                    item: items[idx],
+                    onPrev: handlePrev,
+                    onNext: handleNext,
                     activeIndex: idx,
-                    timelineState,
-                    defaultContent,
+                    count: items.length,
                   })}
                 </>
               );
             }
-            return defaultContent;
+            return (
+              <div className="rk-reel-nav-arrows">
+                <button
+                  onClick={handlePrev}
+                  className="rk-reel-button rk-reel-nav-button"
+                  aria-label="Previous"
+                >
+                  <ReelPlayerIcon name="prev" />
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="rk-reel-button rk-reel-nav-button"
+                  aria-label="Next"
+                >
+                  <ReelPlayerIcon name="next" />
+                </button>
+              </div>
+            );
           }}
         </Observe>
       </div>
-
-      <Observe signals={[indexSignal]}>
-        {() => {
-          const idx = indexSignal.value;
-          const { renderNavigation: renderNav, content: items } =
-            propsRef.current;
-
-          if (renderNav) {
-            return (
-              <>
-                {renderNav({
-                  item: items[idx],
-                  onPrev: handlePrev,
-                  onNext: handleNext,
-                  activeIndex: idx,
-                  count: items.length,
-                })}
-              </>
-            );
-          }
-          return (
-            <div className="rk-reel-nav-arrows">
-              <button
-                onClick={handlePrev}
-                className="rk-reel-button rk-reel-nav-button"
-                aria-label="Previous"
-              >
-                <ChevronUp size={28} />
-              </button>
-              <button
-                onClick={handleNext}
-                className="rk-reel-button rk-reel-nav-button"
-                aria-label="Next"
-              >
-                <ChevronDown size={28} />
-              </button>
-            </div>
-          );
-        }}
-      </Observe>
-    </div>
+    </ReelPlayerIconsContext.Provider>
   );
 }
 

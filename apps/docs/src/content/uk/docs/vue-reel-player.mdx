@@ -30,6 +30,7 @@ import customLoadingErrorUi from '../../snippets/vue-reel-player/custom-loading-
 import timeline from '../../snippets/vue-reel-player/timeline.vue?raw';
 import soundContext from '../../snippets/vue-reel-player/sound-context.vue?raw';
 import theming from '../../snippets/vue-reel-player/theming.css?raw';
+import icons from '../../snippets/vue-reel-player/icons.vue?raw';
 import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Повноекранний вертикальний медіаплеєр у стилі Instagram чи TikTok для Vue 3 на основі `@reelkit/vue-reel-player`.
@@ -115,7 +116,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Стандартні елементи керування використовують `lucide-vue-next` для іконок (закриття, звук, стрілки навігації). Якщо ви віддаєте перевагу іншій бібліотеці іконок, скористайтеся слотами `#controls` та `#navigation` з областю видимості, щоб передати власні.
+  Стандартні іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити цілі елементи керування через слоти з областю видимості `#controls` і `#navigation`.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 або новіша">
@@ -126,7 +127,7 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 
 Покажіть сітку мініатюр і відкривайте оверлей на натиснутому індексі. Прив’язка `v-model:is-open` означає, що батьківський `ref` лишається синхронним, коли користувач закриває плеєр кнопкою, жестом або клавішею Escape.
 
-<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsage} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-reel-player']} />
 
 ## Слоти з областю видимості [#scoped-slots]
 
@@ -151,6 +152,29 @@ import teleportTo from '../../snippets/vue-reel-player/teleport-to.vue?raw';
 Замініть вбудовану смугу відтворення власним інтерфейсом перемотування через слот `#timeline` . Слот спрацьовує лише тоді, коли за правилами показу оверлей вивів би стандартну смугу (та сама логіка `timeline` плюс `timelineMinDurationSeconds`), so you don't re-implement it. Reuse the `.rk-reel-timeline` на своєму корені, щоб успадкувати притиснення до низу, відступи безпечної зони та проміжок на дотикових пристроях.
 
 <CodeBlock code={customTimeline} language="vue" />
+
+## Іконки [#icons]
+
+Стандартні іконки постачаються разом із пакетом як вбудований SVG, намальований у `currentColor`, тож їх забарвлюють токени кольору кнопок і помилки. Передайте `icons`, щоб замінити будь-яку з них за назвою. Кожне значення — компонент Vue, що рендериться без пропсів, тож розмір задавайте йому самі; назва, яку ви не вказали, лишається стандартною.
+
+<CodeBlock code={icons} language="vue" />
+
+| Ключ | Де показується |
+| --- | --- |
+| `close` | Кнопка закриття |
+| `prev` / `next` | Стрілки вертикальної стрічки на десктопі |
+| `nestedPrev` / `nestedNext` | Стрілки внутрішнього слайдера допису з кількома медіа |
+| `soundOn` / `soundOff` | Перемикач звуку, коли звук грає / вимкнено |
+| `like` | Сердечко біля кількості лайків у `SlideOverlay` |
+| `error` | `ErrorIndicator`, що показується, коли медіа не завантажилося |
+
+Яку іконку малює елемент керування — перемагає перший збіг:
+
+1. Власний пропс іконки компонента (`icon` у `CloseButton` і `ErrorIndicator`, `soundOnIcon` / `soundOffIcon` у `SoundButton`, `likeIcon` у `SlideOverlay`, `icons` у `PlayerControls`).
+2. Запис `icons` оверлея. Компоненти, які ви рендерите в слотах `#controls`, `#navigation`, `#slideOverlay` і `#error`, теж його успадковують.
+3. Стандартна іконка.
+
+Типи експортуються: `ReelPlayerIcons` — це `Partial<Record<ReelPlayerIconKey, Component>>`, а `ReelPlayerIconKey` — обʼєднання наведених вище назв. Плеєри для React і Angular використовують ті самі назви.
 
 ## Власні типи вмісту [#custom-content-types]
 
@@ -232,6 +256,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | `content` | `T[] (extends BaseContentItem)` | `required` | Масив елементів вмісту для показу в плеєрі |
 | `enableNavKeys` | `boolean` | `true` | Вмикає навігацію стрілками клавіатури |
 | `enableWheel` | `boolean` | `true` | Вмикає навігацію колесом миші |
+| `icons` | `ReelPlayerIcons` | — | Компоненти іконок, що замінюють стандартні за назвою; компоненти в слотах `#controls`, `#navigation`, `#slideOverlay` і `#error` їх успадковують. Див. [Іконки](#icons). |
 | `initialIndex` | `number` | `0` | Індекс початково видимого елемента, від нуля |
 | `initialInnerIndex` | `number` | `0` | Індекс внутрішнього медіа, з якого відкриватися, лише для початково видимого допису — дає змогу двовісному URL вести просто до потрібного зображення мультимедійного допису. Ігнорується, щойно користувач починає гортати. |
 | `isOpen` | `boolean` | `required` | Керує видимістю оверлея; якщо false, оверлей прибирається з DOM |
@@ -246,7 +271,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 <Signature>ReelPlayerUrlOverlayProps\<T></Signature>
 
-Приймає всі пропси вище, крім `is-open`, replaced by a `controller`. `initial-index` ігнорується — слайд обирає position контролера, тож передане поруч значення перезаписується на кожному відкритті.
+Приймає всі пропси вище, зокрема `icons`, крім `is-open`, замість якого бере `controller`. `initial-index` ігнорується — слайд обирає position контролера, тож передане поруч значення перезаписується на кожному відкритті.
 
 | Prop | Тип | Типове значення | Опис |
 | --- | --- | --- | --- |
@@ -304,6 +329,8 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 | --- | --- | --- |
 | `MediaType` | `'image' \| 'video'` | Різновид `MediaItem`; визначає, чи слайд рендерить `ImageSlide`, чи `VideoSlide`. |
 | `TimelineMode` | `'auto' \| 'always' \| 'never'` | Значення пропса `timeline`: `'auto'` показує смугу для відео, довших за `timelineMinDurationSeconds`, `'always'` — для кожного відео, `'never'` її ховає. |
+| `ReelPlayerIconKey` | `'close' \| 'prev' \| 'next' \| 'nestedPrev' \| 'nestedNext' \| 'soundOn' \| 'soundOff' \| 'like' \| 'error'` | Назви іконок, які малює плеєр. Див. [Іконки](#icons). |
+| `ReelPlayerIcons` | `Partial<Record<ReelPlayerIconKey, Component>>` | Значення пропса `icons`. |
 
 ## Sub-Components [#sub-components]
 
@@ -311,23 +338,28 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 ### CloseButton [#closebutton]
 
-Окрема кругла кнопка закриття зі стандартними стилями плеєра. Використовуйте всередині `#controls`.
+Окрема кругла кнопка закриття зі стандартними стилями плеєра. Використовуйте всередині `#controls`. Передайте `icon`, щоб малювати власний компонент замість хрестика.
 
 <CodeBlock code={closebutton} language="vue" />
 
 ### SoundButton [#soundbutton]
 
-Перемикач звуку. Рендерте його всередині `SoundProvider` (`ReelPlayerOverlay` надає його). Ховається, коли на активному слайді немає відео.
+Перемикач звуку. Рендерте його всередині `SoundProvider` (`ReelPlayerOverlay` надає його). Ховається, коли на активному слайді немає відео. Передайте `soundOnIcon` і `soundOffIcon`, щоб малювати власні іконки для кожного стану.
 
 <CodeBlock code={soundbutton} language="vue" />
 
 ### PlayerControls [#playercontrols]
 
-Стандартні елементи керування, які оверлей рендерить, коли слот `#controls` не задано: `CloseButton`, а з `show-sound` ще й `SoundButton`. Пропси: `showSound`, `soundDisabled` (приглушує кнопку звуку) і `onClose`. Розмістіть його у власному слоті `#controls`, щоб зберегти вбудований вигляд поруч із додатковими кнопками.
+Стандартні елементи керування, які оверлей рендерить, коли слот `#controls` не задано: `CloseButton`, а з `show-sound` ще й `SoundButton`. Пропси: `showSound`, `soundDisabled` (приглушує кнопку звуку), `icons` (`close`, `soundOn`, `soundOff`, передаються обом кнопкам) і `onClose`. Розмістіть його у власному слоті `#controls`, щоб зберегти вбудований вигляд поруч із додатковими кнопками.
 
 ### LoadingIndicator і ErrorIndicator [#loading-and-error-indicators]
 
-`LoadingIndicator` — хвильовий індикатор завантаження на весь слайд, поки медіа буферизується; `ErrorIndicator` — стандартне повідомлення, коли медіа не вдалося завантажити. Жоден не приймає пропсів. Рендерте їх із власних слотів `#loading` чи `#error`, щоб зберегти вбудований вигляд поруч із додатковим вмістом.
+`LoadingIndicator` — хвильовий індикатор завантаження на весь слайд, поки медіа буферизується; пропсів він не приймає. `ErrorIndicator` — стандартний значок зіпсованого зображення з текстом «Content unavailable», що показується, коли медіа не вдалося завантажити; його пропси, типізовані як `ErrorIndicatorProps`, — це єдиний необов’язковий `icon`, що замінює значок зіпсованого зображення. Рендерте їх із власних слотів `#loading` чи `#error`, щоб зберегти вбудований вигляд поруч із додатковим вмістом.
+
+| Компонент | Пропси | Опис |
+| --- | --- | --- |
+| `LoadingIndicator` | немає | Хвильовий індикатор завантаження на весь слайд |
+| `ErrorIndicator` | `ErrorIndicatorProps`: `icon?` | Повідомлення про помилку зі значком зіпсованого зображення. Без `icon` береться `icons.error` оверлея, а потім стандартна іконка. |
 
 ### TimelineBar [#timelinebar]
 
@@ -337,7 +369,7 @@ Pass `hashCodec: base64UrlCodec` щоб закодувати id в URL у base64
 
 ### SlideOverlay [#slideoverlay]
 
-Стандартний градієнтний оверлей з автором, описом і лайками. Показується, коли у вмісті є ці поля. Замінити або сховати його можна через слот `#slideOverlay` slot.
+Стандартний градієнтний оверлей з автором, описом і лайками. Показується, коли у вмісті є ці поля. Замінити або сховати його можна через слот `#slideOverlay`. Передайте `likeIcon`, щоб малювати власний компонент замість сердечка.
 
 <CodeBlock code={slideoverlay} language="vue" />
 

@@ -12,7 +12,11 @@ import {
   type UrlStateController,
   type OverlayUrlStateOptions,
   type TwoAxisPosition,
+  kIconChevronDown,
+  kIconChevronUp,
+  kIconImageOff,
 } from '@reelkit/react';
+import type { ReelPlayerIcons } from './icons';
 import { createFakeUrlAdapter } from '@reelkit/core/testing';
 import type { ContentItem } from './types';
 // Track Reel props
@@ -121,16 +125,6 @@ vi.mock('./PlayerControls', () => ({
       <span data-show-sound={showSound} data-sound-disabled={soundDisabled} />
     </div>
   ),
-}));
-
-vi.mock('lucide-react', () => ({
-  ChevronUp: () => <span>Up</span>,
-  ChevronDown: () => <span>Down</span>,
-  X: () => <span>X</span>,
-  Volume2: () => <span>V2</span>,
-  VolumeX: () => <span>VX</span>,
-  Heart: () => <span>Heart</span>,
-  ImageOff: () => <span>ImageOff</span>,
 }));
 
 // eslint-disable-next-line import/first
@@ -1175,6 +1169,63 @@ describe('ReelPlayerOverlay', () => {
 
       expect(document.querySelector('.rk-reel-media-error')).toBeNull();
       expect(screen.getByTestId('custom-error')).toBeTruthy();
+    });
+  });
+
+  describe('icons', () => {
+    const drawnGlyph = (root: Element) =>
+      Array.from(root.querySelectorAll('svg path')).map((p) =>
+        p.getAttribute('d'),
+      );
+
+    const renderAndFail = (icons?: ReelPlayerIcons) => {
+      let fail: (() => void) | undefined;
+      render(
+        <ReelPlayerOverlay
+          isOpen={true}
+          onClose={vi.fn()}
+          content={mockContent}
+          icons={icons}
+          renderSlide={(props) => {
+            fail = props.onError;
+            return <div />;
+          }}
+        />,
+      );
+      act(() => fail!());
+      return document.querySelector('.rk-reel-media-error')!;
+    };
+
+    it('draws the default feed arrows and error icon at their usual sizes', () => {
+      const error = renderAndFail();
+
+      const prev = screen.getByLabelText('Previous');
+      expect(drawnGlyph(prev)).toEqual([...kIconChevronUp]);
+      expect(prev.querySelector('svg')!.getAttribute('width')).toBe('28');
+      expect(drawnGlyph(screen.getByLabelText('Next'))).toEqual([
+        ...kIconChevronDown,
+      ]);
+
+      const svg = error.querySelector('svg')!;
+      expect(drawnGlyph(error)).toEqual([...kIconImageOff]);
+      expect(svg.getAttribute('width')).toBe('48');
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('draws the icons passed in `icons` and keeps the defaults for the rest', () => {
+      const error = renderAndFail({
+        next: <i data-testid="my-next" />,
+        error: <i data-testid="my-error" />,
+      });
+
+      expect(screen.getByLabelText('Next').firstElementChild).toBe(
+        screen.getByTestId('my-next'),
+      );
+      expect(drawnGlyph(screen.getByLabelText('Previous'))).toEqual([
+        ...kIconChevronUp,
+      ]);
+      expect(error.firstElementChild).toBe(screen.getByTestId('my-error'));
     });
   });
 

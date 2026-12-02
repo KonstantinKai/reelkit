@@ -13,6 +13,8 @@ import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurlada
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
 import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
+import overlayicon from '../../../snippets/vue-api/overlayicon.vue?raw';
+import createoverlayicons from '../../../snippets/vue-api/createoverlayicons.ts?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
 import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?raw';
@@ -162,6 +164,29 @@ import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?ra
 タグ：`<SoundProvider>` — `SoundController` のインスタンスを作り、`RK_SOUND_KEY` を通じて子孫に提供するコンテキストプロバイダーです。デフォルトスロットをそのまま描画します。
 
 <CodeBlock code={soundprovider} language="vue" />
+
+## OverlayIcon [#overlayicon]
+
+タグ：`<OverlayIcon>` — デフォルトのオーバーレイアイコンの 1 つを `currentColor` で色付けしたインラインの `<svg>` として描画します。Lightbox とプレイヤーがボタンに使っているものと同じです。独自のスライドやコントロールで見た目を揃えたいときに使ってください。アイコンは装飾扱い（`aria-hidden`）なので、囲むボタンには独自の `aria-label` を付けてください。props の型は `OverlayIconProps` です。
+
+<CodeBlock code={overlayicon} language="vue" />
+
+| Prop | 型 | デフォルト | 説明 |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | 必須 | 24×24 の view box 上に描くパスデータ。パッケージが再エクスポートする `kIcon*` グリフ（`kIconX`、`kIconChevronUp` など）のいずれか、または独自の `d` 文字列のリスト |
+| `size` | `number` | 必須 | 幅と高さ（ピクセル） |
+| `strokeWidth` | `number` | `2` | 24×24 の view box 上でのストローク幅 |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` はオーバーレイのアイコン上書きの仕組みを作ります。Lightbox とプレイヤーはこれの上に作られており、独自のオーバーレイも同じ `icons` prop をこれで得られます。`defaults`（`OverlayIconDefaults<K>`）は、各アイコン名を、何も上書きしないときに描画されるグリフ、サイズ、ストローク幅に対応付けます。戻り値は `OverlayIconSet<K>` です。オーバーレイの `setup` で `icons` prop の getter を渡して `provideIcons` を呼び、各ボタンの `setup` で `useIcon` を呼んでください。`useIcon` が返すレンダラーは、ボタン自身のアイコンが渡されていればそれを、なければその名前に対応する最も近いオーバーレイのエントリーを、それもなければデフォルトを描画します。上書きは渡されたまま描画されるため、サイズは渡す側が決めます。モジュールレベルで 1 回だけ呼んでください。
+
+<CodeBlock code={createoverlayicons} language="typescript" />
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `provideIcons` | `(icons: () => Partial<Record<K, Component>> \| undefined) => void` | オーバーレイの `icons` を、その中で描画されるすべてのボタンに渡します。`setup` で呼びます |
+| `useIcon` | `() => (name: K, own?: Component) => VNode` | ボタンのアイコン用レンダラーを返します。`setup` で呼びます |
 
 ## RK_REEL_KEY と useReelContext [#rk-reel-key-usereelcontext]
 

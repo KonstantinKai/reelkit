@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 Повноекранний оверлей плеєра історій у стилі Instagram для Vue 3 на основі `@reelkit/vue-stories-player`. Він використовує той самий рушій `@reelkit/stories-core`, що й версія для React, тож поведінка, класи CSS і токени темізації збігаються.
 
@@ -119,7 +120,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Іконки">
-  Типовий заголовок і стрілки навігації беруть іконки з `lucide-vue-next`. Якщо ви віддаєте перевагу іншій бібліотеці іконок, замініть їх через слоти `#header` і `#navigation`.
+  Типові іконки постачаються разом із пакетом. Будь-яку з них можна замінити за назвою через пропс `icons` (див. [Іконки](#icons)) або замінити весь заголовок і стрілки через слоти з областю видимості `#header` і `#navigation`.
 </Callout>
 
 <Callout type="info" title="Vue 3.3 або новіша">
@@ -219,6 +220,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | Групи історій для показу. Групи чи історії, додані поки плеєр відкритий, підхоплюються — і коли масив замінили, і коли дописали в той самий. |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | Перехід для зовнішнього слайдера (авторів). Ігнорується, поки показана десктопна карусель, яка натомість з’їжджає. |
 | `hide-ui-on-pause` | `boolean` | `true` | Ховає смугу прогресу й заголовок, поки триває пауза від довгого натискання |
+| `icons` | `StoriesIcons` | — | Компоненти іконок, що замінюють типові за назвою; `StoryHeader` у слоті `#header` їх успадковує. Див. [Іконки](#icons). |
 | `initial-group-index` | `number` | `0` | Індекс початково видимої групи, від нуля |
 | `initial-story-index` | `number` | відновлення, інакше `0` | Індекс початково видимої історії, від нуля. Названа історія головніша за будь-що збережене; не вказуйте її — і група відкриється з відновленням, як усі інші. |
 | `inner-transition-duration` | `number` | `200` | Тривалість згасання між історіями, у мілісекундах |
@@ -232,7 +234,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-Приймає всі пропси вище, крім трійці стану відкриття — `is-open`, `initial-group-index`, `initial-story-index`, — яку натомість дає контролер.
+Приймає всі пропси вище, зокрема `icons`, крім трійці стану відкриття — `is-open`, `initial-group-index`, `initial-story-index`, — яку натомість дає контролер.
 
 | Prop | Тип | Типове значення | Опис |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## Іконки [#icons]
+
+Типові іконки постачаються разом із пакетом як вбудований SVG, намальований у `currentColor`, тож їх забарвлюють токени кольору заголовка, навігації та помилки. Передайте `icons`, щоб замінити будь-яку з них за назвою. Кожне значення — компонент Vue, що рендериться без пропсів, тож розмір задавайте йому самі; назва, яку ви не вказали, лишається типовою.
+
+<CodeBlock code={icons} language="vue" />
+
+| Ключ | Де показується |
+| --- | --- |
+| `close` | Кнопка закриття в заголовку |
+| `prev` / `next` | Стрілки навігації на десктопі |
+| `soundOn` / `soundOff` | Перемикач звуку в заголовку на відеоісторіях, коли звук грає / вимкнено |
+| `play` / `pause` | Перемикач паузи в заголовку, на паузі / під час відтворення |
+| `error` | Типова панель «Content unavailable» історії, що не завантажилася |
+
+Яку іконку малює елемент керування — перемагає перший збіг:
+
+1. Пропс `icons` у `StoryHeader`, який ви рендерите самі. Він приймає `close`, `soundOn`, `soundOff`, `play` і `pause`.
+2. Запис `icons` оверлея. `StoryHeader` у слоті `#header` теж його успадковує.
+3. Типова іконка.
+
+Типи експортуються: `StoriesIcons` — це `Partial<Record<StoriesIconKey, Component>>`, а `StoriesIconKey` — обʼєднання наведених вище назв. Плеєри історій для React і Angular використовують ті самі назви.
+
 ## Переходи [#transitions]
 
 `group-transition` керує 3D-ефектом під час зміни автора. Імпортуйте функції переходів із `@reelkit/vue`:
@@ -363,7 +387,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `ImageStorySlide` | Слайд-зображення на весь екран з `object-fit: cover`, що повідомляє про завантаження й помилку колбеками. |
 | `StoriesRing` | Круглий аватар із градієнтним кільцем. Два стани: є що дивитися — кільце обертається, усе переглянуто — стає рівним. Випускає `click`. |
 | `StoriesRingList` | Горизонтальний ряд кілець з іменами авторів, по одному на групу. Випускає `select` з індексом групи. |
-| `StoryHeader` | Типовий заголовок: аватар, ім’я, значок підтвердження, відносний час, пауза, звук, закриття й індикатор завантаження. |
+| `StoryHeader` | Типовий заголовок: аватар, ім’я, значок підтвердження, відносний час, пауза, звук, закриття й індикатор завантаження. Його пропс `icons` приймає `close`, `soundOn`, `soundOff`, `play` і `pause`, і кожен має пріоритет над `icons` оверлея. |
 | `VideoStorySlide` | Відеослайд на одному спільному елементі `<video>` — для безперервності звуку на iOS. Тримає автовідтворення, кадри-постери й повідомлення про тривалість. |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 Кожен тип області видимості експортовано, тож слот можна анотувати там, де компілятор не виводить тип сам — `HeaderSlotScope`, `FooterSlotScope`, `SlideSlotScope`, `NavigationSlotScope`, `ProgressBarSlotScope`, `LoadingSlotScope`, `ErrorSlotScope` і `GroupPreviewSlotScope`, поряд зі `StoriesApi`:
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### Типи іконок [#icon-types]
+
+| Тип | Визначення | Опис |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | Назви іконок, які малює плеєр. Див. [Іконки](#icons). |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | Значення пропса `icons`. |
 
 ## Власні типи історій [#custom-story-types]
 

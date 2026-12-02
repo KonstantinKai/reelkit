@@ -48,7 +48,6 @@ export default defineConfig(() => ({
         '@reelkit/core',
         '@reelkit/vue',
         '@reelkit/stories-core',
-        'lucide-vue-next',
       ],
     },
   },

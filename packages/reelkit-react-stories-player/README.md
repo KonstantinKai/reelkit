@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react-stories-player"><img src="https://img.shields.io/npm/v/@reelkit/react-stories-player?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-7.5%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-7.7%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-97%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,18 +11,18 @@
   <a href="https://react-demo.reelkit.dev/stories-player?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/stories.gif" width="240" alt="An Instagram-style stories player on a phone: tapping a user's ring opens their stories, a tap moves to the next story, a swipe turns a cube to the next user, a double-tap likes the story with a heart, and closing returns to the rings." /></a>
 </p>
 
-Instagram-style stories player for React. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~7.5 kB gzip.
+Instagram-style stories player for React. Full-screen overlay with tap-to-advance navigation, 3D cube transition between users, auto-advance timer, segmented progress bar, and double-tap heart animation. ~7.7 kB gzip.
 
 **[Live Demo](https://react-demo.reelkit.dev/stories-player?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/react-stories-player @reelkit/react lucide-react
+npm install @reelkit/react-stories-player @reelkit/react
 ```
 
-`react` and `react-dom` 18 or newer are peers too. The default header and
-navigation draw their icons with `lucide-react`.
+`react` and `react-dom` 18 or newer are peers too. The default icons ship
+with the package; swap any of them through the `icons` prop.
 
 ## Quick Start
 
@@ -92,6 +92,7 @@ function App() {
 - Sliding window progress bar for 50+ stories
 - Render props for header, footer, and slides
 - Desktop navigation arrows
+- Icons — defaults ship with the package; replace any of them by name through `icons`
 - Optional Instagram-style desktop carousel of neighbouring groups
 - Remembers what was seen — a viewed-state controller backed by local, session, or memory storage
 - Shareable URLs — `StoriesUrlOverlay` opens itself from the address bar, on the right story of the right group
@@ -121,6 +122,26 @@ function App() {
 | `ariaLabel`               | `string`                                     | `'Stories player'` | Accessible label announced when the overlay opens                                                      |
 | `portalContainer`         | `Element \| (() => Element \| null) \| null` | `document.body`    | Element the player renders into; a function such as `() => ref.current` is read on open                |
 | `apiRef`                  | `MutableRefObject<StoriesApi \| null>`       | —                  | Imperative access to navigation and the timer                                                          |
+| `icons`                   | `StoriesIcons`                               | —                  | Icons that replace the defaults by name, rendered as given — see [Icons](#icons)                       |
+
+### Icons
+
+Pass `icons` to replace any default icon by name. Each value is rendered as
+given, so size it yourself; names left out keep their default.
+
+```tsx
+<StoriesOverlay
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  groups={groups}
+  icons={{ close: <MyCloseIcon size={24} />, pause: <MyPause size={20} /> }}
+/>
+```
+
+Keys (`StoriesIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`,
+`play`, `pause`, `error`. An icon is picked from the component's own icon prop
+first, then the nearest overlay's `icons`, then the default; a `StoryHeader`
+you render inside `renderHeader` picks up the overlay's `icons` too.
 
 ### Callbacks
 
@@ -216,13 +237,14 @@ interface StoriesGroup<T extends StoryItem = StoryItem> {
 }
 ```
 
-| Type                                                                                                                                    | Description                                                                  |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `StoriesOverlayProps<T>`                                                                                                                | Props of `StoriesOverlay`                                                    |
-| `StoriesUrlOverlayProps<T>`                                                                                                             | Props of `StoriesUrlOverlay` — see [URL-driven stories](#url-driven-stories) |
-| `StoriesRingListProps`                                                                                                                  | Props of `StoriesRingList`                                                   |
-| `StoriesRingProps`, `CanvasProgressBarProps`, `StoryHeaderProps`, `HeartAnimationProps`, `ImageStorySlideProps`, `VideoStorySlideProps` | Sub-component props, [below](#sub-components)                                |
-| `StoriesViewedStateController`, `StoriesViewedStateControllerConfig`                                                                    | The viewed-state controller and its options                                  |
+| Type                                                                                                                                    | Description                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `StoriesOverlayProps<T>`                                                                                                                | Props of `StoriesOverlay`                                                                              |
+| `StoriesUrlOverlayProps<T>`                                                                                                             | Props of `StoriesUrlOverlay` — see [URL-driven stories](#url-driven-stories)                           |
+| `StoriesRingListProps`                                                                                                                  | Props of `StoriesRingList`                                                                             |
+| `StoriesRingProps`, `CanvasProgressBarProps`, `StoryHeaderProps`, `HeartAnimationProps`, `ImageStorySlideProps`, `VideoStorySlideProps` | Sub-component props, [below](#sub-components)                                                          |
+| `StoriesViewedStateController`, `StoriesViewedStateControllerConfig`                                                                    | The viewed-state controller and its options                                                            |
+| `StoriesIcons`, `StoriesIconKey`                                                                                                        | The `icons` map (`Partial<Record<StoriesIconKey, ReactNode>>`) and its key names — see [Icons](#icons) |
 
 Re-exported from `@reelkit/react`, so a stories page needs no second import:
 `SoundProvider`, `useSoundState`, `useOverlayUrlState`, `urlIndexTwoAxisKey`,
@@ -369,19 +391,20 @@ Exported for composing your own layout: `StoriesRing`, `CanvasProgressBar`,
 
 **StoryHeader**
 
-| Prop            | Type             | Default  | Description                                           |
-| --------------- | ---------------- | -------- | ----------------------------------------------------- |
-| `author`        | `AuthorInfo`     | required | Avatar, name and verified badge                       |
-| `onClose`       | `() => void`     | required | The close button is always drawn                      |
-| `createdAt`     | `string \| Date` | —        | Shown as relative time                                |
-| `isPaused`      | `boolean`        | —        | Picks the pause or play icon                          |
-| `isMuted`       | `boolean`        | —        | Picks the sound icon; the header mutes nothing itself |
-| `isVideo`       | `boolean`        | —        | Needed, with `onToggleSound`, for the sound button    |
-| `isLoading`     | `boolean`        | —        | Shows the spinner                                     |
-| `isError`       | `boolean`        | —        | Hides the spinner                                     |
-| `visible`       | `boolean`        | `true`   | `false` fades the header out                          |
-| `onTogglePause` | `() => void`     | —        | Left out, no pause button (desktop only)              |
-| `onToggleSound` | `() => void`     | —        | Left out, no sound button                             |
+| Prop            | Type                                                                          | Default  | Description                                                                                        |
+| --------------- | ----------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `author`        | `AuthorInfo`                                                                  | required | Avatar, name and verified badge                                                                    |
+| `onClose`       | `() => void`                                                                  | required | The close button is always drawn                                                                   |
+| `createdAt`     | `string \| Date`                                                              | —        | Shown as relative time                                                                             |
+| `isPaused`      | `boolean`                                                                     | —        | Picks the pause or play icon                                                                       |
+| `isMuted`       | `boolean`                                                                     | —        | Picks the sound icon; the header mutes nothing itself                                              |
+| `isVideo`       | `boolean`                                                                     | —        | Needed, with `onToggleSound`, for the sound button                                                 |
+| `isLoading`     | `boolean`                                                                     | —        | Shows the spinner                                                                                  |
+| `isError`       | `boolean`                                                                     | —        | Hides the spinner                                                                                  |
+| `visible`       | `boolean`                                                                     | `true`   | `false` fades the header out                                                                       |
+| `icons`         | `Pick<StoriesIcons, 'close' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause'>` | —        | Each wins over the overlay's `icons`; names left out fall back to the overlay's, then the defaults |
+| `onTogglePause` | `() => void`                                                                  | —        | Left out, no pause button (desktop only)                                                           |
+| `onToggleSound` | `() => void`                                                                  | —        | Left out, no sound button                                                                          |
 
 **HeartAnimation** — `onComplete: () => void` (required), called when the animation ends so you can unmount it.
 

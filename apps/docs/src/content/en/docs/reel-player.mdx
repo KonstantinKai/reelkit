@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 A full-screen Instagram-Reel/TikTok-style video player component using `@reelkit/react-reel-player`.
 
@@ -126,7 +128,7 @@ Don't forget to import the styles:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  The default controls use `lucide-react` for icons. If you prefer a different icon library, use `renderControls` and `renderNavigation` to provide your own.
+  The default icons ship with the package. Replace any of them by name through the `icons` prop (see [Icons](#icons)), or swap whole controls through `renderControls` and `renderNavigation`.
 </Callout>
 
 ## Quick Start [#quick-start]
@@ -139,7 +141,6 @@ The `ReelPlayerOverlay` component renders a full-screen player overlay. Pass an 
   code={fullCode}
   title="ReelPlayerPage.tsx"
   stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 For the whole flow, a thumbnail grid that opens the player and brings the viewer back to where they stopped, see the [Grid to Player recipe](/docs/recipes/grid-to-player).
@@ -191,6 +192,22 @@ Replace the left/right arrows inside multi-media slides (horizontal carousel) wi
 Customise individual slides inside multi-media carousels with `renderNestedSlide`. Use `props.defaultContent` to wrap the default ImageSlide/VideoSlide, or replace it entirely:
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### Icons [#icons]
+
+Pass `icons` to replace any default icon by name; names you leave out keep their default. Each value is rendered as given, so size the icon yourself.
+
+<CodeBlock code={icons} language="tsx" />
+
+Keys (`ReelPlayerIconKey`): `close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`. `prev` and `next` are the vertical feed arrows; `nestedPrev` and `nestedNext` are the arrows of a multi-media post. The map's type is `ReelPlayerIcons`, a partial record of those keys to `ReactNode`.
+
+An icon is picked in this order: the component's own icon prop, then the nearest overlay's `icons` entry, then the default. Sub-components you render inside `renderControls`, `renderNavigation` or `renderSlideOverlay` pick up the overlay's `icons` too, so custom controls keep your icons without passing them again.
+
+| Component | Icon props | Overlay keys they override |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## URL State [#url-state]
 
@@ -267,6 +284,7 @@ Key by a different field (a `slug`), or page an infinite feed with `locateAsync`
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Element the player renders into. A function, such as `() => ref.current`, is read when the player opens. See [Fonts and themed roots](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Width/height ratio for the player container on desktop. At 768px wide and narrower the player always uses the full viewport. A zero, negative or non-finite value falls back to 9/16. |
 | `content` | `T[]` | required | Array of content items (generic, defaults to ContentItem) |
+| `icons` | `ReelPlayerIcons` | - | Icons that replace the defaults by name. Each is rendered as given, so size it yourself. See [Icons](#icons). |
 | `initialIndex` | `number` | 0 | Starting slide index |
 | `initialInnerIndex` | `number` | 0 | Inner media index to open at, for the initially visible post only — lets a two-axis URL deep-link into a specific image of a multi-media post. Ignored once the player is open and the user navigates. |
 | `isOpen` | `boolean` | required | Controls overlay visibility. For URL-driven open state, reach for the separate ReelPlayerUrlOverlay instead — see URL State below. |
@@ -377,19 +395,25 @@ The generic constraint type. Extend this to use custom data types with ReelPlaye
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+The `icons` map and its keys, `ReelPlayerIconKey`. See [Icons](#icons).
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## Sub-Components [#sub-components]
 
 Reusable building blocks exported for composition in custom render props:
 
 ### CloseButton [#closebutton]
 
-Standalone close button with default reel-player styling. Use inside `renderControls`.
+Standalone close button with default reel-player styling. Use inside `renderControls`. Pass `icon` to replace the X; it wins over the overlay's `icons.close`.
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Standalone sound toggle. Must be inside a `SoundProvider` (automatically provided by ReelPlayerOverlay).
+Standalone sound toggle. Must be inside a `SoundProvider` (automatically provided by ReelPlayerOverlay). `soundOnIcon` and `soundOffIcon` replace its two icons and win over the overlay's `icons.soundOn` and `icons.soundOff`.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -401,7 +425,7 @@ Default playback scrub bar. Reads from the nearest `TimelineProvider` (automatic
 
 ### SlideOverlay [#slideoverlay]
 
-The default gradient overlay showing author, description, and likes. Rendered automatically when content has the required fields. Use `renderSlideOverlay` to replace or hide it.
+The default gradient overlay showing author, description, and likes. Rendered automatically when content has the required fields. Use `renderSlideOverlay` to replace or hide it. `likeIcon` replaces the heart next to the like count and wins over the overlay's `icons.like`.
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

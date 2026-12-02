@@ -9,41 +9,32 @@
  * geometry, so every binding renders one element type.
  *
  * One export per glyph keeps them tree-shakable: a bundle that never renders
- * an overlay carries none of this data.
+ * an overlay carries none of this data. Pass a glyph to the binding's
+ * `OverlayIcon` to draw it in a custom slide or control.
  */
 
 /**
  * Lucide `x`: close.
- *
- * @internal
  */
 export const kIconX: readonly string[] = ['M18 6 6 18', 'm6 6 12 12'];
 
 /**
  * Lucide `chevron-left`: previous item.
- *
- * @internal
  */
 export const kIconChevronLeft: readonly string[] = ['m15 18-6-6 6-6'];
 
 /**
  * Lucide `chevron-right`: next item.
- *
- * @internal
  */
 export const kIconChevronRight: readonly string[] = ['m9 18 6-6-6-6'];
 
 /**
  * Lucide `chevron-up`: previous item in a vertical feed.
- *
- * @internal
  */
 export const kIconChevronUp: readonly string[] = ['m18 15-6-6-6 6'];
 
 /**
  * Lucide `chevron-down`: next item in a vertical feed.
- *
- * @internal
  */
 export const kIconChevronDown: readonly string[] = ['m6 9 6 6 6-6'];
 
@@ -52,8 +43,6 @@ const _kSpeaker =
 
 /**
  * Lucide `volume-2`: sound is on.
- *
- * @internal
  */
 export const kIconVolume2: readonly string[] = [
   _kSpeaker,
@@ -63,8 +52,6 @@ export const kIconVolume2: readonly string[] = [
 
 /**
  * Lucide `volume-x`: sound is off.
- *
- * @internal
  */
 export const kIconVolumeX: readonly string[] = [
   _kSpeaker,
@@ -74,8 +61,6 @@ export const kIconVolumeX: readonly string[] = [
 
 /**
  * Lucide `play`.
- *
- * @internal
  */
 export const kIconPlay: readonly string[] = [
   'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z',
@@ -83,8 +68,6 @@ export const kIconPlay: readonly string[] = [
 
 /**
  * Lucide `pause`.
- *
- * @internal
  */
 export const kIconPause: readonly string[] = [
   'M15 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z',
@@ -93,8 +76,6 @@ export const kIconPause: readonly string[] = [
 
 /**
  * Lucide `maximize`: enter fullscreen.
- *
- * @internal
  */
 export const kIconMaximize: readonly string[] = [
   'M8 3H5a2 2 0 0 0-2 2v3',
@@ -105,8 +86,6 @@ export const kIconMaximize: readonly string[] = [
 
 /**
  * Lucide `minimize`: exit fullscreen.
- *
- * @internal
  */
 export const kIconMinimize: readonly string[] = [
   'M8 3v3a2 2 0 0 1-2 2H3',
@@ -117,8 +96,6 @@ export const kIconMinimize: readonly string[] = [
 
 /**
  * Lucide `download`.
- *
- * @internal
  */
 export const kIconDownload: readonly string[] = [
   'M12 15V3',
@@ -128,8 +105,6 @@ export const kIconDownload: readonly string[] = [
 
 /**
  * Lucide `heart`: like.
- *
- * @internal
  */
 export const kIconHeart: readonly string[] = [
   'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5',
@@ -137,8 +112,6 @@ export const kIconHeart: readonly string[] = [
 
 /**
  * Lucide `image-off`: media failed to load.
- *
- * @internal
  */
 export const kIconImageOff: readonly string[] = [
   'M2 2 22 22',

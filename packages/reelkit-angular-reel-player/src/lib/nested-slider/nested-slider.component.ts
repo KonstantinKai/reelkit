@@ -11,14 +11,9 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { reelPlayerIconDefaults } from '../reel-player-icons/reel-player-icons';
 import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-angular';
-import {
+  OverlayIconOutletComponent,
   ReelComponent,
   ReelIndicatorComponent,
   RkReelItemDirective,
@@ -50,19 +45,12 @@ import type {
   host: { style: 'display:block;width:100%;height:100%' },
   imports: [
     NgTemplateOutlet,
-    LucideAngularModule,
+    OverlayIconOutletComponent,
     ReelComponent,
     ReelIndicatorComponent,
     RkReelItemDirective,
     RkVideoSlideComponent,
     RkImageSlideComponent,
-  ],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ ChevronLeft, ChevronRight }),
-      multi: true,
-    },
   ],
   template: `
     <div
@@ -169,7 +157,10 @@ import type {
               (click)="onPrev()"
               aria-label="Previous media"
             >
-              <lucide-angular [img]="ChevronLeftIcon" [size]="24" />
+              <rk-overlay-icon-outlet
+                name="nestedPrev"
+                [fallback]="defaultIcons.nestedPrev"
+              />
             </button>
           }
           @if (innerActiveIndex() < media().length - 1) {
@@ -178,7 +169,10 @@ import type {
               (click)="onNext()"
               aria-label="Next media"
             >
-              <lucide-angular [img]="ChevronRightIcon" [size]="24" />
+              <rk-overlay-icon-outlet
+                name="nestedNext"
+                [fallback]="defaultIcons.nestedNext"
+              />
             </button>
           }
         }
@@ -191,6 +185,8 @@ export class RkNestedSliderComponent {
   readonly isActive = input<boolean>(false);
   readonly width = input<number>(0);
   readonly height = input<number>(0);
+
+  protected readonly defaultIcons = reelPlayerIconDefaults;
   readonly slideKey = input.required<string>();
   readonly enableWheel = input<boolean>(false);
   /**
@@ -240,9 +236,6 @@ export class RkNestedSliderComponent {
     }
     return 0;
   });
-
-  protected readonly ChevronLeftIcon = ChevronLeft;
-  protected readonly ChevronRightIcon = ChevronRight;
 
   /**
    * Stable arrow-function references for template context objects.

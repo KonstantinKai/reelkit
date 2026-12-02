@@ -1,1 +1,1 @@
-npm install @reelkit/react-lightbox @reelkit/react lucide-react
+npm install @reelkit/react-lightbox @reelkit/react

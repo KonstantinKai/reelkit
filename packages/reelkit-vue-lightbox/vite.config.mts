@@ -49,7 +49,7 @@ export default defineConfig(() => ({
       formats: ['es' as const],
     },
     rollupOptions: {
-      external: ['vue', '@reelkit/core', '@reelkit/vue', 'lucide-vue-next'],
+      external: ['vue', '@reelkit/core', '@reelkit/vue'],
     },
   },
   test: {

@@ -1,6 +1,6 @@
 import React from 'react';
-import { X, Volume2, VolumeX } from 'lucide-react';
 import { Observe, useSoundState } from '@reelkit/react';
+import { ReelPlayerIcon } from './icons';
 
 /** Props for the {@link CloseButton} sub-component. */
 export interface CloseButtonProps {
@@ -9,6 +9,12 @@ export interface CloseButtonProps {
 
   /** Additional inline styles merged on top of the default button styles. */
   style?: React.CSSProperties;
+
+  /**
+   * Icon to draw instead of the default X. Falls back to the overlay's
+   * `icons.close`, then to the default.
+   */
+  icon?: React.ReactNode;
 
   /** Callback fired when the button is clicked. */
   onClick: () => void;
@@ -30,6 +36,7 @@ export const CloseButton: React.FC<CloseButtonProps> = ({
   onClick,
   className = 'rk-reel-close-btn',
   style,
+  icon,
 }) => (
   <button
     onClick={onClick}
@@ -37,7 +44,7 @@ export const CloseButton: React.FC<CloseButtonProps> = ({
     style={style}
     aria-label="Close"
   >
-    <X size={24} />
+    <ReelPlayerIcon name="close" icon={icon} />
   </button>
 );
 
@@ -55,6 +62,12 @@ export interface SoundButtonProps {
 
   /** Additional inline styles merged on top of the default button styles. */
   style?: React.CSSProperties;
+
+  /** Icon shown while sound plays. Defaults to the overlay's `icons.soundOn`, then the default. */
+  soundOnIcon?: React.ReactNode;
+
+  /** Icon shown while muted. Defaults to the overlay's `icons.soundOff`, then the default. */
+  soundOffIcon?: React.ReactNode;
 }
 
 /**
@@ -84,6 +97,8 @@ export const SoundButton: React.FC<SoundButtonProps> = ({
   disabled = false,
   className = 'rk-reel-sound-btn',
   style,
+  soundOnIcon,
+  soundOffIcon,
 }) => {
   const soundState = useSoundState();
 
@@ -100,9 +115,9 @@ export const SoundButton: React.FC<SoundButtonProps> = ({
             aria-disabled={disabled}
           >
             {soundState.muted.value ? (
-              <VolumeX size={22} />
+              <ReelPlayerIcon name="soundOff" icon={soundOffIcon} />
             ) : (
-              <Volume2 size={22} />
+              <ReelPlayerIcon name="soundOn" icon={soundOnIcon} />
             )}
           </button>
         );

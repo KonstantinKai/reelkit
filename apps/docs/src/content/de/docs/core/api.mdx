@@ -344,6 +344,27 @@ Hilfsfunktionen für eine gemeinsame Videowiedergabe über Slides hinweg, unabh�
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Startet die Wiedergabe und gibt immer ein Promise zurück, sodass `.catch` gefahrlos angehängt werden kann. Löst auf, wenn `play()` nichts zurückgibt (älteres Safari, jsdom), und lehnt ab, statt zu werfen, wenn `play()` synchron einen Fehler wirft. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Hält `video.style.objectFit` mit der echten Ausrichtung des Videos synchron. Wendet den Fallback (aus dem angegebenen Seitenverhältnis) sofort an, liest dann bei `loadedmetadata` die echten Werte `videoWidth` / `videoHeight` und wechselt bei Hochformat zu `'cover'`, bei Querformat zu `'contain'`. Robust gegen falsch angegebene Metadaten. |
 
+## Overlay-Icons [#overlay-icons]
+
+Pfaddaten der Standard-Icons, die die Lightbox und die Player zeichnen, übernommen aus Lucide (ISC, mit Teilen aus Feather unter MIT; beide Lizenzhinweise liegen der `LICENSE` dieses Pakets bei). Jeder Export ist ein `readonly string[]` aus `d`-Attributen für `<path>`-Elemente auf einer 24 × 24 großen View-Box, mit `currentColor` gezeichnet, Strichstärke 2 und abgerundeten Enden und Ecken. Ein Export pro Glyphe hält sie tree-shakebar. Jedes Binding exportiert sie erneut und zeichnet sie mit seiner Komponente `OverlayIcon` (`rk-overlay-icon` in Angular).
+
+| Export | Lucide-Glyphe | Standardverwendung |
+| --- | --- | --- |
+| `kIconX` | `x` | Schließen |
+| `kIconChevronLeft` | `chevron-left` | Vorheriges Element |
+| `kIconChevronRight` | `chevron-right` | Nächstes Element |
+| `kIconChevronUp` | `chevron-up` | Vorheriges Element in einem vertikalen Feed |
+| `kIconChevronDown` | `chevron-down` | Nächstes Element in einem vertikalen Feed |
+| `kIconVolume2` | `volume-2` | Ton ist an |
+| `kIconVolumeX` | `volume-x` | Ton ist aus |
+| `kIconPlay` | `play` | Abspielen |
+| `kIconPause` | `pause` | Pausieren |
+| `kIconMaximize` | `maximize` | Vollbild öffnen |
+| `kIconMinimize` | `minimize` | Vollbild verlassen |
+| `kIconDownload` | `download` | Herunterladen |
+| `kIconHeart` | `heart` | Gefällt mir |
+| `kIconImageOff` | `image-off` | Medium konnte nicht geladen werden |
+
 ## URL-State [#url-state]
 
 Spiegelt einen Query-Parameter in ein Signal und zurück. Zwei Achsen mit je einer Aufgabe: Ein `codec` ist das Format in der URL (Text des Parameters ↔ eine stabile Identität), ein `locator` ist die Suche (wo diese Identität in der Sammlung steht).

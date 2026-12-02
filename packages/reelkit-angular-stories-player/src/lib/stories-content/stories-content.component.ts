@@ -21,6 +21,8 @@ import {
 } from '@angular/core';
 import {
   BodyLockService,
+  OverlayIconOutletComponent,
+  provideOverlayIcons,
   ReelComponent,
   RkReelItemDirective,
   RkSwipeToCloseDirective,
@@ -62,13 +64,9 @@ import {
 } from '@reelkit/stories-core';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  ChevronLeft,
-  ChevronRight,
-  ImageOff,
-} from 'lucide-angular';
+  storiesIconDefaults,
+  type StoriesIcons,
+} from '../stories-icons/stories-icons';
 import { RkHeartAnimationComponent } from '../heart-animation/heart-animation.component';
 import { RkCanvasProgressBarComponent } from '../canvas-progress-bar/canvas-progress-bar.component';
 import { RkStoryHeaderComponent } from '../story-header/story-header.component';
@@ -126,16 +124,12 @@ const _kSlideTimeoutMarginMs = 700;
   encapsulation: ViewEncapsulation.None,
   providers: [
     SoundStateService,
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ ChevronLeft, ChevronRight, ImageOff }),
-      multi: true,
-    },
+    provideOverlayIcons(() => RkStoriesContentComponent),
   ],
   imports: [
     NgTemplateOutlet,
     RkSwipeToCloseDirective,
-    LucideAngularModule,
+    OverlayIconOutletComponent,
     ReelComponent,
     RkStoryHeaderComponent,
     RkStoriesCarouselComponent,
@@ -180,7 +174,10 @@ const _kSlideTimeoutMarginMs = 700;
             (pointerup)="onNavPressEnd(-1)"
             (pointerleave)="onNavPressCancel()"
           >
-            <lucide-angular [img]="ChevronLeftIcon" [size]="28" />
+            <rk-overlay-icon-outlet
+              name="prev"
+              [fallback]="defaultIcons.prev"
+            />
           </button>
         }
 
@@ -291,9 +288,9 @@ const _kSlideTimeoutMarginMs = 700;
                               role="img"
                               aria-label="Content unavailable"
                             >
-                              <lucide-angular
-                                [img]="ImageOffIcon"
-                                [size]="48"
+                              <rk-overlay-icon-outlet
+                                name="error"
+                                [fallback]="defaultIcons.error"
                               />
                               <span class="rk-stories-error-text">
                                 Content unavailable
@@ -420,7 +417,10 @@ const _kSlideTimeoutMarginMs = 700;
             (pointerup)="onNavPressEnd(1)"
             (pointerleave)="onNavPressCancel()"
           >
-            <lucide-angular [img]="ChevronRightIcon" [size]="28" />
+            <rk-overlay-icon-outlet
+              name="next"
+              [fallback]="defaultIcons.next"
+            />
           </button>
         }
       </div>
@@ -453,6 +453,8 @@ export class RkStoriesContentComponent<T extends StoryItem = StoryItem>
   private readonly _zone = inject(NgZone);
   private readonly _bodyLock = inject(BodyLockService);
 
+  protected readonly defaultIcons = storiesIconDefaults;
+
   private readonly _overlayRef =
     viewChild<ElementRef<HTMLDivElement>>('overlay');
 
@@ -462,6 +464,12 @@ export class RkStoriesContentComponent<T extends StoryItem = StoryItem>
    * @default 'Stories player'
    */
   readonly ariaLabel = input('Stories player');
+
+  /**
+   * Templates that replace the default icons, by name. Provided to every
+   * control component drawn inside the player, slot templates included.
+   */
+  readonly icons = input<StoriesIcons>();
 
   /** The groups to play, in order. */
   readonly groups = input.required<StoriesGroup<T>[]>();
@@ -789,10 +797,6 @@ export class RkStoriesContentComponent<T extends StoryItem = StoryItem>
 
   private _navLongPressTimer: ReturnType<typeof setTimeout> | undefined;
   private _navLongPressFired = false;
-
-  protected readonly ChevronLeftIcon = ChevronLeft;
-  protected readonly ChevronRightIcon = ChevronRight;
-  protected readonly ImageOffIcon = ImageOff;
 
   /** True while a press is being held, which hides the interface. */
   protected readonly longPressed = signal(false);

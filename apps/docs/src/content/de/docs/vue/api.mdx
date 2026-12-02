@@ -13,6 +13,8 @@ import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurlada
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
 import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
+import overlayicon from '../../../snippets/vue-api/overlayicon.vue?raw';
+import createoverlayicons from '../../../snippets/vue-api/createoverlayicons.ts?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
 import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?raw';
@@ -162,6 +164,29 @@ Greif zu `toVueRef`, wenn die ganze Komponente dem Signal folgt, und zu `Observe
 Tag: `<SoundProvider>` — ein Kontext-Provider, der eine Instanz von `SoundController` erzeugt und sie über `RK_SOUND_KEY` an die Nachfahren weitergibt. Rendert seinen Default-Slot unverändert.
 
 <CodeBlock code={soundprovider} language="vue" />
+
+## OverlayIcon [#overlayicon]
+
+Tag: `<OverlayIcon>` — zeichnet eines der Standard-Overlay-Icons als inline `<svg>`, eingefärbt über `currentColor` – dasselbe, das Lightbox und Player auf ihren Buttons verwenden. Nutze es in einem eigenen Slide oder Bedienelement, um deren Look zu treffen. Das Icon ist dekorativ (`aria-hidden`), gib dem umgebenden Button also ein eigenes `aria-label`. `OverlayIconProps` typisiert die Props.
+
+<CodeBlock code={overlayicon} language="vue" />
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | erforderlich | Pfaddaten auf einer 24 × 24 großen View-Box: eine der `kIcon*`-Glyphen, die das Paket erneut exportiert (`kIconX`, `kIconChevronUp`, …), oder eine eigene Liste von `d`-Strings |
+| `size` | `number` | erforderlich | Breite und Höhe in Pixeln |
+| `strokeWidth` | `number` | `2` | Strichstärke bezogen auf die 24 × 24 große View-Box |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` baut die Icon-Überschreibungen eines Overlays: Lightbox und Player sind darauf aufgebaut, und ein eigenes Overlay bekommt darüber dieselbe `icons`-Prop. `defaults` (`OverlayIconDefaults<K>`) ordnet jedem Icon-Namen Glyphe, Größe und Strichstärke zu, die gezeichnet werden, wenn nichts das Icon überschreibt. Zurück kommt ein `OverlayIconSet<K>`: Rufe `provideIcons` im `setup` des Overlays mit einem Getter für seine `icons`-Prop auf und `useIcon` im `setup` jedes Buttons. Der Renderer, den `useIcon` zurückgibt, zeichnet das eigene Icon des Buttons, wenn eines übergeben wird, sonst den Eintrag des nächstgelegenen Overlays für diesen Namen, sonst den Standard; Überschreibungen werden unverändert gerendert, ihre Größe bestimmt also, wer sie übergibt. Rufe es einmal auf Modulebene auf.
+
+<CodeBlock code={createoverlayicons} language="typescript" />
+
+| Member | Typ | Beschreibung |
+| --- | --- | --- |
+| `provideIcons` | `(icons: () => Partial<Record<K, Component>> \| undefined) => void` | Reicht die `icons` des Overlays an jeden darin gerenderten Button weiter; im `setup` aufrufen |
+| `useIcon` | `() => (name: K, own?: Component) => VNode` | Gibt den Renderer für die Icons eines Buttons zurück; im `setup` aufrufen |
 
 ## RK_REEL_KEY & useReelContext [#rk-reel-key-usereelcontext]
 

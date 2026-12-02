@@ -344,6 +344,27 @@ DOM इवेंट प्रबंधन और तय क्रम में �
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | प्लेबैक शुरू करता है और हमेशा एक promise लौटाता है, ताकि `.catch` बेझिझक जोड़ा जा सके। जब `play()` कुछ नहीं लौटाता (पुराना Safari, jsdom) तब resolve होता है, और जब `play()` तुरंत error फेंकता है तब फेंकने के बजाय reject होता है। |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | `video.style.objectFit` को वीडियो के असली orientation के साथ sync रखता है। पहले तुरंत fallback (घोषित aspect ratio से) लगाता है, फिर `loadedmetadata` पर असली `videoWidth` / `videoHeight` पढ़कर portrait के लिए `'cover'` और landscape के लिए `'contain'` कर देता है। गलत घोषित metadata से भी नहीं बिगड़ता। |
 
+## Overlay आइकन [#overlay-icons]
+
+lightbox और प्लेयर जो डिफ़ॉल्ट आइकन बनाते हैं, उनका path data, Lucide से लिया गया (ISC, कुछ हिस्से Feather से MIT के तहत; दोनों notice इस पैकेज की `LICENSE` में शामिल हैं)। हर export `<path>` एलिमेंट के `d` attributes का एक `readonly string[]` है, जो 24 x 24 view box पर `currentColor` से stroke होता है, stroke width 2 और गोल caps और joins के साथ। हर glyph का अलग export होने से ये tree-shake हो पाते हैं। हर binding इन्हें re-export करती है और अपने `OverlayIcon` कंपोनेंट (Angular में `rk-overlay-icon`) से इनमें से एक बनाती है।
+
+| Export | Lucide glyph | डिफ़ॉल्ट इस्तेमाल |
+| --- | --- | --- |
+| `kIconX` | `x` | बंद करना |
+| `kIconChevronLeft` | `chevron-left` | पिछला आइटम |
+| `kIconChevronRight` | `chevron-right` | अगला आइटम |
+| `kIconChevronUp` | `chevron-up` | वर्टिकल फ़ीड में पिछला आइटम |
+| `kIconChevronDown` | `chevron-down` | वर्टिकल फ़ीड में अगला आइटम |
+| `kIconVolume2` | `volume-2` | आवाज़ चालू है |
+| `kIconVolumeX` | `volume-x` | आवाज़ बंद है |
+| `kIconPlay` | `play` | चलाएँ |
+| `kIconPause` | `pause` | रोकें |
+| `kIconMaximize` | `maximize` | फ़ुलस्क्रीन में जाएँ |
+| `kIconMinimize` | `minimize` | फ़ुलस्क्रीन से बाहर आएँ |
+| `kIconDownload` | `download` | डाउनलोड |
+| `kIconHeart` | `heart` | लाइक |
+| `kIconImageOff` | `image-off` | मीडिया लोड नहीं हुआ |
+
 ## URL स्टेट [#url-state]
 
 एक query parameter को signal में और वापस दर्शाना। दो अक्ष, हर एक का एक काम: `codec` wire है (parameter का टेक्स्ट ↔ स्थिर पहचान), `locator` खोज है (वह पहचान collection में कहाँ है)।

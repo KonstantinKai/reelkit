@@ -50,6 +50,8 @@ import timeline from '../../snippets/reel-player/timeline.tsx?raw';
 import soundContext from '../../snippets/reel-player/sound-context.tsx?raw';
 import theming from '../../snippets/reel-player/theming.css?raw';
 import portalContainer from '../../snippets/reel-player/portal-container.tsx?raw';
+import icons from '../../snippets/reel-player/icons.tsx?raw';
+import reelplayericons from '../../snippets/reel-player/reelplayericons.ts?raw';
 
 Um player de vídeo em tela cheia no estilo Instagram Reels/TikTok, com `@reelkit/react-reel-player`.
 
@@ -126,7 +128,7 @@ Não esqueça de importar os estilos:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Ícones">
-  Os controles padrão usam `lucide-react` para os ícones. Se você prefere outra biblioteca de ícones, use `renderControls` e `renderNavigation` para fornecer os seus.
+  Os ícones padrão vêm com o pacote. Substitua qualquer um deles pelo nome através da prop `icons` (veja [Ícones](#icons)), ou troque controles inteiros por `renderControls` e `renderNavigation`.
 </Callout>
 
 ## Início rápido [#quick-start]
@@ -139,7 +141,6 @@ O componente `ReelPlayerOverlay` renderiza um player em tela cheia. Passe um arr
   code={fullCode}
   title="ReelPlayerPage.tsx"
   stackblitzDeps={['@reelkit/react-reel-player']}
-  stackblitzExtraDeps={{ 'lucide-react': '^0.562.0' }}
 />
 
 Para o fluxo completo, uma grade de miniaturas que abre o player e leva o usuário de volta aonde parou, veja a [receita Da grade ao player](/docs/recipes/grid-to-player).
@@ -191,6 +192,22 @@ Troque as setas de esquerda e direita dentro dos slides com várias mídias (car
 Personalize cada slide dentro dos carrosséis de várias mídias com `renderNestedSlide`. Use `props.defaultContent` para envolver o ImageSlide/VideoSlide padrão, ou substitua-o por completo:
 
 <CodeBlock code={customNestedSlides} language="tsx" />
+
+### Ícones [#icons]
+
+Passe `icons` para substituir qualquer ícone padrão pelo nome; os nomes que você omitir mantêm o padrão. Cada valor é renderizado como está, então defina o tamanho do ícone você mesmo.
+
+<CodeBlock code={icons} language="tsx" />
+
+Chaves (`ReelPlayerIconKey`): `close`, `prev`, `next`, `nestedPrev`, `nestedNext`, `soundOn`, `soundOff`, `like`, `error`. `prev` e `next` são as setas do feed vertical; `nestedPrev` e `nestedNext` são as setas de um post com várias mídias. O tipo do mapa é `ReelPlayerIcons`, um record parcial dessas chaves para `ReactNode`.
+
+Um ícone é escolhido nesta ordem: a prop de ícone do próprio componente, depois a entrada de `icons` do overlay mais próximo, depois o padrão. Os subcomponentes que você renderiza dentro de `renderControls`, `renderNavigation` ou `renderSlideOverlay` também pegam o `icons` do overlay, então controles próprios mantêm os seus ícones sem que você precise passá-los de novo.
+
+| Componente | Props de ícone | Chaves do overlay que elas substituem |
+| --- | --- | --- |
+| `CloseButton` | `icon` | `close` |
+| `SoundButton` | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff` |
+| `SlideOverlay` | `likeIcon` | `like` |
 
 ## Estado na URL [#url-state]
 
@@ -267,6 +284,7 @@ Quer endereçar por outro campo (um `slug`), ou paginar um feed infinito com `lo
 | `portalContainer` | `Element \| (() => Element \| null) \| null` | document.body | Elemento em que o overlay é renderizado. Uma função, como `() => ref.current`, é lida quando o overlay abre. Veja [Fontes e raízes com tema](#fonts-and-themed-roots). |
 | `aspectRatio` | `number` | 9/16 (0.5625) | Proporção entre largura e altura do contêiner do player no desktop. Com 768px de largura ou menos o player sempre ocupa a tela inteira. Um valor zero, negativo ou não finito volta para 9/16. |
 | `content` | `T[]` | obrigatório | Array de itens de conteúdo (genérico, ContentItem por padrão) |
+| `icons` | `ReelPlayerIcons` | - | Ícones que substituem os padrões pelo nome. Cada um é renderizado como está, então defina o tamanho você mesmo. Veja [Ícones](#icons). |
 | `initialIndex` | `number` | 0 | Índice do slide inicial |
 | `initialInnerIndex` | `number` | 0 | Índice da mídia interna em que abrir, apenas para o post visível no início — permite que uma URL de dois eixos aponte direto para uma imagem específica de um post com várias mídias. Ignorado assim que o player abre e o leitor navega. |
 | `isOpen` | `boolean` | obrigatório | Controla a visibilidade do overlay. Para um estado aberto guiado pela URL, use o componente à parte ReelPlayerUrlOverlay — veja Estado na URL, abaixo. |
@@ -377,19 +395,25 @@ O tipo que serve de restrição genérica. Estenda-o para usar tipos de dados pr
 
 <CodeBlock code={timelinerenderpropsT} language="typescript" />
 
+### ReelPlayerIcons [#reelplayericons]
+
+O mapa `icons` e as suas chaves, `ReelPlayerIconKey`. Veja [Ícones](#icons).
+
+<CodeBlock code={reelplayericons} language="typescript" />
+
 ## Subcomponentes [#sub-components]
 
 Blocos reutilizáveis exportados para você compor dentro das suas render props:
 
 ### CloseButton [#closebutton]
 
-Botão de fechar isolado, já com o estilo do reel player. Use dentro de `renderControls`.
+Botão de fechar isolado, já com o estilo do reel player. Use dentro de `renderControls`. Passe `icon` para substituir o X; ele tem prioridade sobre o `icons.close` do overlay.
 
 <CodeBlock code={closebutton} language="tsx" />
 
 ### SoundButton [#soundbutton]
 
-Botão de som isolado. Precisa estar dentro de um `SoundProvider` (que o ReelPlayerOverlay fornece sozinho).
+Botão de som isolado. Precisa estar dentro de um `SoundProvider` (que o ReelPlayerOverlay fornece sozinho). `soundOnIcon` e `soundOffIcon` substituem os seus dois ícones e têm prioridade sobre o `icons.soundOn` e o `icons.soundOff` do overlay.
 
 <CodeBlock code={soundbutton} language="tsx" />
 
@@ -401,7 +425,7 @@ Barra de reprodução padrão. Lê o `TimelineProvider` mais próximo (montado a
 
 ### SlideOverlay [#slideoverlay]
 
-A camada em gradiente padrão, que mostra autor, descrição e curtidas. Aparece sozinha quando o conteúdo tem os campos necessários. Use `renderSlideOverlay` para substituí-la ou escondê-la.
+A camada em gradiente padrão, que mostra autor, descrição e curtidas. Aparece sozinha quando o conteúdo tem os campos necessários. Use `renderSlideOverlay` para substituí-la ou escondê-la. `likeIcon` substitui o coração ao lado do número de curtidas e tem prioridade sobre o `icons.like` do overlay.
 
 <CodeBlock code={slideoverlay} language="tsx" />
 

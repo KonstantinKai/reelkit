@@ -1,8 +1,13 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive, type VNode } from 'vue';
-import { SoundProvider, type ReelExpose } from '@reelkit/vue';
+import {
+  SoundProvider,
+  kIconChevronRight,
+  type ReelExpose,
+} from '@reelkit/vue';
 import NestedSlider from './NestedSlider';
+import { provideReelPlayerIcons } from './icons';
 import { shared } from './VideoSlide';
 import type {
   BaseContentItem,
@@ -101,6 +106,59 @@ afterEach(() => {
 });
 
 describe('NestedSlider', () => {
+  it('draws the default next arrow at 24px', () => {
+    mountNested();
+
+    const next = document.querySelector('.rk-reel-nested-nav-next')!;
+    expect(next.querySelector('svg')!.getAttribute('width')).toBe('24');
+    expect(
+      Array.from(next.querySelectorAll('path')).map((p) => p.getAttribute('d')),
+    ).toEqual([...kIconChevronRight]);
+  });
+
+  it('draws the overlay’s nestedNext icon', () => {
+    const media = [image('a'), image('b')];
+    const Overlay = defineComponent({
+      setup(_, { slots }) {
+        provideReelPlayerIcons(() => ({
+          nestedNext: defineComponent({
+            render: () => h('i', { 'data-testid': 'nested-next' }),
+          }),
+        }));
+        return () => slots['default']?.();
+      },
+    });
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(Overlay, null, {
+            default: () => [
+              h(SoundProvider, null, {
+                default: () => [
+                  h(NestedSlider, {
+                    media,
+                    contentItem: { id: 'post', media },
+                    isParentActive: true,
+                    size: [360, 640],
+                    contentId: 'post',
+                    setInnerSlider: vi.fn(),
+                  }),
+                ],
+              }),
+            ],
+          }),
+      }),
+      { attachTo: document.body },
+    );
+
+    expect(
+      wrapper
+        .find('.rk-reel-nested-nav-next [data-testid="nested-next"]')
+        .exists(),
+    ).toBe(true);
+    wrapper.unmount();
+  });
+
   it('hands its slider to the parent and takes it back on unmount', () => {
     const { wrapper, setInnerSlider } = mountNested();
 

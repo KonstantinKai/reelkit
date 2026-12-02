@@ -28,6 +28,7 @@ import types from '../../snippets/angular-stories-player/types.ts?raw';
 import slotContexts from '../../snippets/angular-stories-player/slot-contexts.ts?raw';
 import customStoryTypes from '../../snippets/angular-stories-player/custom-story-types.ts?raw';
 import theming from '../../snippets/angular-stories-player/theming.css?raw';
+import icons from '../../snippets/angular-stories-player/icons.ts?raw';
 
 `@reelkit/angular-stories-player` を使った Angular 向けの Instagram 風ストーリープレイヤーオーバーレイです。React・Vue のプレイヤーと同じ `@reelkit/stories-core` エンジンを共有しているため、挙動も CSS クラスもテーマトークンも同じです。
 
@@ -117,7 +118,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  既定のヘッダーとナビゲーション矢印はアイコンに `lucide-angular` を使います。別のアイコンライブラリを使いたい場合は、`rkStoriesHeader` と `rkStoriesNavigation` のテンプレートスロットで差し替えてください。
+  既定のアイコンはパッケージに同梱されています。`icons` 入力で名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`rkStoriesHeader` と `rkStoriesNavigation` のテンプレートスロットでヘッダーや矢印ごと差し替えてください。
 </Callout>
 
 ## クイックスタート [#quick-start]
@@ -258,6 +259,16 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 
 <CodeBlock code={groupPreviewSlot} language="typescript" />
 
+## アイコン [#icons]
+
+`icons` を渡すと、既定のアイコンを名前を指定して差し替えられます。各値は `ng-template` の参照です。指定しなかった名前は既定のままです。
+
+<CodeBlock code={icons} language="typescript" />
+
+キー（`StoriesIconKey`）：`close`、`prev`、`next`（デスクトップの矢印）、`soundOn`、`soundOff`、`play`、`pause`（ヘッダーのボタン）、`error`（「Content unavailable」のパネル）。マップの型は `StoriesIcons` で、これらのキーから `TemplateRef<void>` への部分的なレコードです。
+
+アイコンは次の順で選ばれます：ヘッダー自身の `[icons]` 入力、次に最も近いプレーヤーの `icons` のエントリ、最後に既定のアイコン。`rk-story-header` は自分が描くもの（`close`、`soundOn`、`soundOff`、`play`、`pause`）に絞った `[icons]` を受け取ります。`rkStoriesHeader` のテンプレートに置いた `rk-story-header` もプレーヤーの `icons` を引き継ぐので、独自のヘッダーでもアイコンを渡し直す必要はありません。テンプレートはコンテキストもサイズ指定もなしでそのまま描画されるので、アイコンのサイズはテンプレートの中で指定してください。
+
 ## 遷移 [#transitions]
 
 `groupTransition` はユーザーを切り替えるときの 3D 効果を決めます。遷移関数は `@reelkit/angular` からインポートしてください:
@@ -309,7 +320,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | `RkImageStorySlideComponent` | `object-fit: cover` の全面画像スライド。読み込みとエラーを output で通知します。 |
 | `RkStoriesRingComponent` | グラデーションリング付きの円形アバター。未視聴が残っていれば回転し、すべて見終わると平らになります。`(clicked)` を発行します。 |
 | `RkStoriesRingListComponent` | 著者名付きのリングを横一列に並べたもの（グループごとに 1 つ）。グループのインデックスとともに `(selected)` を発行します。 |
-| `RkStoryHeaderComponent` | 既定のヘッダー。アバター、名前、認証バッジ、相対時刻、一時停止、サウンド、閉じる、読み込みスピナー。一時停止とサウンドのボタンは `[showPauseButton]` と `[showSoundButton]` を設定したときだけ表示されます。プレーヤーは自身のヘッダーでこれらを設定しています。 |
+| `RkStoryHeaderComponent` | 既定のヘッダー。アバター、名前、認証バッジ、相対時刻、一時停止、サウンド、閉じる、読み込みスピナー。一時停止とサウンドのボタンは `[showPauseButton]` と `[showSoundButton]` を設定したときだけ表示されます。プレーヤーは自身のヘッダーでこれらを設定しています。`[icons]` は `close`、`soundOn`、`soundOff`、`play`、`pause` のアイコンを置き換えます。[アイコン](#icons)を参照してください。 |
 | `RkVideoStorySlideComponent` | 共有された 1 つの `<video>` 要素を使う動画スライド。iOS でサウンドを途切れさせないためのしくみで、自動再生・ポスター・再生時間の通知を扱います。 |
 
 `RkStoriesCarouselComponent` も `CarouselSlide` 型とともに公開されていますが、描画に使う値はすべてオーバーレイが持っています。カードの見た目を変えるならカルーセルを自分でマウントせず、`rkStoriesGroupPreview` スロットを使ってください。
@@ -347,6 +358,7 @@ import theming from '../../snippets/angular-stories-player/theming.css?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | 表示するストーリーのグループ。プレイヤーを開いたまま追加されたグループやストーリーは、視聴者の位置を失わずに取り込まれます。 |
 | `groupTransition` | `TransitionTransformFn` | `cubeTransition` | ユーザー間の遷移。デスクトップのカルーセル表示中は無視され、代わりにスライドします。 |
 | `hideUIOnPause` | `boolean` | `true` | 長押しで一時停止している間、プログレスバーとヘッダーを隠します |
+| `icons` | `StoriesIcons` | — | 既定のアイコンを名前で置き換えるテンプレート。[アイコン](#icons)を参照してください。 |
 | `initialGroupIndex` | `number` | `0` | プレイヤーが開くグループのインデックス（0 起点） |
 | `initialStoryIndex` | `number` | 再開位置、なければ `0` | プレイヤーが開くストーリーのインデックス（0 起点）。明示すると記憶された位置より優先されます。省略すると、開くグループも他と同じように再開します。 |
 | `innerTransitionDuration` | `number` | `200` | 同じユーザーのストーリー間のクロスフェード時間（ミリ秒） |

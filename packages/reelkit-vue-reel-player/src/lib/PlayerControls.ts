@@ -5,8 +5,8 @@ import {
   type ExtractPropTypes,
   type PropType,
 } from 'vue';
-import { X, Volume2, VolumeX } from 'lucide-vue-next';
 import { toVueRef, useSoundState } from '@reelkit/vue';
+import { iconProp, iconsProp, useReelPlayerIcon } from './icons';
 
 /** Props accepted by the {@link CloseButton} component. */
 const closeButtonProps = {
@@ -22,6 +22,12 @@ const closeButtonProps = {
     type: Object as PropType<CSSProperties>,
     default: () => ({}),
   },
+
+  /**
+   * Icon component to draw instead of the default X. Falls back to the
+   * overlay's `icons.close`, then to the default.
+   */
+  icon: iconProp,
 
   /** Click handler. */
   onClick: {
@@ -41,6 +47,7 @@ export const CloseButton = defineComponent({
   name: 'RkCloseButton',
   props: closeButtonProps,
   setup(props) {
+    const icon = useReelPlayerIcon();
     return () =>
       h(
         'button',
@@ -50,7 +57,7 @@ export const CloseButton = defineComponent({
           style: props.style,
           'aria-label': 'Close',
         },
-        [h(X, { size: 24 })],
+        [icon('close', props.icon)],
       );
   },
 });
@@ -77,6 +84,12 @@ const soundButtonProps = {
     type: Object as PropType<CSSProperties>,
     default: () => ({}),
   },
+
+  /** Icon shown while sound plays. Defaults to the overlay's `icons.soundOn`, then the default. */
+  soundOnIcon: iconProp,
+
+  /** Icon shown while muted. Defaults to the overlay's `icons.soundOff`, then the default. */
+  soundOffIcon: iconProp,
 };
 
 /** Public props interface for the {@link SoundButton} component. */
@@ -98,6 +111,7 @@ export const SoundButton = defineComponent({
     const soundState = useSoundState();
     const muted = toVueRef(soundState.muted);
     const disabled = toVueRef(soundState.disabled);
+    const icon = useReelPlayerIcon();
 
     return () => {
       if (disabled.value) return null;
@@ -110,7 +124,11 @@ export const SoundButton = defineComponent({
           'aria-label': muted.value ? 'Unmute' : 'Mute',
           'aria-disabled': props.disabled,
         },
-        [muted.value ? h(VolumeX, { size: 22 }) : h(Volume2, { size: 22 })],
+        [
+          muted.value
+            ? icon('soundOff', props.soundOffIcon)
+            : icon('soundOn', props.soundOnIcon),
+        ],
       );
     };
   },
@@ -132,6 +150,13 @@ const playerControlsProps = {
    */
   soundDisabled: { type: Boolean, default: false },
 
+  /**
+   * Icons for the close and sound buttons (`close`, `soundOn`, `soundOff`).
+   * Each wins over the overlay's `icons`; names left out fall back to the
+   * overlay's, then to the defaults.
+   */
+  icons: iconsProp,
+
   /** Click handler for the {@link CloseButton}. */
   onClose: {
     type: Function as PropType<() => void>,
@@ -152,9 +177,20 @@ export const PlayerControls = defineComponent({
   props: playerControlsProps,
   setup(props) {
     return () => {
-      const children = [h(CloseButton, { onClick: () => props.onClose() })];
+      const children = [
+        h(CloseButton, {
+          icon: props.icons?.close,
+          onClick: () => props.onClose(),
+        }),
+      ];
       if (props.showSound) {
-        children.push(h(SoundButton, { disabled: props.soundDisabled }));
+        children.push(
+          h(SoundButton, {
+            disabled: props.soundDisabled,
+            soundOnIcon: props.icons?.soundOn,
+            soundOffIcon: props.icons?.soundOff,
+          }),
+        );
       }
       return children;
     };

@@ -244,6 +244,72 @@ While `locateAsync` is pending the player stays closed and the param is left alo
 
 Nothing is rendered while pending; the page already owns that loading state, so render your own skeleton. There is no timeout — the player cannot know how long the feed is, so settle with `null` when pagination is exhausted or the overlay stays closed indefinitely.
 
+## Icons
+
+Default icons ship with the package (no icon library needed). Replace any by name via `icons`; names left out keep default. Or swap whole controls via `renderControls` / `renderNavigation`.
+
+```tsx
+import {
+  ReelPlayerOverlay,
+  CloseButton,
+  SoundButton,
+} from '@reelkit/react-reel-player';
+import { Cross, Heart, Speaker, SpeakerOff } from './my-icons';
+
+// Rendered as given: size each icon yourself
+<ReelPlayerOverlay
+  isOpen={isOpen}
+  onClose={handleClose}
+  content={content}
+  icons={{
+    close: <Cross size={24} />,
+    like: <Heart size={16} />,
+    soundOn: <Speaker size={22} />,
+    soundOff: <SpeakerOff size={22} />,
+  }}
+/>;
+
+// Buttons in renderControls pick up the overlay's `icons`;
+// a button's own icon prop wins over them
+<ReelPlayerOverlay
+  isOpen={isOpen}
+  onClose={handleClose}
+  content={content}
+  icons={{ soundOn: <Speaker size={22} />, soundOff: <SpeakerOff size={22} /> }}
+  renderControls={({ onClose }) => (
+    <>
+      <CloseButton onClick={onClose} icon={<Cross size={28} />} />
+      <SoundButton />
+    </>
+  )}
+/>;
+```
+
+```ts
+type ReelPlayerIconKey =
+  | 'close'
+  | 'prev' // vertical feed arrows
+  | 'next'
+  | 'nestedPrev' // arrows of a multi-media post
+  | 'nestedNext'
+  | 'soundOn'
+  | 'soundOff'
+  | 'like'
+  | 'error';
+
+type ReelPlayerIcons = Partial<Record<ReelPlayerIconKey, ReactNode>>;
+```
+
+- Precedence: component's own icon prop → nearest overlay's `icons` entry → default.
+- Sub-components inside `renderControls` / `renderNavigation` / `renderSlideOverlay` pick up the overlay's `icons` through context.
+- Each value rendered as given → consumer sizes it.
+
+| Component      | Icon props                    | Overlay keys overridden |
+| -------------- | ----------------------------- | ----------------------- |
+| `CloseButton`  | `icon`                        | `close`                 |
+| `SoundButton`  | `soundOnIcon`, `soundOffIcon` | `soundOn`, `soundOff`   |
+| `SlideOverlay` | `likeIcon`                    | `like`                  |
+
 ## ReelPlayerOverlay Props
 
 Type: `ReelPlayerOverlayProps<T>` = `ReelPlayerOverlayBaseProps<T>` (visual/behavior props both overlays share) & `ReelPlayerControlledProps` (`isOpen`, `onClose`). Use the base type for a wrapper rendering either overlay.
@@ -252,6 +318,7 @@ Type: `ReelPlayerOverlayProps<T>` = `ReelPlayerOverlayBaseProps<T>` (visual/beha
 | ---------------------------- | -------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `isOpen`                     | `boolean`                                                | required         | Control overlay visibility                                                                                                                                                                                               |
 | `content`                    | `T[]`                                                    | required         | Content items array (generic, defaults to `ContentItem`)                                                                                                                                                                 |
+| `icons`                      | `ReelPlayerIcons`                                        | -                | Replace default icons by name; rendered as given, size them yourself (see Icons)                                                                                                                                         |
 | `initialIndex`               | `number`                                                 | `0`              | Start slide index                                                                                                                                                                                                        |
 | `initialInnerIndex`          | `number`                                                 | `0`              | Inner media index to open at, for the initially visible post only — lets a two-axis URL deep-link into a specific image of a multi-media post. Ignored once the user navigates.                                          |
 | `apiRef`                     | `MutableRefObject<ReelApi>`                              | -                | Ref to Reel API                                                                                                                                                                                                          |
@@ -307,25 +374,28 @@ Takes every visual/behavior prop above except `isOpen`, replaced by a `controlle
 
 Reusable building blocks exported for composition in custom render props.
 
-| Component          | Description                                                                                                                                                                                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CloseButton`      | Standalone close button with default reel-player styling. Use inside `renderControls`.                                                                                                                                                                                        |
-| `SoundButton`      | Standalone sound toggle. Must be inside a `SoundProvider` (automatically provided by `ReelPlayerOverlay`).                                                                                                                                                                    |
-| `TimelineProvider` | Supplies the timeline state that `TimelineBar` reads. Mounted automatically inside `ReelPlayerOverlay`; mount it yourself to render a `TimelineBar` standalone.                                                                                                               |
-| `TimelineBar`      | Default playback scrub bar. Reads the nearest `TimelineProvider` and renders track, buffered ranges, progress fill, and scrub pill. Theme via `--rk-reel-timeline-*`, or replace via `renderTimeline`.                                                                        |
-| `SlideOverlay`     | Default gradient overlay showing author, description, and likes. Rendered automatically when content has the required fields. Use `renderSlideOverlay` to replace or hide it. `SlideOverlayProps`: `author?`, `description?`, `likes?`.                                       |
-| `ImageSlide`       | Default image slide; embed it from a custom `renderSlide`. `ImageSlideProps`: `src`, `size`, `className?`, `style?`, `imgClassName?`.                                                                                                                                         |
-| `VideoSlide`       | Default video slide on the shared `<video>` element; embed it from a custom `renderSlide`. `VideoSlideProps`: `src`, `poster?`, `aspectRatio`, `size`, `isActive`, `isInnerActive?`, `slideKey`, `className?`, `style?`, `onVideoRef?`, `onReady?`, `onWaiting?`, `onError?`. |
+| Component          | Description                                                                                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CloseButton`      | Standalone close button with default reel-player styling. Use inside `renderControls`. `icon?` replaces the X, wins over overlay `icons.close`.                                                                                                                                       |
+| `SoundButton`      | Standalone sound toggle. Must be inside a `SoundProvider` (automatically provided by `ReelPlayerOverlay`). `soundOnIcon?` / `soundOffIcon?` win over overlay `icons.soundOn` / `icons.soundOff`.                                                                                      |
+| `TimelineProvider` | Supplies the timeline state that `TimelineBar` reads. Mounted automatically inside `ReelPlayerOverlay`; mount it yourself to render a `TimelineBar` standalone.                                                                                                                       |
+| `TimelineBar`      | Default playback scrub bar. Reads the nearest `TimelineProvider` and renders track, buffered ranges, progress fill, and scrub pill. Theme via `--rk-reel-timeline-*`, or replace via `renderTimeline`.                                                                                |
+| `SlideOverlay`     | Default gradient overlay showing author, description, and likes. Rendered automatically when content has the required fields. Use `renderSlideOverlay` to replace or hide it. `SlideOverlayProps`: `author?`, `description?`, `likes?`, `likeIcon?` (wins over overlay `icons.like`). |
+| `ImageSlide`       | Default image slide; embed it from a custom `renderSlide`. `ImageSlideProps`: `src`, `size`, `className?`, `style?`, `imgClassName?`.                                                                                                                                                 |
+| `VideoSlide`       | Default video slide on the shared `<video>` element; embed it from a custom `renderSlide`. `VideoSlideProps`: `src`, `poster?`, `aspectRatio`, `size`, `isActive`, `isInnerActive?`, `slideKey`, `className?`, `style?`, `onVideoRef?`, `onReady?`, `onWaiting?`, `onError?`.         |
 
 ```ts
 interface CloseButtonProps {
   onClick: () => void;
+  icon?: ReactNode; // wins over the overlay's icons.close
   className?: string;
   style?: React.CSSProperties;
 }
 
 interface SoundButtonProps {
   disabled?: boolean;
+  soundOnIcon?: ReactNode; // wins over the overlay's icons.soundOn
+  soundOffIcon?: ReactNode; // wins over the overlay's icons.soundOff
   className?: string;
   style?: React.CSSProperties;
 }

@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/react-lightbox"><img src="https://img.shields.io/npm/v/@reelkit/react-lightbox?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-4.1%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-4.3%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-94%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,14 +11,14 @@
   <a href="https://react-demo.reelkit.dev/image-preview?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/lightbox.gif" width="240" alt="An image lightbox on a phone: tapping a gallery thumbnail opens it full screen, two sideways swipes page to the third photo, and a swipe up closes it back to the gallery." /></a>
 </p>
 
-Image gallery lightbox for React — opens full-screen with swipe navigation, keyboard controls, and transition effects. Everything is replaceable via render props if the defaults don't fit. ~4.1 kB gzip.
+Image gallery lightbox for React — opens full-screen with swipe navigation, keyboard controls, and transition effects. Everything is replaceable via render props if the defaults don't fit. ~4.3 kB gzip.
 
 **[Live Demo](https://react-demo.reelkit.dev/image-preview?utm_source=npm)**
 
 ## Installation
 
 ```bash
-npm install @reelkit/react-lightbox @reelkit/react lucide-react
+npm install @reelkit/react-lightbox @reelkit/react
 ```
 
 ## Quick Start
@@ -73,6 +73,7 @@ function App() {
 - Slideshow (opt-in) — `autoAdvance` plays the gallery on its own: images after they load, videos when they end, paused while the mouse is on a control
 - Download (opt-in) — `showDownload` adds a button that saves the active item, from `downloadUrl` when the preview is a resized copy
 - Sub-components — `CloseButton`, `Counter`, `FullscreenButton`, `SoundButton`, `PlayPauseButton`, `DownloadButton` for composing custom controls
+- Icons — defaults ship with the package; replace any of them by name through `icons`
 - Shareable URLs — `LightboxUrlOverlay` opens itself from the address bar
 
 ## API Reference
@@ -92,6 +93,27 @@ function App() {
 | `autoAdvanceInterval`   | `number`                                     | `5000`            | Image time in a slideshow (ms), from load                                                 |
 | `showDownload`          | `boolean`                                    | `false`           | Add a download button for the active item                                                 |
 | `apiRef`                | `MutableRefObject<ReelApi \| null>`          | -                 | Ref to access Reel API                                                                    |
+| `icons`                 | `LightboxIcons`                              | -                 | Icons that replace the defaults by name, rendered as given — see [Icons](#icons)          |
+
+### Icons
+
+Pass `icons` to replace any default icon by name. Each value is rendered as
+given, so size it yourself; names left out keep their default.
+
+```tsx
+<LightboxOverlay
+  isOpen={isOpen}
+  images={images}
+  onClose={() => setIsOpen(false)}
+  icons={{ close: <MyCloseIcon size={24} />, prev: <MyArrowLeft size={32} /> }}
+/>
+```
+
+Keys (`LightboxIconKey`): `close`, `prev`, `next`, `soundOn`, `soundOff`,
+`play`, `pause`, `fullscreenEnter`, `fullscreenExit`, `download`, `error`. An
+icon is picked from the component's own icon prop first, then the nearest
+overlay's `icons`, then the default; sub-components you render inside
+`renderControls` or `renderNavigation` pick up the overlay's `icons` too.
 
 ### Render Props
 
@@ -153,6 +175,7 @@ interface LightboxItem {
 | `LightboxUrlOverlayProps`                                                                                                                                 | Props of `LightboxUrlOverlay` — see [URL-driven lightbox](#url-driven-lightbox)                                                    |
 | `ReelProxyProps`                                                                                                                                          | The `Reel` props forwarded: `loop`, `enableNavKeys`, `enableWheel`, `wheelDebounceMs`, `transitionDuration`, `swipeDistanceFactor` |
 | `UseVideoSlideRendererResult`                                                                                                                             | What `useVideoSlideRenderer` returns                                                                                               |
+| `LightboxIcons`, `LightboxIconKey`                                                                                                                        | The `icons` map (`Partial<Record<LightboxIconKey, ReactNode>>`) and its key names — see [Icons](#icons)                            |
 | `CloseButtonProps`, `CounterProps`, `FullscreenButtonProps`, `SoundButtonProps`, `PlayPauseButtonProps`, `DownloadButtonProps`, `LightboxVideoSlideProps` | Sub-component props, below                                                                                                         |
 
 Re-exported from `@reelkit/react`: `slideTransition`, `flipTransition`, and the
@@ -259,11 +282,12 @@ renderControls={({ onClose, activeIndex, count }) => (
 
 ### CloseButton
 
-| Prop        | Type            | Description                              |
-| ----------- | --------------- | ---------------------------------------- |
-| `onClick`   | `() => void`    | Close callback                           |
-| `className` | `string`        | CSS class (default: `rk-lightbox-close`) |
-| `style`     | `CSSProperties` | Inline styles                            |
+| Prop        | Type            | Description                                           |
+| ----------- | --------------- | ----------------------------------------------------- |
+| `onClick`   | `() => void`    | Close callback                                        |
+| `icon`      | `ReactNode`     | Replaces the X; wins over the overlay's `icons.close` |
+| `className` | `string`        | CSS class (default: `rk-lightbox-close`)              |
+| `style`     | `CSSProperties` | Inline styles                                         |
 
 ### Counter
 
@@ -276,21 +300,25 @@ renderControls={({ onClose, activeIndex, count }) => (
 
 ### FullscreenButton
 
-| Prop           | Type            | Description                            |
-| -------------- | --------------- | -------------------------------------- |
-| `isFullscreen` | `boolean`       | Current fullscreen state               |
-| `onToggle`     | `() => void`    | Toggle callback                        |
-| `className`    | `string`        | CSS class (default: `rk-lightbox-btn`) |
-| `style`        | `CSSProperties` | Inline styles                          |
+| Prop           | Type            | Description                                                               |
+| -------------- | --------------- | ------------------------------------------------------------------------- |
+| `isFullscreen` | `boolean`       | Current fullscreen state                                                  |
+| `onToggle`     | `() => void`    | Toggle callback                                                           |
+| `enterIcon`    | `ReactNode`     | Shown outside fullscreen; wins over the overlay's `icons.fullscreenEnter` |
+| `exitIcon`     | `ReactNode`     | Shown in fullscreen; wins over the overlay's `icons.fullscreenExit`       |
+| `className`    | `string`        | CSS class (default: `rk-lightbox-btn`)                                    |
+| `style`        | `CSSProperties` | Inline styles                                                             |
 
 ### SoundButton
 
-| Prop        | Type            | Description                            |
-| ----------- | --------------- | -------------------------------------- |
-| `isMuted`   | `boolean`       | Current mute state                     |
-| `onToggle`  | `() => void`    | Toggle callback                        |
-| `className` | `string`        | CSS class (default: `rk-lightbox-btn`) |
-| `style`     | `CSSProperties` | Inline styles                          |
+| Prop           | Type            | Description                                                      |
+| -------------- | --------------- | ---------------------------------------------------------------- |
+| `isMuted`      | `boolean`       | Current mute state                                               |
+| `onToggle`     | `() => void`    | Toggle callback                                                  |
+| `soundOnIcon`  | `ReactNode`     | Shown while sound plays; wins over the overlay's `icons.soundOn` |
+| `soundOffIcon` | `ReactNode`     | Shown while muted; wins over the overlay's `icons.soundOff`      |
+| `className`    | `string`        | CSS class (default: `rk-lightbox-btn`)                           |
+| `style`        | `CSSProperties` | Inline styles                                                    |
 
 ### PlayPauseButton
 
@@ -298,17 +326,20 @@ renderControls={({ onClose, activeIndex, count }) => (
 | ----------- | --------------- | ------------------------------------------------------------- |
 | `isPlaying` | `boolean`       | Whether the slideshow runs; shows Pause when it does          |
 | `onToggle`  | `() => void`    | Toggle callback                                               |
+| `playIcon`  | `ReactNode`     | Shown while stopped; wins over the overlay's `icons.play`     |
+| `pauseIcon` | `ReactNode`     | Shown while running; wins over the overlay's `icons.pause`    |
 | `className` | `string`        | CSS class (default: `rk-lightbox-btn rk-lightbox-play-pause`) |
 | `style`     | `CSSProperties` | Inline styles                                                 |
 
 ### DownloadButton
 
-| Prop            | Type            | Description                                                 |
-| --------------- | --------------- | ----------------------------------------------------------- |
-| `isDownloading` | `boolean`       | Disables the button while a download runs                   |
-| `onClick`       | `() => void`    | Download callback                                           |
-| `className`     | `string`        | CSS class (default: `rk-lightbox-btn rk-lightbox-download`) |
-| `style`         | `CSSProperties` | Inline styles                                               |
+| Prop            | Type            | Description                                                           |
+| --------------- | --------------- | --------------------------------------------------------------------- |
+| `isDownloading` | `boolean`       | Disables the button while a download runs                             |
+| `onClick`       | `() => void`    | Download callback                                                     |
+| `icon`          | `ReactNode`     | Replaces the download arrow; wins over the overlay's `icons.download` |
+| `className`     | `string`        | CSS class (default: `rk-lightbox-btn rk-lightbox-download`)           |
+| `style`         | `CSSProperties` | Inline styles                                                         |
 
 ### LightboxVideoSlide
 

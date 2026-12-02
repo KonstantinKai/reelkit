@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { ReelPlayerIcon } from './icons';
 import './SlideOverlay.css';
 
 /**
@@ -19,6 +19,12 @@ export interface SlideOverlayProps {
 
   /** Like count. Formatted compactly (e.g. 1.2K, 3.5M). Shown with a heart icon. */
   likes?: number;
+
+  /**
+   * Icon drawn next to the like count instead of the default heart. Falls
+   * back to the overlay's `icons.like`, then to the default.
+   */
+  likeIcon?: React.ReactNode;
 }
 
 /**
@@ -67,6 +73,7 @@ const SlideOverlay: React.FC<SlideOverlayProps> = ({
   author,
   description,
   likes,
+  likeIcon,
 }) => {
   if (!author && !description && likes == null) return null;
 
@@ -87,7 +94,7 @@ const SlideOverlay: React.FC<SlideOverlayProps> = ({
       )}
       {likes != null && (
         <div className="rk-reel-slide-overlay-likes">
-          <Heart size={16} />
+          <ReelPlayerIcon name="like" icon={likeIcon} />
           <span>{formatLikes(likes)}</span>
         </div>
       )}

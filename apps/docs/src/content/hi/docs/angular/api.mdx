@@ -5,6 +5,8 @@ description: '@reelkit/angular के कंपोनेंट, inputs, outputs,
 
 import reelapiInterface from '../../../snippets/angular-api/reelapi-interface.ts?raw';
 import templateContext from '../../../snippets/angular-api/template-context.html?raw';
+import overlayicon from '../../../snippets/angular-api/overlayicon.ts?raw';
+import overlayiconoutlet from '../../../snippets/angular-api/overlayiconoutlet.ts?raw';
 import rkReelContext from '../../../snippets/angular-api/rk-reel-context.ts?raw';
 import bodylockservice from '../../../snippets/angular-api/bodylockservice.ts?raw';
 import soundstateservice from '../../../snippets/angular-api/soundstateservice.ts?raw';
@@ -104,6 +106,38 @@ Selector: `rk-reel-indicator`
 | Output | टाइप | विवरण |
 | --- | --- | --- |
 | `dotClick` | `EventEmitter<number>` | बिंदु पर क्लिक होने पर emit होता है; बिंदु का index देता है |
+
+## OverlayIconComponent [#overlayiconcomponent]
+
+Selector: `rk-overlay-icon`
+
+डिफ़ॉल्ट overlay आइकन में से एक को `currentColor` से रंगे inline `<svg>` के रूप में बनाता है, वही जो lightbox और प्लेयर अपने बटनों पर इस्तेमाल करते हैं। उनके जैसा लुक पाने के लिए इसे कस्टम स्लाइड या कंट्रोल में इस्तेमाल करें। host ख़ुद को `display: contents` के रूप में रखता है, इसलिए `<svg>` ही आसपास के बटन का flex item बनता है। आइकन सिर्फ़ सजावटी है (`aria-hidden`), इसलिए उस बटन को उसका अपना `aria-label` दें।
+
+<CodeBlock code={overlayicon} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | टाइप | डिफ़ॉल्ट | विवरण |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | ज़रूरी | 24 x 24 view box पर बनने वाला path data: पैकेज के re-export किए `kIcon*` glyphs में से एक (`kIconX`, `kIconChevronUp`, …), या `d` strings की आपकी अपनी सूची |
+| `size` | `number` | ज़रूरी | चौड़ाई और ऊँचाई, pixels में |
+| `strokeWidth` | `number` | 2 | 24 x 24 view box पर stroke width |
+
+## OverlayIconOutletComponent [#overlayiconoutletcomponent]
+
+Selector: `rk-overlay-icon-outlet`
+
+एक overlay आइकन को उन्हीं overrides के साथ बनाता है जो lightbox और प्लेयर देते हैं: `icon` को दिया गया template हो तो वह, नहीं तो `name` के लिए सबसे नज़दीकी overlay की `icons` entry, नहीं तो `rk-overlay-icon` के ज़रिए `fallback`। कोई overlay अपने `providers` में `provideOverlayIcons(() => TheOverlayComponent)` लिखकर "सबसे नज़दीकी overlay" बनता है; उस component में `icons` input (`OverlayIconsSource`) होना चाहिए। `OverlayIconDefaults<K>` fallbacks की एक टेबल का टाइप है, हर नाम के लिए एक `OverlayIconDefault` (`glyph`, `size`, वैकल्पिक `strokeWidth`)। overrides जैसे दिए गए वैसे ही render होते हैं, इसलिए उनका साइज़ देने वाले पर निर्भर है। host, `rk-overlay-icon` की तरह, `display: contents` के रूप में रखा जाता है।
+
+<CodeBlock code={overlayiconoutlet} language="typescript" />
+
+### Inputs [#inputs]
+
+| Input | टाइप | डिफ़ॉल्ट | विवरण |
+| --- | --- | --- | --- |
+| `name` | `string` | ज़रूरी | आइकन का नाम, जिसे सबसे नज़दीकी overlay के `icons` में खोजा जाता है |
+| `icon` | `TemplateRef<void> \| undefined` | `undefined` | component को ख़ुद दिया गया template; overlay वाले पर इसे प्राथमिकता मिलती है |
+| `fallback` | `OverlayIconDefault` | ज़रूरी | glyph, साइज़ और stroke width जो तब बनते हैं जब आइकन का कोई override न हो |
 
 ## RK_REEL_CONTEXT [#rk-reel-context]
 

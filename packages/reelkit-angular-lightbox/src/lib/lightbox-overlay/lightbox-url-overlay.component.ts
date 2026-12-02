@@ -22,6 +22,7 @@ import {
   RkLightboxErrorDirective,
 } from '../template-slots/lightbox-template-slots';
 import type { LightboxItem, ReelProxyProps } from '../types';
+import type { LightboxIcons } from '../lightbox-icons/lightbox-icons';
 import type { SwipeToCloseDirection } from '@reelkit/angular';
 
 /**
@@ -72,6 +73,7 @@ import type { SwipeToCloseDirection } from '@reelkit/angular';
       [autoAdvanceInterval]="autoAdvanceInterval()"
       [showDownload]="showDownload()"
       [ariaLabel]="ariaLabel()"
+      [icons]="icons()"
       [controlsTemplate]="controlsSlot()?.templateRef"
       [navigationTemplate]="navigationSlot()?.templateRef"
       [infoTemplate]="infoSlot()?.templateRef"
@@ -114,6 +116,9 @@ export class RkLightboxUrlOverlayComponent {
   readonly autoAdvanceInterval = input<number>(5000);
   readonly showDownload = input<boolean>(false);
   readonly ariaLabel = input<string>('Image gallery');
+
+  /** Templates that replace the default icons; see the controlled overlay. */
+  readonly icons = input<LightboxIcons>();
 
   /** Emitted after the gallery closes. The URL drives closing, not this. */
   readonly closed = output<void>();

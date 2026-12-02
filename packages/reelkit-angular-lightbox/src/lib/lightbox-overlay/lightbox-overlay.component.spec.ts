@@ -16,7 +16,14 @@ import {
   SoundStateService,
   captureFocusForReturn as mockedCaptureFocus,
   createFocusTrap as mockedCreateFocusTrap,
+  kIconChevronLeft,
+  kIconChevronRight,
+  kIconImageOff,
+  kIconMinimize,
+  kIconX,
 } from '@reelkit/angular';
+import { RkCloseButtonComponent } from '../lightbox-controls/close-button.component';
+import { RkFullscreenButtonComponent } from '../lightbox-controls/fullscreen-button.component';
 import {
   RkLightboxControlsDirective,
   RkLightboxErrorDirective,
@@ -220,6 +227,25 @@ jest.mock('@reelkit/angular', () => {
     createDisposableList: core.createDisposableList,
     createSlideshowController: core.createSlideshowController,
     downloadFile: mockDownloadFile,
+    // The real icons, so the overlay draws its actual default glyphs.
+    ...Object.fromEntries(
+      Object.entries(core).filter(([name]) => name.startsWith('kIcon')),
+    ),
+    OverlayIconComponent: (
+      jest.requireActual(
+        '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon.component',
+      ) as typeof import('@reelkit/angular')
+    ).OverlayIconComponent,
+    OverlayIconOutletComponent: (
+      jest.requireActual(
+        '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+      ) as typeof import('@reelkit/angular')
+    ).OverlayIconOutletComponent,
+    provideOverlayIcons: (
+      jest.requireActual(
+        '../../../../reelkit-angular/src/lib/overlay-icon/overlay-icon-outlet.component',
+      ) as typeof import('@reelkit/angular')
+    ).provideOverlayIcons,
   };
 });
 
@@ -1375,6 +1401,162 @@ describe('RkLightboxOverlayComponent', () => {
           .textContent,
       ).toContain('Image A!0');
     });
+  });
+});
+
+describe('RkLightboxOverlayComponent icons', () => {
+  const glyphOf = (root: Element | null) =>
+    Array.from(root?.querySelectorAll('svg path') ?? []).map((p) =>
+      p.getAttribute('d'),
+    );
+
+  const errorSignal = () =>
+    (mocks.loadingCtrl as unknown as { isError: { value: boolean } }).isError;
+
+  const onDesktop = (fixture: ComponentFixture<unknown>) => {
+    const overlay =
+      fixture.componentInstance instanceof RkLightboxOverlayComponent
+        ? fixture.componentInstance
+        : fixture.debugElement.query(By.directive(RkLightboxOverlayComponent))
+            .componentInstance;
+    overlay['isMobile'].set(false);
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await configure();
+  });
+
+  afterEach(() => {
+    errorSignal().value = false;
+  });
+
+  it('draws the default arrows, close and error icons at their usual sizes', () => {
+    errorSignal().value = true;
+    const fixture = createFixture(true, ITEMS, 1);
+    onDesktop(fixture);
+    const root = fixture.nativeElement as HTMLElement;
+
+    const prev = root.querySelector('.rk-lightbox-nav-prev')!;
+    expect(glyphOf(prev)).toEqual([...kIconChevronLeft]);
+    expect(prev.querySelector('svg')!.getAttribute('width')).toBe('32');
+    expect(glyphOf(root.querySelector('.rk-lightbox-nav-next'))).toEqual([
+      ...kIconChevronRight,
+    ]);
+
+    const close = root.querySelector('.rk-lightbox-close')!;
+    expect(glyphOf(close)).toEqual([...kIconX]);
+    expect(close.querySelector('svg')!.getAttribute('width')).toBe('24');
+
+    const error = root.querySelector('.rk-lightbox-img-error svg')!;
+    expect(glyphOf(error.parentElement)).toEqual([...kIconImageOff]);
+    expect(error.getAttribute('width')).toBe('48');
+    expect(error.getAttribute('stroke-width')).toBe('1.5');
+    expect(error.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('draws the templates passed in `icons` and keeps the defaults for the rest', () => {
+    @Component({
+      template: `
+        <ng-template #close><i data-testid="my-close"></i></ng-template>
+        <ng-template #next><i data-testid="my-next"></i></ng-template>
+        <ng-template #error><i data-testid="my-error"></i></ng-template>
+        <rk-lightbox-overlay
+          [isOpen]="true"
+          [items]="items"
+          [initialIndex]="1"
+          [icons]="{ close: close, next: next, error: error }"
+        />
+      `,
+      imports: [RkLightboxOverlayComponent],
+    })
+    class IconsHost {
+      items = ITEMS;
+    }
+
+    errorSignal().value = true;
+    const host = TestBed.createComponent(IconsHost);
+    host.detectChanges();
+    onDesktop(host);
+    const root = host.nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('.rk-lightbox-close [data-testid="my-close"]'),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('.rk-lightbox-nav-next [data-testid="my-next"]'),
+    ).not.toBeNull();
+    expect(
+      root.querySelector('.rk-lightbox-img-error [data-testid="my-error"]'),
+    ).not.toBeNull();
+    expect(glyphOf(root.querySelector('.rk-lightbox-nav-prev'))).toEqual([
+      ...kIconChevronLeft,
+    ]);
+  });
+
+  it('hands its icons to controls in a custom template, with their own icons winning', () => {
+    @Component({
+      template: `
+        <ng-template #overlayClose>
+          <i data-testid="overlay-close"></i>
+        </ng-template>
+        <ng-template #ownClose><i data-testid="own-close"></i></ng-template>
+        <rk-lightbox-overlay
+          [isOpen]="true"
+          [items]="items"
+          [icons]="{ close: overlayClose }"
+        >
+          <ng-template rkLightboxControls>
+            <rk-close-button />
+            <rk-close-button className="own" [icon]="ownClose" />
+          </ng-template>
+        </rk-lightbox-overlay>
+      `,
+      imports: [
+        RkLightboxOverlayComponent,
+        RkLightboxControlsDirective,
+        RkCloseButtonComponent,
+      ],
+    })
+    class InheritHost {
+      items = ITEMS;
+    }
+
+    const host = TestBed.createComponent(InheritHost);
+    host.detectChanges();
+    const root = host.nativeElement as HTMLElement;
+
+    expect(
+      root.querySelector('.rk-lightbox-close [data-testid="overlay-close"]'),
+    ).not.toBeNull();
+    expect(root.querySelector('.own [data-testid="own-close"]')).not.toBeNull();
+    expect(root.querySelector('.own [data-testid="overlay-close"]')).toBeNull();
+  });
+
+  it('swaps a toggle icon per state, keeping the default for the state not overridden', () => {
+    @Component({
+      template: `
+        <ng-template #enter><i data-testid="enter"></i></ng-template>
+        <rk-fullscreen-button [isFullscreen]="on" [enterIcon]="enter" />
+      `,
+      imports: [RkFullscreenButtonComponent],
+    })
+    class ToggleHost {
+      on = false;
+    }
+
+    const host = TestBed.createComponent(ToggleHost);
+    host.detectChanges();
+    const button = () =>
+      (host.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button().querySelector('[data-testid="enter"]')).not.toBeNull();
+
+    host.componentInstance.on = true;
+    host.changeDetectorRef.markForCheck();
+    host.detectChanges();
+    expect(button().querySelector('[data-testid="enter"]')).toBeNull();
+    expect(glyphOf(button())).toEqual([...kIconMinimize]);
+    expect(button().getAttribute('aria-label')).toBe('Exit Fullscreen');
   });
 });
 

@@ -7,6 +7,7 @@ export {
 } from './Reel';
 export { ReelIndicator, type ReelIndicatorProps } from './ReelIndicator';
 export { Observe, type ObserveProps } from './Observe';
+export { OverlayIcon, type OverlayIconProps } from './OverlayIcon';
 export {
   SwipeToClose,
   type SwipeToCloseDirection,

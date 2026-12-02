@@ -13,6 +13,8 @@ import usevuerouterurladapter from '../../../snippets/vue-api/usevuerouterurlada
 import tovueref from '../../../snippets/vue-api/tovueref.ts?raw';
 import useteleporttarget from '../../../snippets/vue-api/useteleporttarget.ts?raw';
 import soundprovider from '../../../snippets/vue-api/soundprovider.vue?raw';
+import overlayicon from '../../../snippets/vue-api/overlayicon.vue?raw';
+import createoverlayicons from '../../../snippets/vue-api/createoverlayicons.ts?raw';
 import observe from '../../../snippets/vue-api/observe.vue?raw';
 import packageExports from '../../../snippets/vue-api/package-exports.ts?raw';
 import asgenericpropkeys from '../../../snippets/vue-api/asgenericpropkeys.ts?raw';
@@ -162,6 +164,29 @@ Reach for `toVueRef` when the whole component follows the signal, and `Observe` 
 Tag: `<SoundProvider>` — Context provider that creates a `SoundController` instance and provides it to descendants via `RK_SOUND_KEY`. Renders its default slot transparently.
 
 <CodeBlock code={soundprovider} language="vue" />
+
+## OverlayIcon [#overlayicon]
+
+Tag: `<OverlayIcon>` — draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor`, the same one the lightbox and the players use on their buttons. Use it in a custom slide or control to match their look. The icon is decorative (`aria-hidden`), so give the surrounding button its own `aria-label`. `OverlayIconProps` types its props.
+
+<CodeBlock code={overlayicon} language="vue" />
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | required | Path data drawn on a 24 by 24 view box: one of the `kIcon*` glyphs the package re-exports (`kIconX`, `kIconChevronUp`, …), or your own list of `d` strings |
+| `size` | `number` | required | Width and height, in pixels |
+| `strokeWidth` | `number` | `2` | Stroke width on the 24 by 24 view box |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` builds the icon overrides of an overlay: the lightbox and the players are built on it, and a custom overlay gets the same `icons` prop from it. `defaults` (`OverlayIconDefaults<K>`) maps each icon name to the glyph, size and stroke width drawn when nothing overrides it. It returns an `OverlayIconSet<K>`: call `provideIcons` in the overlay's `setup` with a getter for its `icons` prop, and `useIcon` in each button's `setup`. The renderer `useIcon` returns draws the button's own icon when given, else the nearest overlay's entry for that name, else the default; overrides render as given, so their size is up to whoever passes them. Call it once at module level.
+
+<CodeBlock code={createoverlayicons} language="typescript" />
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `provideIcons` | `(icons: () => Partial<Record<K, Component>> \| undefined) => void` | Hands the overlay's `icons` to every button rendered inside it; call in `setup` |
+| `useIcon` | `() => (name: K, own?: Component) => VNode` | Returns the renderer for a button's icons; call in `setup` |
 
 ## RK_REEL_KEY & useReelContext [#rk-reel-key-usereelcontext]
 

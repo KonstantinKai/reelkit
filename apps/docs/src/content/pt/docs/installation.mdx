@@ -188,22 +188,16 @@ Os pacotes de framework declaram peer dependencies que provavelmente já estão 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
-
 ### @reelkit/react-lightbox [#reelkit-react-lightbox]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
-
 ### @reelkit/react-stories-player [#reelkit-react-stories-player]
 
 - `@reelkit/react`
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `lucide-react` >= 0.400.0
-
 </FrameworkVariant>
 
 <FrameworkVariant for="angular">
@@ -218,22 +212,16 @@ Os pacotes de framework declaram peer dependencies que provavelmente já estão 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
-
 ### @reelkit/angular-lightbox [#reelkit-angular-lightbox]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
-
 ### @reelkit/angular-stories-player [#reelkit-angular-stories-player]
 
 - `@reelkit/angular`
 - `@angular/core` >= 19.0.0
 - `@angular/common` >= 19.0.0
-- `lucide-angular` >= 0.460.0
-
 </FrameworkVariant>
 
 <FrameworkVariant for="vue">
@@ -246,45 +234,19 @@ Os pacotes de framework declaram peer dependencies que provavelmente já estão 
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
-
 ### @reelkit/vue-lightbox [#reelkit-vue-lightbox]
 
 - `@reelkit/vue`
 - `vue` >= 3.0.0
-- `lucide-vue-next` >= 0.400.0
-
 ### @reelkit/vue-stories-player [#reelkit-vue-stories-player]
 
 - `@reelkit/vue`
 - `vue` >= 3.3.0
-- `lucide-vue-next` >= 0.400.0
-
 </FrameworkVariant>
-
-<FrameworkVariant for="react">
 
 <Callout type="info">
-  `lucide-react` só é necessário para os ícones padrão. Se você fornecer seus próprios controles e navegação por `renderControls` e `renderNavigation` (`renderHeader` e `renderNavigation` no player de stories), pode dispensar a instalação.
+  O lightbox e os players desenham os próprios ícones padrão, então nenhuma biblioteca de ícones é necessária. Substitua qualquer um deles pelo nome através da prop `icons`.
 </Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="angular">
-
-<Callout type="info">
-  `lucide-angular` só é necessário para os ícones padrão. Se você fornecer seus próprios controles e navegação pelos slots de template (`rkPlayerControls` e `rkPlayerNavigation`, `rkLightboxControls` e `rkLightboxNavigation`, `rkStoriesHeader` e `rkStoriesNavigation`), pode dispensar a instalação.
-</Callout>
-
-</FrameworkVariant>
-
-<FrameworkVariant for="vue">
-
-<Callout type="info">
-  `lucide-vue-next` só é necessário para os ícones padrão. Se você fornecer seus próprios controles e navegação pelos scoped slots `#controls` e `#navigation` (`#header` e `#navigation` no player de stories), pode dispensar a instalação.
-</Callout>
-
-</FrameworkVariant>
 
 ## TypeScript [#typescript]
 

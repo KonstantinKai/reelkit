@@ -2,6 +2,8 @@
 import {
   ReelComponent,
   ReelIndicatorComponent,
+  OverlayIconComponent,
+  OverlayIconOutletComponent,
   RkReelItemDirective,
   RkSwipeToCloseDirective,
 } from '@reelkit/angular';
@@ -28,7 +30,13 @@ import type {
   TransitionTransformFn,
   SlideTransformStyle,
   SwipeToCloseDirection,
+  OverlayIconDefault,
+  OverlayIconDefaults,
+  OverlayIconsSource,
 } from '@reelkit/angular';
+
+// Overlay icons
+import { provideOverlayIcons } from '@reelkit/angular';
 
 // Context
 import { RK_REEL_CONTEXT } from '@reelkit/angular';
@@ -76,6 +84,11 @@ import {
 
   // Video
   captureFrame, createSharedVideo, playVideo,
+
+  // Overlay icons (glyphs for rk-overlay-icon)
+  kIconX, kIconChevronLeft, kIconChevronRight, kIconChevronUp,
+  kIconChevronDown, kIconVolume2, kIconVolumeX, kIconPlay, kIconPause,
+  kIconMaximize, kIconMinimize, kIconDownload, kIconHeart, kIconImageOff,
 
   // Utilities
   animate, noop, clamp, abs, first, last, extractRange,

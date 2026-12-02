@@ -82,6 +82,7 @@ export {
   type CanvasProgressBarProps,
 } from './lib/CanvasProgressBar';
 export { StoryHeader, type StoryHeaderProps } from './lib/StoryHeader';
+export type { StoriesIconKey, StoriesIcons } from './lib/icons';
 export { HeartAnimation, type HeartAnimationProps } from './lib/HeartAnimation';
 export {
   ImageStorySlide,

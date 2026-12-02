@@ -23,6 +23,7 @@ import themingCode from '../../snippets/vue-lightbox/theming-code.css?raw';
 import teleportToCode from '../../snippets/vue-lightbox/teleport-to.vue?raw';
 import autoAdvanceCode from '../../snippets/vue-lightbox/auto-advance.vue?raw';
 import downloadCode from '../../snippets/vue-lightbox/download.vue?raw';
+import iconsCode from '../../snippets/vue-lightbox/icons.vue?raw';
 
 Vue 3 के लिए फ़ुलस्क्रीन इमेज और वीडियो गैलरी lightbox, जो `@reelkit/vue-lightbox` पर बना है।
 
@@ -117,14 +118,14 @@ styles import करना न भूलें:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="आइकन">
-  डिफ़ॉल्ट कंट्रोल आइकन के लिए `lucide-vue-next` इस्तेमाल करते हैं। अगर आप कोई और आइकन लाइब्रेरी पसंद करते हैं, तो अपने देने के लिए `#controls` और `#navigation` scoped slots इस्तेमाल करें।
+  डिफ़ॉल्ट आइकन पैकेज के साथ ही आते हैं। इनमें से किसी को भी नाम से `icons` prop के ज़रिए बदलें ([आइकन](#icons) देखें), या `#controls` और `#navigation` scoped slots से पूरे कंट्रोल बदल दें।
 </Callout>
 
 ## क्विक स्टार्ट [#quick-start]
 
 stylesheet और `LightboxOverlay` कंपोनेंट import करें, फिर `v-model:is-open` से खोलना/बंद करना चलाएँ।
 
-<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} stackblitzExtraDeps={{ 'lucide-vue-next': '>=0.460.0' }} />
+<Sandbox code={basicUsageCode} language="vue" title="App.vue" framework="vue" stackblitzDeps={['@reelkit/vue-lightbox']} />
 
 ## Scoped slots [#scoped-slots]
 
@@ -232,12 +233,14 @@ URL में id को base64url में encode करने के लिए
 
 | कंपोनेंट | Props | विवरण |
 | --- | --- | --- |
-| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?` | स्लाइडशो टॉगल (Play/Pause आइकन, चलते समय `aria-pressed`)। `auto-advance` के साथ डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं। |
-| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?` | डाउनलोड बटन, `isDownloading` के दौरान disabled। `show-download` के साथ डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं। |
-| `CloseButton` | `CloseButtonProps`: `onPress`, `className?` | कंट्रोल बार का डिफ़ॉल्ट बंद करने का बटन; बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#controls` slot के अंदर रखें। |
+| `PlayPauseButton` | `PlayPauseButtonProps`: `isPlaying`, `onPress`, `className?`, `playIcon?`, `pauseIcon?` | स्लाइडशो टॉगल (Play/Pause आइकन, चलते समय `aria-pressed`)। `auto-advance` के साथ डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं। |
+| `DownloadButton` | `DownloadButtonProps`: `isDownloading`, `onPress`, `className?`, `icon?` | डाउनलोड बटन, `isDownloading` के दौरान disabled। `show-download` के साथ डिफ़ॉल्ट कंट्रोल इसे दिखाते हैं। |
+| `CloseButton` | `CloseButtonProps`: `onPress`, `className?`, `icon?` | कंट्रोल बार का डिफ़ॉल्ट बंद करने का बटन; बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#controls` slot के अंदर रखें। |
 | `Counter` | `CounterProps`: `currentIndex`, `count`, `className?` | डिफ़ॉल्ट "3 / 10" काउंटर chip; बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#controls` slot के अंदर रखें। |
-| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?` | डिफ़ॉल्ट फ़ुलस्क्रीन टॉगल; इसका आइकन `isFullscreen` के हिसाब से बदलता है। |
-| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?` | वीडियो आइटम के लिए डिफ़ॉल्ट mute टॉगल; इसका आइकन `isMuted` के हिसाब से बदलता है। |
+| `FullscreenButton` | `FullscreenButtonProps`: `isFullscreen`, `onPress`, `className?`, `enterIcon?`, `exitIcon?` | डिफ़ॉल्ट फ़ुलस्क्रीन टॉगल; इसका आइकन `isFullscreen` के हिसाब से बदलता है। |
+| `SoundButton` | `SoundButtonProps`: `isMuted`, `onPress`, `className?`, `soundOnIcon?`, `soundOffIcon?` | वीडियो आइटम के लिए डिफ़ॉल्ट mute टॉगल; इसका आइकन `isMuted` के हिसाब से बदलता है। |
+
+आइकन props एक Vue कंपोनेंट लेते हैं और overlay के `icons` पर भारी पड़ते हैं; [आइकन](#icons) देखें।
 
 ### स्लाइड और नेविगेशन के हिस्से [#slide-parts]
 
@@ -245,7 +248,31 @@ URL में id को base64url में encode करने के लिए
 | --- | --- | --- |
 | `ImageSlide` | `ImageSlideProps`: `src`, `alt?`, `isActive`, `onReady?`, `onLoadError?` | overlay की डिफ़ॉल्ट इमेज स्लाइड; इमेज आइटम के लिए बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#slide` slot के अंदर रखें। |
 | `LightboxVideoSlide` | `LightboxVideoSlideProps`: `src`, `poster?`, `isActive`, `size`, `slideKey`, `loop?`, `onPlaying?`, `onWaiting?`, `onLoadError?` | डिफ़ॉल्ट वीडियो स्लाइड, जो साझा `<video>` एलिमेंट से चलती है; `useVideoSlideRenderer` इसे आपके लिए रेंडर करता है। |
-| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext` | डिफ़ॉल्ट पिछला/अगला तीर; बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#navigation` slot के अंदर रखें। |
+| `LightboxNavigation` | `LightboxNavigationProps`: `activeIndex`, `count`, `loop?`, `onPrev`, `onNext`, `icons?` | डिफ़ॉल्ट पिछला/अगला तीर; बिल्ट-इन रूप बनाए रखने के लिए इसे अपने `#navigation` slot के अंदर रखें। `icons` में `prev` और `next` जाते हैं। |
+
+## आइकन [#icons]
+
+डिफ़ॉल्ट आइकन पैकेज के साथ `currentColor` में बने inline SVG के रूप में आते हैं, इसलिए `--rk-lightbox-btn-fg` उन्हें रंग देता है। इनमें से किसी को भी नाम से बदलने के लिए `icons` पास करें। हर मान एक Vue कंपोनेंट है जो बिना props के रेंडर होता है, इसलिए उसका आकार ख़ुद तय करें; जो नाम आप छोड़ देते हैं, वह डिफ़ॉल्ट रखता है।
+
+<CodeBlock code={iconsCode} language="vue" />
+
+| Key | कहाँ दिखता है |
+| --- | --- |
+| `close` | बंद करने का बटन |
+| `prev` / `next` | नेविगेशन तीर |
+| `soundOn` / `soundOff` | वीडियो आइटम पर साउंड टॉगल, आवाज़ चलते समय / mute होने पर |
+| `play` / `pause` | स्लाइडशो टॉगल, रुके होने पर / चलते समय |
+| `fullscreenEnter` / `fullscreenExit` | फ़ुलस्क्रीन टॉगल, विंडो में / फ़ुलस्क्रीन में होने पर |
+| `download` | डाउनलोड बटन |
+| `error` | लोड न हो पाई स्लाइड की डिफ़ॉल्ट error स्थिति |
+
+कोई कंट्रोल कौन-सा आइकन बनाता है, इसमें पहला मेल जीतता है:
+
+1. कंट्रोल का अपना आइकन prop (`icon`, `soundOnIcon`, `enterIcon`, `LightboxNavigation` के `icons`, वगैरह)।
+2. overlay की `icons` एंट्री। `#controls` और `#navigation` slots के अंदर रेंडर किए आपके कंट्रोल भी इसे इनहेरिट करते हैं।
+3. डिफ़ॉल्ट।
+
+टाइप export होते हैं: `LightboxIcons` का मतलब `Partial<Record<LightboxIconKey, Component>>` है, और `LightboxIconKey` ऊपर के नामों का union है। React और Angular lightbox भी यही नाम इस्तेमाल करते हैं।
 
 ## API रेफ़रेंस [#api-reference]
 
@@ -272,6 +299,7 @@ URL में id को base64url में encode करने के लिए
 | `autoAdvance` | `boolean` | false | गैलरी को स्लाइडशो की तरह चलाएँ। [अपने-आप आगे बढ़ना](#auto-advance) देखें। |
 | `autoAdvanceInterval` | `number` | 5000 | स्लाइडशो के दौरान हर इमेज कितनी देर रहती है, ms में, लोड होने के बाद से गिना जाता है |
 | `showDownload` | `boolean` | false | सक्रिय आइटम के लिए डाउनलोड बटन जोड़ें। [डाउनलोड](#download) देखें। |
+| `icons` | `LightboxIcons` | — | डिफ़ॉल्ट की जगह नाम से लगने वाले आइकन कंपोनेंट; `#controls` और `#navigation` slots के कंट्रोल इन्हें इनहेरिट करते हैं। [आइकन](#icons) देखें। |
 | `ariaLabel` | `string` | 'Image gallery' | dialog क्षेत्र का सुलभ लेबल |
 | `teleportTo` | `string \| HTMLElement` | 'body' | वह सिलेक्टर या एलिमेंट जहाँ overlay टेलीपोर्ट होता है; overlay खुलने पर खोजा जाता है। देखें [फ़ॉन्ट और थीम वाले रूट](#fonts-and-themed-roots)। |
 
@@ -279,7 +307,7 @@ URL में id को base64url में encode करने के लिए
 
 <Signature>LightboxUrlOverlayProps</Signature>
 
-ऊपर के सारे दिखावट और व्यवहार वाले props लेता है, सिवाय `is-open` के, जिसकी जगह `controller` आता है। यह `close`, `slide-change` और `api-ready` emit करता है, लेकिन `update:is-open` नहीं। यहाँ `initial-index` अनदेखा होता है — स्लाइड कंट्रोलर की स्थिति चुनती है, इसलिए साथ में दी गई value हर बार खुलने पर बदल दी जाती।
+ऊपर के सारे दिखावट और व्यवहार वाले props लेता है, `icons` समेत, सिवाय `is-open` के, जिसकी जगह `controller` आता है। यह `close`, `slide-change` और `api-ready` emit करता है, लेकिन `update:is-open` नहीं। यहाँ `initial-index` अनदेखा होता है — स्लाइड कंट्रोलर की स्थिति चुनती है, इसलिए साथ में दी गई value हर बार खुलने पर बदल दी जाती।
 
 | Prop | टाइप | डिफ़ॉल्ट | विवरण |
 | --- | --- | --- | --- |
@@ -372,7 +400,7 @@ URL में id को base64url में encode करने के लिए
 
 ### कस्टम error slot [#custom-error-slot]
 
-डिफ़ॉल्ट टूटी इमेज का आइकन बदलने के लिए `#error` slot इस्तेमाल करें।
+डिफ़ॉल्ट टूटी इमेज का आइकन बदलने के लिए `#error` slot इस्तेमाल करें। सिर्फ़ आइकन बदलकर टेक्स्ट रखना हो, तो इसकी जगह `icons.error` पास करें।
 
 <CodeBlock code={customErrorCode} language="vue" />
 

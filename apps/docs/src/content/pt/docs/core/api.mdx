@@ -344,6 +344,27 @@ Utilitários independentes de framework para compartilhar a reprodução de víd
 | `playVideo` | `(video: HTMLMediaElement) => Promise<void>` | Inicia a reprodução e sempre devolve uma promise, então dá para encadear `.catch` sem risco. Resolve quando `play()` não devolve nada (Safari antigo, jsdom) e rejeita em vez de lançar quando `play()` lança um erro de forma síncrona. |
 | `syncVideoObjectFit` | `(video: HTMLVideoElement, fallbackIsVertical: boolean) => Disposer` | Mantém `video.style.objectFit` de acordo com a orientação real do vídeo. Aplica o padrão declarado na proporção de imediato e, em `loadedmetadata`, lê os valores reais de `videoWidth` / `videoHeight` e troca para `'cover'` no retrato e `'contain'` na paisagem. Aguenta metadados declarados errados. |
 
+## Ícones do overlay [#overlay-icons]
+
+Dados de path dos ícones padrão que o lightbox e os players desenham, copiados do Lucide (ISC, com partes do Feather sob MIT; as duas licenças vêm no `LICENSE` deste pacote). Cada export é um `readonly string[]` de atributos `d` para elementos `<path>` em um view box de 24 por 24, com traço em `currentColor`, espessura 2 e pontas e junções arredondadas. Um export por glifo mantém tudo tree-shakable. Cada binding os reexporta e desenha um deles com seu componente `OverlayIcon` (`rk-overlay-icon` no Angular).
+
+| Export | Glifo do Lucide | Uso padrão |
+| --- | --- | --- |
+| `kIconX` | `x` | Fechar |
+| `kIconChevronLeft` | `chevron-left` | Item anterior |
+| `kIconChevronRight` | `chevron-right` | Próximo item |
+| `kIconChevronUp` | `chevron-up` | Item anterior em um feed vertical |
+| `kIconChevronDown` | `chevron-down` | Próximo item em um feed vertical |
+| `kIconVolume2` | `volume-2` | Som ligado |
+| `kIconVolumeX` | `volume-x` | Som desligado |
+| `kIconPlay` | `play` | Reproduzir |
+| `kIconPause` | `pause` | Pausar |
+| `kIconMaximize` | `maximize` | Entrar em tela cheia |
+| `kIconMinimize` | `minimize` | Sair da tela cheia |
+| `kIconDownload` | `download` | Baixar |
+| `kIconHeart` | `heart` | Curtir |
+| `kIconImageOff` | `image-off` | Falha ao carregar a mídia |
+
 ## Estado na URL [#url-state]
 
 Espelha um parâmetro de consulta em um sinal e de volta. Dois eixos, cada um com um papel: o `codec` é o fio (texto do parâmetro ↔ identidade estável), o `locator` é a busca (onde essa identidade está na coleção).

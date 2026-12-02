@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://www.npmjs.com/package/@reelkit/angular"><img src="https://img.shields.io/npm/v/@reelkit/angular?color=6366f1&label=npm" alt="npm" /></a>
-  <img src="https://img.shields.io/badge/gzip-15.9%20kB-6366f1" alt="Bundle size" />
+  <img src="https://img.shields.io/badge/gzip-16.7%20kB-6366f1" alt="Bundle size" />
   <img src="https://img.shields.io/badge/coverage-93%25-brightgreen" alt="Statement coverage" />
   <a href="https://github.com/KonstantinKai/reelkit"><img src="https://img.shields.io/github/stars/KonstantinKai/reelkit?style=social" alt="Star on GitHub" /></a>
 </p>
@@ -11,7 +11,7 @@
   <a href="https://angular-demo.reelkit.dev/?utm_source=npm"><img src="https://raw.githubusercontent.com/KonstantinKai/reelkit/main/assets/slider.gif" width="240" alt="A bare vertical slider of 10,000 items on a phone: two swipes up move the counter from 1 to 3, a swipe sideways pages the slider nested in item 3, typing 5000 and tapping Go jumps straight to item 5,000, and a jump back returns to item 1." /></a>
 </p>
 
-Angular bindings for `@reelkit/core`. Add a `<rk-reel>` component with a count and a template — it handles virtualization, gestures, and keyboard/wheel input. ~15.9 kB gzip.
+Angular bindings for `@reelkit/core`. Add a `<rk-reel>` component with a count and a template — it handles virtualization, gestures, and keyboard/wheel input. ~16.7 kB gzip.
 
 **[Live Demo](https://angular-demo.reelkit.dev/?utm_source=npm)** · **[Open in StackBlitz](https://stackblitz.com/github/KonstantinKai/reelkit-angular-starter)**
 
@@ -74,6 +74,8 @@ export class AppComponent {
 - Loop mode for infinite circular scrolling
 - Tree-shakeable transitions (slide, cube, fade, flip, zoom)
 - `RkSwipeToCloseDirective` (`rkSwipeToClose`) for swipe-dismissed overlays
+- `<rk-overlay-icon>` (`OverlayIconComponent`) draws the default overlay icons for custom slides and controls
+- `<rk-overlay-icon-outlet>` and `provideOverlayIcons` give a custom overlay the same `icons` overrides the lightbox and the players take
 - `createOverlayUrlState` keeps the open overlay and its slide in the URL, so a link reopens the view
 - `toAngularSignal` / `animatedSignalBridge` bridge core signals into Angular signals
 - `BodyLockService` for scroll locking while an overlay is open
@@ -171,6 +173,45 @@ Attribute directive (`[rkSwipeToClose]`) that adds a touch swipe-to-dismiss gest
 | `rkSwipeToClose`          | input  | `boolean`        | `false` | Turns the gesture on                                     |
 | `rkSwipeToCloseDirection` | input  | `'up' \| 'down'` | `'up'`  | Swipe direction that dismisses (`SwipeToCloseDirection`) |
 | `dismissed`               | output | `void`           | -       | The swipe passed the threshold                           |
+
+### OverlayIconComponent
+
+`<rk-overlay-icon>` draws one of the default overlay icons as an inline `<svg>` coloured by `currentColor`. The host is `display: contents`, so the `<svg>` is the flex item of the surrounding button; give that button its own `aria-label`.
+
+| Input         | Type                | Default  | Description                                                                      |
+| ------------- | ------------------- | -------- | -------------------------------------------------------------------------------- |
+| `glyph`       | `readonly string[]` | required | Path data on a 24×24 view box: a re-exported `kIcon*` glyph or your own `d` list |
+| `size`        | `number`            | required | Width and height, in pixels                                                      |
+| `strokeWidth` | `number`            | `2`      | Stroke width on the 24×24 view box                                               |
+
+```html
+<button aria-label="Close" (click)="close()">
+  <rk-overlay-icon [glyph]="closeGlyph" [size]="24" />
+</button>
+```
+
+### OverlayIconOutletComponent
+
+`<rk-overlay-icon-outlet>` draws one icon with the override rules of the
+lightbox and the players: the `icon` template, else the nearest overlay's
+`icons` entry for `name`, else `fallback`. An overlay registers itself with
+`provideOverlayIcons(() => TheOverlayComponent)` in its `providers`; it must
+have an `icons` input (`OverlayIconsSource`). `OverlayIconDefaults<K>` types a
+table of fallbacks, one `OverlayIconDefault` per name.
+
+| Input      | Type                             | Default     | Description                                               |
+| ---------- | -------------------------------- | ----------- | --------------------------------------------------------- |
+| `name`     | `string`                         | required    | Icon name looked up in the nearest overlay's `icons`      |
+| `icon`     | `TemplateRef<void> \| undefined` | `undefined` | Template passed to the component; wins over the overlay's |
+| `fallback` | `OverlayIconDefault`             | required    | Glyph, size and stroke width drawn when nothing overrides |
+
+```html
+<rk-overlay-icon-outlet
+  name="close"
+  [icon]="closeIcon()"
+  [fallback]="defaultIcons.close"
+/>
+```
 
 ### Services
 

@@ -94,6 +94,10 @@ export type {
   LightboxInfoContext,
   LightboxSlideContext,
 } from './lib/types';
+export type {
+  LightboxIconKey,
+  LightboxIcons,
+} from './lib/lightbox-icons/lightbox-icons';
 
 export {
   RkLightboxControlsDirective,

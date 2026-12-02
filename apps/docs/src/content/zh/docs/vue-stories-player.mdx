@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 基于 `@reelkit/vue-stories-player` 的 Vue 3 Instagram 风格故事播放器覆盖层。它与 React 版本共用 `@reelkit/stories-core` 引擎，因此行为、CSS 类名和主题令牌完全一致。
 
@@ -119,7 +120,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="图标">
-  默认头部和导航箭头使用 `lucide-vue-next` 的图标。如果你更喜欢别的图标库，可以通过 `#header` 和 `#navigation` 作用域插槽替换它们。
+  默认图标随包一起提供。可以通过 `icons` 属性按名称替换其中任意一个（参见[图标](#icons)），也可以通过 `#header` 和 `#navigation` 作用域插槽替换整个头部和箭头。
 </Callout>
 
 <Callout type="info" title="Vue 3.3 或更高版本">
@@ -219,6 +220,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | 要展示的故事分组。播放器打开期间新增分组或故事都会被接管，无论是替换数组还是往原数组里追加。 |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | 外层（分组）滑块的转场。桌面轮播显示时会被忽略，改为滑动。 |
 | `hide-ui-on-pause` | `boolean` | `true` | 长按暂停期间隐藏进度条和头部 |
+| `icons` | `StoriesIcons` | — | 按名称替换默认图标的图标组件；`#header` 插槽中的 `StoryHeader` 会继承它们。见[图标](#icons)。 |
 | `initial-group-index` | `number` | `0` | 初始可见分组的下标，从 0 开始 |
 | `initial-story-index` | `number` | 续播，否则 `0` | 初始可见故事的下标，从 0 开始。明确指定时优先于任何已记住的位置；不传则该分组像其他分组一样续播。 |
 | `inner-transition-duration` | `number` | `200` | 故事之间的交叉淡入淡出时长，单位毫秒 |
@@ -232,7 +234,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-接受上面的全部属性，除了打开状态三件套 —— `is-open`、`initial-group-index`、`initial-story-index` —— 它们改由控制器提供。
+接受上面的全部属性（包括 `icons`），除了打开状态三件套 —— `is-open`、`initial-group-index`、`initial-story-index` —— 它们改由控制器提供。
 
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## 图标 [#icons]
+
+默认图标随包一起提供，是以 `currentColor` 绘制的内联 SVG，因此由头部、导航和错误状态的颜色变量决定其颜色。传入 `icons` 即可按名称替换其中任意一个。每个值都是一个不带 props 渲染的 Vue 组件，所以请自行设置尺寸；未列出的名称保留默认图标。
+
+<CodeBlock code={icons} language="vue" />
+
+| 键名 | 显示位置 |
+| --- | --- |
+| `close` | 头部的关闭按钮 |
+| `prev` / `next` | 桌面端导航箭头 |
+| `soundOn` / `soundOff` | 视频故事上头部的声音开关，分别对应有声播放 / 静音时 |
+| `play` / `pause` | 头部的暂停开关，分别对应已暂停 / 播放中 |
+| `error` | 加载失败的故事所显示的默认 "Content unavailable" 面板 |
+
+控件绘制哪个图标，按以下顺序取第一个匹配项：
+
+1. 你自己渲染的 `StoryHeader` 的 `icons` 属性。它接受 `close`、`soundOn`、`soundOff`、`play` 和 `pause`。
+2. 浮层的 `icons` 条目。`#header` 插槽中的 `StoryHeader` 同样会继承它。
+3. 默认图标。
+
+相关类型均已导出：`StoriesIcons` 是 `Partial<Record<StoriesIconKey, Component>>`，`StoriesIconKey` 是上述名称的联合类型。React 和 Angular 的 Stories Player 使用相同的名称。
+
 ## 转场 [#transitions]
 
 `group-transition` 控制切换用户时的 3D 效果。从 `@reelkit/vue` 导入转场函数：
@@ -363,7 +387,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `ImageStorySlide` | 使用 `object-fit: cover` 的满幅图片幻灯片，通过回调上报加载与错误。 |
 | `StoriesRing` | 带渐变圆环的圆形头像。两种状态：还有未看内容时旋转，全部看完后变为平色。发出 `click`。 |
 | `StoriesRingList` | 横向排列的头像环与作者名，每个分组一个。发出带分组下标的 `select`。 |
-| `StoryHeader` | 默认头部：头像、名称、认证标记、相对时间、暂停、声音、关闭，以及加载指示。 |
+| `StoryHeader` | 默认头部：头像、名称、认证标记、相对时间、暂停、声音、关闭，以及加载指示。它的 `icons` 属性接受 `close`、`soundOn`、`soundOff`、`play` 和 `pause`，每一项都优先于浮层的 `icons`。 |
 | `VideoStorySlide` | 由唯一共享 `<video>` 元素驱动的视频幻灯片，用于 iOS 上的声音连续性。负责自动播放、封面帧和时长上报。 |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 每个作用域类型都有导出，因此在编译器无法推断时可以显式标注插槽 —— `HeaderSlotScope`、`FooterSlotScope`、`SlideSlotScope`、`NavigationSlotScope`、`ProgressBarSlotScope`、`LoadingSlotScope`、`ErrorSlotScope` 和 `GroupPreviewSlotScope`，以及 `StoriesApi`：
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### 图标类型 [#icon-types]
+
+| 类型 | 定义 | 说明 |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | 播放器所绘制图标的名称。见[图标](#icons)。 |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | `icons` 属性的取值。 |
 
 ## 自定义故事类型 [#custom-story-types]
 

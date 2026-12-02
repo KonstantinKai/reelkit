@@ -7,6 +7,8 @@ import reelapiMethods from '../../../snippets/react-api/reelapi-methods.ts?raw';
 import observe from '../../../snippets/react-api/observe.tsx?raw';
 import animatedobserve from '../../../snippets/react-api/animatedobserve.tsx?raw';
 import overlayportal from '../../../snippets/react-api/overlayportal.tsx?raw';
+import overlayicon from '../../../snippets/react-api/overlayicon.tsx?raw';
+import createoverlayicons from '../../../snippets/react-api/createoverlayicons.tsx?raw';
 import usebodylock from '../../../snippets/react-api/usebodylock.ts?raw';
 import usereactrouterurladapter from '../../../snippets/react-api/usereactrouterurladapter.tsx?raw';
 import createdefaultkeyextractorforloop from '../../../snippets/react-api/createdefaultkeyextractorforloop.tsx?raw';
@@ -136,6 +138,29 @@ import createdefaultkeyextractorforloop from '../../../snippets/react-api/create
 | `container` | `PortalContainer` | `document.body` | `Element \| (() => Element \| null) \| null`。`() => ref.current` のような関数は ref が設定された時点で読まれます。ドキュメント外の要素はコンソール警告とともに `document.body` にフォールバックします |
 | `children` | `ReactNode` | 必須 | オーバーレイ |
 
+## OverlayIcon [#overlayicon]
+
+`<OverlayIcon>` は、デフォルトのオーバーレイアイコンの 1 つを `currentColor` で色付けしたインラインの `<svg>` として描画します。Lightbox とプレイヤーがボタンに使っているものと同じです。独自のスライドやコントロールで見た目を揃えたいときに使ってください。アイコンは装飾扱い（`aria-hidden`）なので、囲むボタンには独自の `aria-label` を付けてください。props の型は `OverlayIconProps` です。
+
+<CodeBlock code={overlayicon} language="tsx" />
+
+| Prop | 型 | デフォルト | 説明 |
+| --- | --- | --- | --- |
+| `glyph` | `readonly string[]` | 必須 | 24×24 の view box 上に描くパスデータ。パッケージが再エクスポートする `kIcon*` グリフ（`kIconX`、`kIconChevronUp` など）のいずれか、または独自の `d` 文字列のリスト |
+| `size` | `number` | 必須 | 幅と高さ（ピクセル） |
+| `strokeWidth` | `number` | `2` | 24×24 の view box 上でのストローク幅 |
+
+## createOverlayIcons [#createoverlayicons]
+
+`createOverlayIcons(defaults)` はオーバーレイのアイコン上書きの仕組みを作ります。Lightbox とプレイヤーはこれの上に作られており、独自のオーバーレイも同じ `icons` prop をこれで得られます。`defaults`（`OverlayIconDefaults<K>`）は、各アイコン名を、何も上書きしないときに描画される `OverlayIcon` の props に対応付けます。戻り値は `OverlayIconSet<K>` です。オーバーレイの `icons` を `IconsContext` に入れ、そのボタンで `Icon` を描画してください。`Icon` は自分の `icon` が渡されていればそれを、なければ `name` に対応する最も近いオーバーレイのエントリーを、それもなければデフォルトを描画します。上書きは渡されたまま描画されるため、サイズは渡す側が決めます。コンポーネント内ではなく、モジュールレベルで 1 回だけ呼んでください。
+
+<CodeBlock code={createoverlayicons} language="tsx" />
+
+| メンバー | 型 | 説明 |
+| --- | --- | --- |
+| `IconsContext` | `Context<Partial<Record<K, ReactNode>> \| undefined>` | オーバーレイが描画するものすべてを囲んで、オーバーレイの `icons` を提供します |
+| `Icon` | `FC<{ name: K; icon?: ReactNode }>` | アイコンを 1 つ描画します。`icon`、なければ `name` に対応するオーバーレイのエントリー、それもなければデフォルト |
+
 ## フック [#hooks]
 
 ### useBodyLock [#usebodylock]
@@ -219,3 +244,7 @@ React Router に連動した `UrlAdapter` です。ルーターを使うアプ�
 ### 動画の再生 [#video-playback]
 
 `playVideo(video)` は自前の動画スライド向けに `@reelkit/react` から再エクスポートされています。古い Safari や jsdom では `play()` が何も返さないため、`video.play().catch(...)` は例外を投げます。`playVideo` は常に Promise を返し、同期的な例外を拒否に変えるので、どの環境でも `.catch` を安全につなげられます。コア API の[動画ユーティリティ](/docs/core/api#video-utilities)を参照してください。
+
+### オーバーレイのアイコン [#overlay-icons]
+
+`kIcon*` グリフ（`kIconX`、`kIconChevronLeft`、`kIconChevronRight`、`kIconChevronUp`、`kIconChevronDown`、`kIconVolume2`、`kIconVolumeX`、`kIconPlay`、`kIconPause`、`kIconMaximize`、`kIconMinimize`、`kIconDownload`、`kIconHeart`、`kIconImageOff`）は、[`OverlayIcon`](#overlayicon) 用に `@reelkit/react` から再エクスポートされています。コア API の[オーバーレイのアイコン](/docs/core/api#overlay-icons)を参照してください。

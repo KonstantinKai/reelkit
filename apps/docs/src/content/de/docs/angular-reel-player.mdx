@@ -21,6 +21,7 @@ import oneKeyOrTwo3 from '../../snippets/angular-reel-player/one-key-or-two-3.ts
 import oneKeyOrTwo4 from '../../snippets/angular-reel-player/one-key-or-two-4.ts?raw';
 import customDataTypes from '../../snippets/angular-reel-player/custom-data-types.ts?raw';
 import theming from '../../snippets/angular-reel-player/theming.css?raw';
+import icons from '../../snippets/angular-reel-player/icons.ts?raw';
 
 Vertikaler Medienplayer im Vollbild und im Stil von Instagram/TikTok für Angular, gebaut auf `@reelkit/angular-reel-player`.
 
@@ -97,7 +98,7 @@ Registriere das Stylesheet einmal:
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="Icons">
-  Die Standard-Bedienelemente nutzen `lucide-angular` für die Icons (Schließen, Ton, Navigationspfeile). Wenn du eine andere Icon-Bibliothek bevorzugst, liefere über die Template-Slots `rkPlayerControls` und `rkPlayerNavigation` deine eigenen.
+  Die Standard-Icons liefert das Paket selbst mit. Über den Input `icons` ersetzt du jedes davon per Name (siehe [Icons](#icons)), oder du tauschst über die Template-Slots `rkPlayerControls` und `rkPlayerNavigation` ganze Bedienelemente aus.
 </Callout>
 
 ## Schnellstart [#quick-start]
@@ -145,6 +146,22 @@ Die Teile, aus denen der Standard-Slide besteht. Jedes ist eine Standalone-Kompo
 ### Eigene Zeitleiste [#custom-timeline]
 
 Der Template-Slot `rkPlayerTimeline` wird nur aufgerufen, wenn die Regeln des Overlays auch die Standardleiste rendern würden (derselbe Modus `timeline` + `timelineMinDurationSeconds`). Du musst diese Logik also nicht nachbauen. Nutze die Klasse `.rk-reel-timeline` auf deinem Wurzelelement, um die Position bündig am unteren Rand, den Abstand für die Safe Area und den Freiraum auf Touch-Geräten zu übernehmen. Rufe `state.bindInteractions(el)` auf deiner Spur zum Spulen auf, um das Spulen mit Zeiger und Tastatur anzubinden.
+
+## Icons [#icons]
+
+Übergib `icons`, um ein beliebiges Standard-Icon per Name zu ersetzen. Jeder Wert ist eine Referenz auf ein `ng-template`; Namen, die du weglässt, behalten ihren Standard.
+
+<CodeBlock code={icons} language="typescript" />
+
+Schlüssel (`ReelPlayerIconKey`): `close`, `prev`, `next` (die vertikalen Pfeile), `nestedPrev`, `nestedNext` (die Pfeile des inneren horizontalen Sliders), `soundOn`, `soundOff`, `like` (das Herz neben der Like-Anzahl), `error`. Der Typ der Map ist `ReelPlayerIcons`, ein partieller Record dieser Schlüssel auf `TemplateRef<void>`.
+
+Ein Icon wird in dieser Reihenfolge gewählt: der eigene Icon-Input der Komponente, dann der Eintrag in `icons` des nächstgelegenen Overlays, dann der Standard. Komponenten in einem Template `rkPlayerControls`, `rkPlayerNavigation` oder `rkPlayerSlideOverlay` übernehmen die `icons` des Overlays ebenfalls, sodass ein eigenes Template deine Icons behält, ohne dass du sie erneut übergeben musst. Templates werden so gerendert, wie sie sind, ohne Kontext und ohne Größenangabe, also lege die Größe des Icons im Template fest.
+
+| Komponente | Selektor | Icon-Inputs | Overlay-Schlüssel, die sie überschreiben |
+| --- | --- | --- | --- |
+| `RkCloseButtonComponent` | `rk-close-button` | `[icon]` | `close` |
+| `RkSoundButtonComponent` | `rk-sound-button` | `[soundOnIcon]`, `[soundOffIcon]` | `soundOn`, `soundOff` |
+| `RkSlideOverlayComponent` | `rk-slide-overlay` | `[likeIcon]` | `like` |
 
 ## Verschachtelter Slider (Elemente mit mehreren Medien) [#nested-slider-multi-media-items]
 
@@ -273,6 +290,7 @@ Erweitere `BaseContentItem`, um dein eigenes Domänenmodell zu nutzen. Die Kompo
 | `content` | `T[] (extends BaseContentItem)` | Pflicht | Array der Inhalte, die der Player anzeigt |
 | `enableNavKeys` | `boolean` | true | Schaltet die Navigation mit den Pfeiltasten ein |
 | `enableWheel` | `boolean` | true | Schaltet die Navigation mit dem Mausrad ein |
+| `icons` | `ReelPlayerIcons` | — | Templates, die die Standard-Icons per Name ersetzen. Siehe [Icons](#icons). |
 | `initialIndex` | `number` | 0 | Nullbasierter Index des zuerst sichtbaren Elements |
 | `initialInnerIndex` | `number` | 0 | Innerer Medienindex, mit dem geöffnet wird, nur für den zuerst sichtbaren Beitrag — so führt eine URL mit zwei Achsen direkt zu einem bestimmten Bild eines Beitrags mit mehreren Medien. Wird ignoriert, sobald der Nutzer navigiert. |
 | `isOpen` | `boolean` | Pflicht | Steuert die Sichtbarkeit des Overlays; bei false wird das Overlay aus dem DOM entfernt |

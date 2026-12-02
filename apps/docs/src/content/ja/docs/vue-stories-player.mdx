@@ -30,6 +30,7 @@ import slotScopes from '../../snippets/vue-stories-player/slot-scopes.ts?raw';
 import customStoryTypes from '../../snippets/vue-stories-player/custom-story-types.vue?raw';
 import theming from '../../snippets/vue-stories-player/theming.css?raw';
 import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
+import icons from '../../snippets/vue-stories-player/icons.vue?raw';
 
 `@reelkit/vue-stories-player` による、Vue 3 向けの Instagram 風ストーリープレイヤーのオーバーレイです。React 版と同じ `@reelkit/stories-core` エンジンを使うので、挙動も CSS クラスもテーマトークンも同じです。
 
@@ -119,7 +120,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 <CodeBlock code={installation2} language="typescript" />
 
 <Callout type="info" title="アイコン">
-  既定のヘッダーとナビゲーションの矢印は `lucide-vue-next` のアイコンを使います。別のアイコンライブラリを使いたい場合は、`#header` と `#navigation` のスコープ付きスロットで差し替えてください。
+  既定のアイコンはパッケージに同梱されています。`icons` プロパティで名前を指定して個別に差し替えるか（[アイコン](#icons)を参照）、`#header` と `#navigation` のスコープ付きスロットでヘッダーと矢印ごと差し替えてください。
 </Callout>
 
 <Callout type="info" title="Vue 3.3 以降">
@@ -219,6 +220,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `groups` | `StoriesGroup<T>[]` | `required` | 表示するストーリーグループ。プレイヤーを開いたままグループやストーリーを増やしても、配列を差し替えた場合も同じ配列に追加した場合も反映されます。 |
 | `group-transition` | `TransitionTransformFn` | `cubeTransition` | 外側（グループ）スライダーの転換。デスクトップのカルーセル表示中は無視され、代わりにスライドします。 |
 | `hide-ui-on-pause` | `boolean` | `true` | 長押しによる一時停止の間、プログレスバーとヘッダーを隠します |
+| `icons` | `StoriesIcons` | — | 既定を名前で置き換えるアイコンのコンポーネント。`#header` スロットの中の `StoryHeader` もこれを引き継ぎます。[アイコン](#icons)を参照してください。 |
 | `initial-group-index` | `number` | `0` | 最初に表示するグループの番号（0 始まり） |
 | `initial-story-index` | `number` | 再開位置、なければ `0` | 最初に表示するストーリーの番号（0 始まり）。明示した値は記憶よりも優先されます。省略すると、そのグループも他と同じように再開します。 |
 | `inner-transition-duration` | `number` | `200` | ストーリー間のクロスフェード時間（ミリ秒） |
@@ -232,7 +234,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <Signature>StoriesUrlOverlayProps\<T></Signature>
 
-上記のプロパティをすべて受け取りますが、開閉位置の 3 つ（`is-open`、`initial-group-index`、`initial-story-index`）は例外で、これらはコントローラーから与えられます。
+上記のプロパティを `icons` も含めてすべて受け取りますが、開閉位置の 3 つ（`is-open`、`initial-group-index`、`initial-story-index`）は例外で、これらはコントローラーから与えられます。
 
 | Prop | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
@@ -312,6 +314,28 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 
 <CodeBlock code={groupPreviewSlot} language="vue" />
 
+## アイコン [#icons]
+
+既定のアイコンは `currentColor` で描くインライン SVG としてパッケージに同梱されているので、ヘッダー、ナビゲーション、エラーの色トークンで色が付きます。`icons` を渡すと、どのアイコンも名前を指定して差し替えられます。各値はプロパティなしで描画される Vue コンポーネントなので、サイズは自分で指定してください。指定しなかった名前は既定のままです。
+
+<CodeBlock code={icons} language="vue" />
+
+| キー | 表示される場所 |
+| --- | --- |
+| `close` | ヘッダーの閉じるボタン |
+| `prev` / `next` | デスクトップのナビゲーションの矢印 |
+| `soundOn` / `soundOff` | 動画のストーリーでのヘッダーのサウンド切り替え（音声再生中／ミュート中） |
+| `play` / `pause` | ヘッダーの一時停止切り替え（一時停止中／再生中） |
+| `error` | 読み込みに失敗したストーリーの既定の「Content unavailable」パネル |
+
+コントロールが描くアイコンは、最初に一致したものが使われます：
+
+1. 自分で描画した `StoryHeader` の `icons` プロパティ。`close`、`soundOn`、`soundOff`、`play`、`pause` を受け取ります。
+2. オーバーレイの `icons` のエントリ。`#header` スロットの中の `StoryHeader` もこれを引き継ぎます。
+3. 既定のアイコン。
+
+型も公開されています：`StoriesIcons` は `Partial<Record<StoriesIconKey, Component>>`、`StoriesIconKey` は上の名前のユニオンです。React と Angular のストーリープレイヤーも同じ名前を使います。
+
 ## 転換 [#transitions]
 
 `group-transition` は、ユーザーを切り替えるときの 3D 効果を決めます。転換の関数は `@reelkit/vue` からインポートします。
@@ -363,7 +387,7 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 | `ImageStorySlide` | `object-fit: cover` の全面画像スライド。読み込みとエラーをコールバックで知らせます。 |
 | `StoriesRing` | グラデーションのリングが付いた円形アバター。状態は 2 つで、未読が残っていれば回転し、見終わると平坦になります。`click` を発行します。 |
 | `StoriesRingList` | 作者名付きのリングを横に並べたもので、グループごとに 1 つ。グループ番号とともに `select` を発行します。 |
-| `StoryHeader` | 既定のヘッダー。アバター、名前、認証バッジ、相対時刻、一時停止、サウンド、閉じる、そして読み込み表示。 |
+| `StoryHeader` | 既定のヘッダー。アバター、名前、認証バッジ、相対時刻、一時停止、サウンド、閉じる、そして読み込み表示。`icons` プロパティは `close`、`soundOn`、`soundOff`、`play`、`pause` を受け取り、それぞれオーバーレイの `icons` より優先されます。 |
 | `VideoStorySlide` | 共有された 1 つの `<video>` 要素に支えられた動画スライドで、iOS でのサウンド継続のためのものです。自動再生、ポスターのフレーム、長さの報告を扱います。 |
 
 <CodeBlock code={subComponents} language="vue" />
@@ -392,6 +416,13 @@ import teleportTo from '../../snippets/vue-stories-player/teleport-to.vue?raw';
 スコープの型はすべて公開されているので、コンパイラーが推論できない場所ではスロットに型を付けられます。`HeaderSlotScope`、`FooterSlotScope`、`SlideSlotScope`、`NavigationSlotScope`、`ProgressBarSlotScope`、`LoadingSlotScope`、`ErrorSlotScope`、`GroupPreviewSlotScope`、そして `StoriesApi` です。
 
 <CodeBlock code={slotScopes} language="typescript" />
+
+### アイコンの型 [#icon-types]
+
+| 型 | 定義 | 説明 |
+| --- | --- | --- |
+| `StoriesIconKey` | `'close' \| 'prev' \| 'next' \| 'soundOn' \| 'soundOff' \| 'play' \| 'pause' \| 'error'` | プレイヤーが描くアイコンの名前。[アイコン](#icons)を参照してください。 |
+| `StoriesIcons` | `Partial<Record<StoriesIconKey, Component>>` | `icons` プロパティの値。 |
 
 ## 独自のストーリー型 [#custom-story-types]
 

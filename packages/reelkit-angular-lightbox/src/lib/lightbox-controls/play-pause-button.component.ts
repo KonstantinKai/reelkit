@@ -3,14 +3,10 @@ import {
   Component,
   input,
   output,
+  type TemplateRef,
 } from '@angular/core';
-import {
-  LucideAngularModule,
-  LucideIconProvider,
-  LUCIDE_ICONS,
-  Pause,
-  Play,
-} from 'lucide-angular';
+import { OverlayIconOutletComponent } from '@reelkit/angular';
+import { lightboxIconDefaults } from '../lightbox-icons/lightbox-icons';
 
 /**
  * Slideshow play/pause toggle. The default controls show it when
@@ -32,14 +28,7 @@ import {
 @Component({
   selector: 'rk-play-pause-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
-  providers: [
-    {
-      provide: LUCIDE_ICONS,
-      useValue: new LucideIconProvider({ Play, Pause }),
-      multi: true,
-    },
-  ],
+  imports: [OverlayIconOutletComponent],
   template: `
     <button
       class="rk-lightbox-btn rk-lightbox-play-pause"
@@ -50,9 +39,17 @@ import {
       type="button"
     >
       @if (playing()) {
-        <lucide-angular [img]="PauseIcon" [size]="20" />
+        <rk-overlay-icon-outlet
+          name="pause"
+          [icon]="pauseIcon()"
+          [fallback]="defaultIcons.pause"
+        />
       } @else {
-        <lucide-angular [img]="PlayIcon" [size]="20" />
+        <rk-overlay-icon-outlet
+          name="play"
+          [icon]="playIcon()"
+          [fallback]="defaultIcons.play"
+        />
       }
     </button>
   `,
@@ -61,9 +58,20 @@ export class RkPlayPauseButtonComponent {
   /** Whether the slideshow is running. Shows Pause when it is, Play when not. */
   readonly playing = input.required<boolean>();
 
+  /**
+   * Template drawn while the slideshow is stopped. Wins over the overlay's
+   * `icons.play`.
+   */
+  readonly playIcon = input<TemplateRef<void>>();
+
+  /**
+   * Template drawn while the slideshow runs. Wins over the overlay's
+   * `icons.pause`.
+   */
+  readonly pauseIcon = input<TemplateRef<void>>();
+
   /** Emitted when the button is clicked to switch the slideshow. */
   readonly toggled = output<void>();
 
-  protected readonly PlayIcon = Play;
-  protected readonly PauseIcon = Pause;
+  protected readonly defaultIcons = lightboxIconDefaults;
 }

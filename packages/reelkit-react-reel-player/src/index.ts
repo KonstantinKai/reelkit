@@ -115,6 +115,8 @@ export type {
   TimelineRenderProps,
 } from './lib/types';
 
+export type { ReelPlayerIconKey, ReelPlayerIcons } from './lib/icons';
+
 export { CloseButton, SoundButton } from './lib/PlayerControls';
 export type { CloseButtonProps, SoundButtonProps } from './lib/PlayerControls';
 
