@@ -255,4 +255,5 @@ protected readonly photo = createOverlayUrlState({
 - Focus: `captureFocusForReturn`, `createFocusTrap`, `getFocusableElements`
 - Size detection: `observeElementSize`, `getViewportSize`, `observeViewportSize`, `isMobileWidth`, `fitAspectRatio`, `isTouchDevice`
 - Autoplay & download: `createTimerController`, `createSlideshowController`, `downloadFile`
+- Video: `captureFrame`, `createSharedVideo`, `playVideo` — `playVideo(video)` always returns a promise (`play()` returns nothing in older Safari + jsdom), so `.catch` is safe in a custom video slide
 - Signals: `Signal`, `ComputedSignal`, `createSignal`, `createComputed`, `reaction`, `batch`

@@ -23,6 +23,7 @@ import {
   Reel,
   Observe,
   noop,
+  playVideo,
   useBodyLock,
   SoundProvider,
   useSoundState,
@@ -786,7 +787,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
           const gi = storiesCtrl.state.activeGroupIndex.value;
           const si = storiesCtrl.state.activeStoryIndex.value;
           if (latestGroups()[gi]?.stories[si]?.mediaType === 'video') {
-            sharedVideo.getVideo().play().catch(noop);
+            playVideo(sharedVideo.getVideo()).catch(noop);
           }
         }
       },
@@ -1057,7 +1058,7 @@ function StoriesContent<T extends StoryItem = StoryItem>({
             if (isVideo) sharedVideo.getVideo().pause();
           } else {
             runTimer(resumeTimer);
-            if (isVideo) sharedVideo.getVideo().play().catch(noop);
+            if (isVideo) playVideo(sharedVideo.getVideo()).catch(noop);
           }
         },
       ),

@@ -17,6 +17,7 @@ import {
   noop,
   observeDomEvent,
   observeMediaLoading,
+  playVideo,
   syncMutedToVideo,
   syncVideoObjectFit,
   useSoundState,
@@ -193,7 +194,7 @@ export const VideoSlide = defineComponent({
       // next slide's fresh attachment when both run in the same flush.
       timelineController?.attach(video);
 
-      video.play().catch(noop);
+      playVideo(video).catch(noop);
 
       disposables.push(syncMutedToVideo(soundState, video));
     };

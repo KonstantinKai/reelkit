@@ -14,6 +14,7 @@ import {
   createSharedVideo,
   observeDomEvent,
   observeMediaLoading,
+  playVideo,
   syncMutedToVideo,
   useSoundState,
 } from '@reelkit/vue';
@@ -156,7 +157,7 @@ export const LightboxVideoSlide = defineComponent({
       video.currentTime = savedPosition ?? 0;
 
       container.appendChild(video);
-      video.play().catch(() => props.onLoadError?.());
+      playVideo(video).catch(() => props.onLoadError?.());
 
       disposables.push(() => {
         shared.playbackPositions.set(props.slideKey, video.currentTime);

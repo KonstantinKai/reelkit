@@ -203,3 +203,7 @@ Cria um extrator de chaves que dá conta dos índices repetidos quando `loop` es
 ### Reprodução automática e download [#autoplay-and-download]
 
 `createTimerController`, `createSlideshowController` e `downloadFile` também são reexportados por `@reelkit/react`: o timer por trás dos players de stories, a apresentação por trás do `autoAdvance` do lightbox e o helper por trás do seu botão de download. Veja [Reprodução automática](/docs/core/api#autoplay) e [Download](/docs/core/api#download) na API do core.
+
+### Reprodução de vídeo [#video-playback]
+
+`playVideo(video)` é reexportado por `@reelkit/react` para um slide de vídeo próprio. `video.play().catch(...)` lança um erro no Safari antigo e no jsdom, onde `play()` não devolve nada; `playVideo` sempre devolve uma promise e transforma um erro síncrono em rejeição, então o `.catch` é seguro em qualquer ambiente. Veja [Utilitários de vídeo](/docs/core/api#video-utilities) na API do core.

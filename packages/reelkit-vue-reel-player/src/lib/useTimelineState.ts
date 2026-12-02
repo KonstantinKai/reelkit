@@ -2,6 +2,7 @@ import { defineComponent, inject, provide, type InjectionKey } from 'vue';
 import {
   createTimelineController,
   noop,
+  playVideo,
   type TimelineController,
 } from '@reelkit/vue';
 import { shared as sharedVideo } from './VideoSlide';
@@ -33,7 +34,7 @@ export const TimelineProvider = defineComponent({
       },
       onScrubEnd: () => {
         if (wasPlaying) {
-          sharedVideo.getVideo().play().catch(noop);
+          playVideo(sharedVideo.getVideo()).catch(noop);
         }
         wasPlaying = false;
       },

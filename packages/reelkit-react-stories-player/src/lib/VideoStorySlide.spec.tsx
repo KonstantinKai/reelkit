@@ -108,6 +108,19 @@ describe('VideoStorySlide', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('shows the video without an error when play() returns nothing', async () => {
+    // jsdom and older Safari return undefined instead of a promise
+    playSpy.mockReturnValueOnce(undefined as unknown as Promise<void>);
+    const onError = vi.fn();
+
+    const { container } = renderSlide({ onError });
+    await act(() => Promise.resolve());
+
+    expect(playSpy).toHaveBeenCalled();
+    expect(container.firstElementChild!.contains(mockVideo)).toBe(true);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('calls onDurationReady when metadata loads', () => {
     const onDurationReady = vi.fn();
     renderSlide({ onDurationReady });

@@ -35,6 +35,7 @@ import {
   observeViewportSize,
   getViewportSize,
   isMobileWidth,
+  playVideo,
   reaction,
   slideTransition,
   toVueRef,
@@ -668,7 +669,7 @@ const StoriesContent = defineComponent({
       if (isPaused.value) return;
       timerCtrl.resume();
       if (activeStory()?.mediaType === 'video') {
-        sharedVideo.getVideo().play().catch(noop);
+        playVideo(sharedVideo.getVideo()).catch(noop);
       }
     };
 
@@ -812,7 +813,7 @@ const StoriesContent = defineComponent({
               if (isVideo) sharedVideo.getVideo().pause();
             } else {
               runTimer(resumeTimer);
-              if (isVideo) sharedVideo.getVideo().play().catch(noop);
+              if (isVideo) playVideo(sharedVideo.getVideo()).catch(noop);
             }
           },
         ),

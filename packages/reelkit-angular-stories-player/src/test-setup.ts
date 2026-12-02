@@ -5,8 +5,8 @@ setupZoneTestEnv({
   errorOnUnknownProperties: true,
 });
 
-// jsdom implements neither playback nor the promise `play()` returns in a
-// browser, so the player's `play().catch(...)` would throw on undefined.
+// jsdom does not implement playback and logs "not implemented" on every
+// `play()`, so give the specs a quiet stub that behaves like a browser.
 Object.defineProperty(HTMLMediaElement.prototype, 'play', {
   configurable: true,
   value: () => Promise.resolve(),

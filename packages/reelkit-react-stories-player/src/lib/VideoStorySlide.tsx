@@ -9,6 +9,7 @@ import {
   syncMutedToVideo,
   reaction,
   captureFrame,
+  playVideo,
   noop,
   Observe,
   useSoundState,
@@ -155,7 +156,7 @@ export const VideoStorySlide: FC<VideoStorySlideProps> = ({
         callbacksRef.current.onDurationReady?.(video.duration * 1000);
       }
 
-      video.play().catch(noop);
+      playVideo(video).catch(noop);
     };
 
     const deactivate = () => {

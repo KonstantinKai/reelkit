@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import {
   createTimelineController,
   noop,
+  playVideo,
   toAngularSignal,
   type TimelineController,
 } from '@reelkit/angular';
@@ -26,7 +27,7 @@ export class TimelineStateService {
     },
     onScrubEnd: () => {
       if (this._wasPlaying) {
-        sharedVideo.getVideo().play().catch(noop);
+        playVideo(sharedVideo.getVideo()).catch(noop);
       }
       this._wasPlaying = false;
     },

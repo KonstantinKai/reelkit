@@ -31,9 +31,13 @@ jest.mock('@reelkit/angular', () => {
   const { SoundStateService } = jest.requireActual(
     '../../../../reelkit-angular/src/lib/sound-state/sound-state.service',
   ) as typeof import('@reelkit/angular');
+  const { playVideo } = jest.requireActual(
+    '../../../../reelkit-core/src/index.ts',
+  ) as typeof import('@reelkit/core');
 
   return {
     SoundStateService,
+    playVideo,
     createSharedVideo: jest.fn(() => shared),
     captureFrame: jest.fn().mockReturnValue(null),
     observeDomEvent: jest.fn(
@@ -192,6 +196,36 @@ describe('RkVideoSlideComponent', () => {
     createFixture({ isActive: true });
     tick();
     expect(mockVideo.play).toHaveBeenCalled();
+  }));
+
+  it('shows the video without an error when play() returns nothing', fakeAsync(() => {
+    // jsdom and older Safari return undefined instead of a promise
+    mockVideo.play.mockReturnValueOnce(undefined);
+    const onError = jest.fn();
+    const fixture = createFixture({ isActive: true, onError });
+    tick();
+    fixture.detectChanges();
+
+    expect(mockVideo.play).toHaveBeenCalled();
+    expect(
+      fixture.debugElement.query(By.css('.rk-reel-video-loader')),
+    ).toBeTruthy();
+    expect(onError).not.toHaveBeenCalled();
+  }));
+
+  it('reports an error when play() throws synchronously', fakeAsync(() => {
+    mockVideo.play.mockImplementationOnce(() => {
+      throw new Error('NotSupportedError');
+    });
+    const onError = jest.fn();
+    const fixture = createFixture({ isActive: true, onError });
+    tick();
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.query(By.css('.rk-reel-video-loader')),
+    ).toBeNull();
+    expect(onError).toHaveBeenCalledTimes(1);
   }));
 
   it('does not call play when isActive is false', fakeAsync(() => {

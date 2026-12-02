@@ -15,6 +15,7 @@ import {
   noop,
   observeDomEvent,
   observeMediaLoading,
+  playVideo,
   reaction,
   syncMutedToVideo,
   useSoundState,
@@ -165,7 +166,7 @@ export const VideoStorySlide = defineComponent({
           props.onDurationReady?.(video.duration * 1000);
         }
 
-        video.play().catch(noop);
+        playVideo(video).catch(noop);
       };
 
       const deactivate = () => {

@@ -17,6 +17,7 @@ import {
   captureFrame,
   observeDomEvent,
   createDisposableList,
+  playVideo,
   syncMutedToVideo,
   SoundStateService,
   type DisposableList,
@@ -316,7 +317,7 @@ export class RkLightboxVideoSlideComponent implements OnDestroy {
     video.currentTime = shared.playbackPositions.get(slideKey) ?? 0;
 
     container.appendChild(video);
-    video.play().catch(() =>
+    playVideo(video).catch(() =>
       this.ngZone.run(() => {
         this.isLoading.set(false);
         this.hasPlayError.set(true);

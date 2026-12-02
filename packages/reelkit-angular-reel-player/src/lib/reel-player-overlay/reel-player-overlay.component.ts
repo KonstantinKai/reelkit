@@ -31,6 +31,7 @@ import {
   noop,
   clamp,
   captureFrame,
+  playVideo,
   captureFocusForReturn,
   createFocusTrap,
   BodyLockService,
@@ -775,7 +776,7 @@ export class RkReelPlayerOverlayComponent<
   onSlideDragCanceled(): void {
     if (this._videoPausedOnDrag && this._videoEl) {
       this._zone.runOutsideAngular(() => {
-        this._videoEl!.play().catch(noop);
+        playVideo(this._videoEl!).catch(noop);
       });
     }
     this._videoPausedOnDrag = false;

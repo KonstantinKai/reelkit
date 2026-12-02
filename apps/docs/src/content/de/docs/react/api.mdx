@@ -203,3 +203,7 @@ Erzeugt einen Key-Extractor, der doppelte Indizes behandelt, wenn `loop` eingesc
 ### Autoplay und Download [#autoplay-and-download]
 
 Auch `createTimerController`, `createSlideshowController` und `downloadFile` werden aus `@reelkit/react` erneut exportiert: der Timer hinter dem Stories Player, die Slideshow hinter `autoAdvance` der Lightbox und die Hilfsfunktion hinter ihrem Download-Button. Siehe [Autoplay](/docs/core/api#autoplay) und [Download](/docs/core/api#download) in der Core-API.
+
+### Videowiedergabe [#video-playback]
+
+`playVideo(video)` wird für einen eigenen Video-Slide aus `@reelkit/react` erneut exportiert. `video.play().catch(...)` wirft in älterem Safari und in jsdom, wo `play()` nichts zurückgibt; `playVideo` gibt immer ein Promise zurück und macht aus einem synchronen Fehler eine Ablehnung, sodass `.catch` überall sicher ist. Siehe [Video-Hilfsfunktionen](/docs/core/api#video-utilities) in der Core-API.

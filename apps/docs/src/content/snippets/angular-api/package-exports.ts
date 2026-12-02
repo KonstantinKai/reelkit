@@ -75,7 +75,7 @@ import {
   defaultRangeExtractor, createDefaultKeyExtractorForLoop,
 
   // Video
-  captureFrame, createSharedVideo,
+  captureFrame, createSharedVideo, playVideo,
 
   // Utilities
   animate, noop, clamp, abs, first, last, extractRange,

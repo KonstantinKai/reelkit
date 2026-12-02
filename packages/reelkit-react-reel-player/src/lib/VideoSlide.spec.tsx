@@ -157,6 +157,46 @@ describe('VideoSlide', () => {
       expect(mockPlay).toHaveBeenCalled();
     });
 
+    it('shows the video without an error when play() returns nothing', async () => {
+      // jsdom and older Safari return undefined instead of a promise
+      mockPlay.mockReturnValueOnce(undefined);
+      const onError = vi.fn();
+
+      const { container } = renderWithSound(
+        <VideoSlide
+          src="video.mp4"
+          aspectRatio={0.56}
+          isActive={true}
+          size={[400, 700]}
+          slideKey="test-play-undefined"
+          onError={onError}
+        />,
+      );
+      await act(() => Promise.resolve());
+
+      expect(container.querySelector('video')).toBeTruthy();
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('swallows a play() rejection', async () => {
+      mockPlay.mockRejectedValueOnce(new Error('AbortError'));
+      const onError = vi.fn();
+
+      renderWithSound(
+        <VideoSlide
+          src="video.mp4"
+          aspectRatio={0.56}
+          isActive={true}
+          size={[400, 700]}
+          slideKey="test-play-rejected"
+          onError={onError}
+        />,
+      );
+      await act(() => Promise.resolve());
+
+      expect(onError).not.toHaveBeenCalled();
+    });
+
     it('removes video element on unmount', () => {
       const { container, unmount } = renderWithSound(
         <VideoSlide

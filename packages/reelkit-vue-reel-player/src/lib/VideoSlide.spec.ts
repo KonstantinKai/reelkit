@@ -131,6 +131,32 @@ describe('VideoSlide', () => {
       expect(onVideoRef).toHaveBeenLastCalledWith(shared.getVideo());
     });
 
+    it('shows the video without an error when play() returns nothing', async () => {
+      // jsdom and older Safari return undefined instead of a promise
+      vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(
+        undefined as unknown as Promise<void>,
+      );
+      const onError = vi.fn();
+      const { video } = mountSlide({ onError });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(video()).toBe(shared.getVideo());
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('swallows a play() rejection', async () => {
+      vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+        new Error('AbortError'),
+      );
+      const onError = vi.fn();
+      mountSlide({ onError });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(onError).not.toHaveBeenCalled();
+    });
+
     it('keeps the video out of an inactive slide', () => {
       const { video } = mountSlide({ isActive: false });
 

@@ -14,6 +14,10 @@ import {
   kJsdocLinkInFileRuleName,
   jsdocLinkInFileRule,
 } from './rules/jsdoc-link-in-file';
+import {
+  kNoChainedMediaPlayRuleName,
+  noChainedMediaPlayRule,
+} from './rules/no-chained-media-play';
 
 module.exports = {
   rules: {
@@ -21,5 +25,6 @@ module.exports = {
     [kFieldsBeforeCallbacksRuleName]: fieldsBeforeCallbacksRule,
     [kConstantNamingRuleName]: constantNamingRule,
     [kJsdocLinkInFileRuleName]: jsdocLinkInFileRule,
+    [kNoChainedMediaPlayRuleName]: noChainedMediaPlayRule,
   },
 };

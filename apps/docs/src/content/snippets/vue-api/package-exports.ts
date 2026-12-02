@@ -73,7 +73,7 @@ import {
   createGestureController,
 
   // Video
-  captureFrame, createSharedVideo,
+  captureFrame, createSharedVideo, playVideo,
 
   // Animation
   animate,

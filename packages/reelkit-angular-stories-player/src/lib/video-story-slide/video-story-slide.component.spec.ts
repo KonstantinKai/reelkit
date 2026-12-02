@@ -117,6 +117,20 @@ describe('RkVideoStorySlideComponent', () => {
     expect(failed).not.toHaveBeenCalled();
   });
 
+  it('shows the video without a failure when play() returns nothing', async () => {
+    // jsdom and older Safari return undefined instead of a promise
+    play.mockReturnValueOnce(undefined);
+    const { fixture, container } = createSlide();
+    const failed = jest.fn();
+    fixture.componentInstance.failed.subscribe(failed);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(play).toHaveBeenCalled();
+    expect(container.contains(sharedStoryVideo())).toBe(true);
+    expect(failed).not.toHaveBeenCalled();
+  });
+
   it('reports the duration in milliseconds when metadata loads', () => {
     const { fixture } = createSlide();
     const durationReady = jest.fn();

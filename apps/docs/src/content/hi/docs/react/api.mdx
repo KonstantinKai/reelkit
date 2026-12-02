@@ -203,3 +203,7 @@ React Router पर आधारित `UrlAdapter`। routing वाले ऐ�
 ### ऑटोप्ले और डाउनलोड [#autoplay-and-download]
 
 `createTimerController`, `createSlideshowController` और `downloadFile` भी `@reelkit/react` से re-export होते हैं: stories players के पीछे का टाइमर, lightbox के `autoAdvance` के पीछे का स्लाइडशो, और उसके डाउनलोड बटन के पीछे का helper। core API में [ऑटोप्ले](/docs/core/api#autoplay) और [डाउनलोड](/docs/core/api#download) देखें।
+
+### वीडियो प्लेबैक [#video-playback]
+
+अपनी video slide के लिए `playVideo(video)` `@reelkit/react` से re-export होता है। पुराने Safari और jsdom में `play()` कुछ नहीं लौटाता, इसलिए वहाँ `video.play().catch(...)` error फेंकता है; `playVideo` हमेशा एक promise लौटाता है और तुरंत फेंकी गई error को reject में बदल देता है, ताकि `.catch` हर जगह सुरक्षित रहे। core API में [वीडियो यूटिलिटी](/docs/core/api#video-utilities) देखें।

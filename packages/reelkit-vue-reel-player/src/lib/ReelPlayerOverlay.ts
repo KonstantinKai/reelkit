@@ -31,6 +31,7 @@ import {
   hasRenderedNodes,
   noop,
   observeDomEvent,
+  playVideo,
   toVueRef,
   useBodyLock,
   useSoundState,
@@ -331,7 +332,7 @@ const ReelPlayerContent = defineComponent({
 
     const handleSlideDragCanceled = () => {
       if (videoPausedOnDrag && videoEl) {
-        videoEl.play().catch(noop);
+        playVideo(videoEl).catch(noop);
       }
       videoPausedOnDrag = false;
     };
